@@ -11,7 +11,7 @@ def submask(txt):
         im=Image.new('L',(W*2,276),0); ImageDraw.Draw(im).text((W,(BASE-TOP-H)*2),txt,font=_f,fill=255,anchor='ms'); _s[txt]=np.asarray(im.resize((W,138),Image.LANCZOS)).astype('f')/255
     return _s[txt]
 def span(k):
-    t0=VO[k]-.04; t1=t0+VOD[k]+.50; nx=[VO[z]-.04 for z in VO if VO[z]>VO[k]]; return t0,min([t1]+[z-.04 for z in nx])
+    t0=VO[k]-.04; v=VO[k]+VOD[k]-.13; t1=t0+VOD[k]+.50; nx=[VO[z]-.04 for z in VO if VO[z]>VO[k]]; return t0,min([t1]+[z-.04 for z in nx]+[c for c in START.values() if v<=c])
 def deliver(o,T):
     out=np.zeros((OH,W,3),'u1'); out[TOP:TOP+H]=o
     for txt,k in C:
