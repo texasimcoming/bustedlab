@@ -1,4 +1,5 @@
 from lib import *
+import random
 SHOTS={}; IR0,IR1=-.80,.14
 def shot(n,samples):
     def d(fn): SHOTS[fn.__name__]=(fn,n,samples); return fn
@@ -72,6 +73,32 @@ def s2(n):
     camera(cam,n)
 
 # ---------- the machine ----------
+def barrel(red,vio,dark,steel,gold,R0=.3585):
+    """inside the eye: a machined barrel of armour plates, light rails running to infinity, segmented emitters"""
+    rnd=random.Random(11); parts={}
+    def blk6(m,a,r0,r1,w,y0,y1):            # a block on the wall at angle a, half width w (radians)
+        v,f=parts.setdefault(m.name,(m,([],[])))[1]; b=len(v)
+        for y in (y0,y1):
+            for r in (r0,r1):
+                for d in (-w,w): v.append((r*math.cos(a+d),y,r*math.sin(a+d)))
+        f+=[tuple(b+q for q in t) for t in ((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3))]
+    T=2*math.pi; y=.62; k=0
+    while y<12.6:                               # one bay after another, no two alike
+        bay=.62; n=18
+        for j in range(n):
+            a=T*(j+.5*(k%2))/n; d=rnd.choice((.012,.02,.034,.05)); blk6(dark if rnd.random()<.8 else steel,a,R0-d,R0+.02,T/n*.43,y+.05,y+bay*rnd.choice((.55,.7,.82)))
+            if rnd.random()<.32: blk6(gold,a,R0-d-.004,R0-d+.002,T/n*.10,y+.12,y+.12+rnd.choice((.05,.12,.2)))
+            if rnd.random()<.42: blk6(vio,a+T/n*.26,R0-d-.003,R0-d+.002,T/n*.028,y+.10,y+.10+rnd.choice((.10,.22,.34)))
+        m=red if k%4==3 else vio
+        for j in range(72):                   # the ring of each bay is broken into cells, some of them dark
+            if (j%12) in (0,) or rnd.random()<.16: continue
+            blk6(m,T*j/72,R0-.022,R0-.016,T/72*.34,y+bay-.045,y+bay-.030)
+        lathe('rib',ringprof(R0-.016,R0+.02,y+bay-.075,y+bay,.004),steel,96); y+=bay; k+=1
+    for j in range(6):                        # three pairs of rails that meet at the vanishing point
+        a=T*(j+.5)/6
+        for q in (-.022,.022): blk6(vio,a+q,R0-.060,R0-.057,.0035,.7,13.1)
+        blk6(dark,a,R0-.055,R0,.05,.7,13.1)
+    for nme,(m,(v,f)) in parts.items(): meshobj('bore_'+nme,v,f,m)
 def machine(iris=True):
     R={}
     ti,nt,p=mat('ti',color=(.30,.295,.31),metal=1,rough=.24,aniso=.7)
@@ -140,9 +167,8 @@ def machine(iris=True):
         # the eye: a polished bore of light rings running back into the machine
         bore,_,_=mat('bore',color=(.010,.009,.014),metal=0,rough=.42,spec=.12); lathe('bore',[(.365,.60),(.365,14)],bore,200,closed=False)
         lathe('eyelip',ringprof(.335,.385,.56,.64,.008),steel,240)
-        inner,ie=emis('inner',(.62,.50,1),0); R['mats']['inner']=ie
-        for i in range(26):
-            y=.80+.48*i; lathe('er',ringprof(.3585,.3645,y,y+(.03 if i%5==0 else .012),.002),red if i%5==0 else inner,140)
+        inner,ie=emis('inner',(.46,.32,1),0); R['mats']['inner']=ie
+        barrel(red,inner,blk,steel,gold)
         lathe('core',[(.0005,13.2),(.16,13.2)],red,64,closed=False)
         for r,w_ in((.50,.004),(.66,.008),(.98,.004)): 
             yy=.95-.32*(1-(r/1.66)**2)-.012; lathe('hair',ringprof(r,r+w_,yy-.004,yy,.001),red,240)
@@ -168,7 +194,7 @@ def s5(n):
     op=lambda t: lerp(IR0,IR1,ss(.9,2.1,t))
     for h in R['blades']: key(h,'rotation_euler',lambda t:(0,op(t),0),n)
     M=R['mats']; key(M['red'].inputs[1],'default_value',lambda t: 0 if t<2.0 else 3*ss(1.7,1.9,t)*(1 if not 1.95<t<2.01 else .2)+3*ss(2.6,3.6,t),n)
-    key(M['inner'].inputs[1],'default_value',lambda t:2.2*ss(2.0,3.2,t),n)
+    key(M['inner'].inputs[1],'default_value',lambda t:7.5*ss(2.0,3.2,t),n)
     area('bl',(2.6,-1.6,2.8),(0,0,0),(.2,3),130,(.95,.95,1)).visible_glossy=False
     l=spot('rl',(0,.45,0),(0,-3,0),0,150,RED); key(l.data,'energy',lambda t:220*ss(2.0,2.3,t)+900*ss(2.7,3.7,t),n)
     k=area('sweep',(0,-3,6),(0,0,0),(.5,6),380); key(k,'location',lambda t:(6-3*t,-4,4),n)
