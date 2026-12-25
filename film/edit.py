@@ -2,9 +2,9 @@ import subprocess, sys, json; from grade import *; from cut import *
 FR=os.environ.get('FR',f'{S}/frames'); VOD=json.load(open('audio/vo.json')) if os.path.exists('audio/vo.json') else {k:2. for k in VO}
 # SUBTITLES. The picture is 2.39:1 inside a 16:9 frame; every spoken line that is not already
 # set as a title in the picture sits on one fixed baseline on the black band below it, never on the image.
-OH=1080; TOP=(OH-H)//2; BASE=1024; SUBSIZE=42
+HOR=283; OH=1080; TOP=(OH-H)//2; BASE=1024; SUBSIZE=42
 C=[('Everything you buy has two prices.','L01'),('The one you are shown.','L02'),('So we built a machine to find the second one.','L04'),('Show it what you are about to buy. A screenshot, or a link.','L05'),('It identifies what it sees.','L06'),
-   ('It searches the market.','L07'),('It doubts every match.','L08'),('And it would rather stay silent than be wrong.','L09'),('This is what they ask.','L10'),('And this is what it sells for at the source.','L11'),('The gap is over $18.','L15'),('The machine costs $4.99. Once.','L16')]
+   ('It searches the market.','L07'),('It doubts every match.','L08'),('And it would rather stay silent than be wrong.','L09'),('This is what they ask.','L10'),('And this is what it sells for at the source.','L11'),('The gap is over $18.','L15'),('The machine costs $4.99. Once.','L16'),('Now look at everything else you buy.','L19')]
 _f=ImageFont.truetype(f'{S}/tex/Geist-500.ttf',SUBSIZE*2); _s={}
 def submask(txt):
     if txt not in _s:
@@ -37,12 +37,14 @@ def frame(i,avail=None):
         if s=='s5': ex=1+1.6*ss(4.15,4.5,t); sun=(W/2,H/2)
         if s=='s7': ex=1+1.5*(1-ss(0,.3,t))
         if s=='s8': ex=(1+1.3*math.exp(-((t-2.35)/.07)**2))
+        if s=='s12': ex=ss(-.1,.45,t)
         if s=='s10': ex=ss(-.1,.35,t)*(1-ss(4.95,5.24,t))
         o=look(p,s,t,i,sun,ex)
         if s=='s5' and t>4.2: o=o+(ss(4.25,4.5,t)**2*.85)*np.array([1.,.55,.62])
         if s=='s7' and t<.3: o=o+(1-ss(0,.3,t))**2*.6*np.array([1.,.55,.62])
-        if s=='s9':
-            if t<.0: o*=0
+        # the horizon of the last shot is the line through the mark: it holds, unbroken, across the cut
+        h=ss(5.25,5.72,t) if s=='s12' else (1-ss(.24,.62,t) if s=='s9' else 0)
+        if h>0: v=np.abs(yy-HOR); g=(np.exp(-(v/1.6)**2)*1.5+np.exp(-v/9)*.22+np.exp(-v/60)*.035)[...,None]*h*(1-.35*np.clip(np.abs(cxn),0,1.2))[...,None]; o=o+g*np.array([1.,.16,.20])+(np.exp(-(v/1.0)**2)*.5*h)[...,None]
     if START['blk']<=T<START['s4']:                       # the lights are out: this line is the whole picture
         t0=VO['L03']-.05; a=ss(t0,t0+.4,T)*(1-ss(START['s4']-.30,START['s4']-.04,T)); o=word(o,'And the one you are not.',a,size=58,fn='Geist-400',track=-.008,x=W/2,y=420,blur=5*(1-ss(t0,t0+.45,T)))
     if s=='s8' and t>4.7:

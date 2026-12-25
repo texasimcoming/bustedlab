@@ -378,6 +378,47 @@ def s11(n):
         e=ss(1.1,4.6,t); d=t/6.25; return dict(loc=(lerp(-5.2,.7,e),lerp(-11.5,-19.6,e)+.7*d,lerp(1.1,2.1,e)),look=(lerp(-3.3,.35,e),0,lerp(5.0,4.05,e)),lens=lerp(27,30,e))
     camera(cam,n)
 
+# ---------- the reveal: the pillars of the hall were prices all along ----------
+Y12=lambda t:-34+28*ss(.85,1.75,t)+218*clamp((t-1.35)/2.75)**2.3          # where the red line is, going away from us
+@shot(138,9)
+def s12(n):
+    sc=reset(); sc.world.mist_settings.start=14; sc.world.mist_settings.depth=210; rnd=random.Random(4); figure((-1.15,-15.2,0),.06)
+    fl=pbr('floor','concrete_floor_worn_001',.22,(.05,.50),(.14,.135,.165),1,puddle=True); box('floor',(420,330,.2),(0,130,-.1),fl); st=pbr('stone','brushed_concrete_03',.16,(.12,.55),(.085,.082,.105),1.,coat=.3)
+    # the scan: whatever stands on the line burns red for the instant it is measured
+    socks=[]
+    for m in (fl,st):
+        nt=m.node_tree; N=nt.nodes; L=nt.links; p=next(x for x in N if x.type=='BSDF_PRINCIPLED'); g=N.new('ShaderNodeNewGeometry'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],sp.inputs[0])
+        d=N.new('ShaderNodeMath'); d.operation='SUBTRACT'; L.new(sp.outputs['Y'],d.inputs[0]); a=N.new('ShaderNodeMath'); a.operation='ABSOLUTE'; L.new(d.outputs[0],a.inputs[0])
+        r=N.new('ShaderNodeMapRange'); L.new(a.outputs[0],r.inputs['Value']); r.inputs['To Min'].default_value=1; r.inputs['To Max'].default_value=0; r.inputs['From Min'].default_value=.0; r.inputs['From Max'].default_value=.2
+        q=N.new('ShaderNodeMath'); q.operation='POWER'; q.inputs[1].default_value=2.2; L.new(r.outputs[0],q.inputs[0]); k=N.new('ShaderNodeMath'); k.operation='MULTIPLY'; k.inputs[1].default_value=60; L.new(q.outputs[0],k.inputs[0])
+        p.inputs['Emission Color'].default_value=(*RED,1); L.new(k.outputs[0],p.inputs['Emission Strength']); m.cycles.emission_sampling='NONE'
+        key(d.inputs[1],'default_value',Y12,n); key(r.inputs['From Max'],'default_value',lambda t:.10+max(0,Y12(t))*.014,n)
+    lit,_=emis('true',(.05,.85,.52),3.4); V=[];F=[]; when=lambda y:next((f/FPS for f in range(-1,n*4) if Y12(f/FPS)>=y),99)
+    def slab(x,y,z,w):
+        b=len(V); h=w/2; V.extend([(x-h,y-h,z),(x+h,y-h,z),(x+h,y+h,z),(x-h,y+h,z),(x-h,y-h,z-.10),(x+h,y-h,z-.10),(x+h,y+h,z-.10),(x-h,y+h,z-.10)]); F.extend([tuple(b+i for i in q) for q in ((0,1,2,3),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0))])
+    for j in range(34):
+        y=-4+j*6.2
+        for i in range(-11,12):
+            x=i*5.6+rnd.uniform(-.5,.5)+(2.8 if j%2 else 0)
+            if abs(x)<2.6 and y<14: continue
+            H=rnd.uniform(6.5,17)*(1 if rnd.random()<.85 else 1.35); w=rnd.choice((2.0,2.4,2.4,2.8))
+            if rnd.random()<.16: box('fair',(w,w,H),(x,y,H/2),st,.05,seg=1); continue        # a fair price is left standing
+            c=H*rnd.uniform(.16,.52); box('true',(w,w,c),(x,y,c/2),st,.04,seg=1); slab(x,y,c+.03,w*.94)
+            o=box('false',(w,w,H-c),(x,y,0),st,.05,seg=1); t0=when(y)+.05; v=rnd.uniform(.85,1.25); tilt=(rnd.uniform(-.10,.10),rnd.uniform(-.10,.10)); z0=c+(H-c)/2
+            for f in range(-1,n+2):
+                u=max(0,f/FPS-t0)*v; 
+                if f>-1 and u==0 and (f+1)/FPS<=t0: continue
+                o.location=(x,y,z0+.55*ss(0,.5,u)+7.5*u**2.4); o.rotation_euler=(tilt[0]*u*u,tilt[1]*u*u,0); o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
+    meshobj('trues',V,F,lit); dust(700,(-12,-20,0),(12,6,14),n,8)
+    e,_=emis('slit',(.62,.55,1),7); box('slit',(.9,.1,70),(0,236,35),e)
+    for i in range(6): area(f'c{i}',(0,4+i*34,52),(0,4+i*34,0),(60,2),62000,(.62,.62,1),spread=70)
+    area('moon',(-60,-30,60),(0,40,0),(30,30),120000,(.55,.52,1)).visible_glossy=False; area('rim',(10,30,20),(-2,-10,2),(2,18),9000,(.50,.38,1))
+    glow=area('glow',(-2.6,-11.6,2.6),(-1.15,-15.2,1.2),(.5,3),150,(.55,.45,1)); glow.visible_glossy=False
+    def cam(t):
+        e=ss(.75,4.3,t); d=t/5.75
+        return dict(loc=(lerp(.35,0,e),lerp(-20.2,-27.5,e)+1.2*d,lerp(1.55,25.5,e)),look=(0,lerp(6,52,e),lerp(3.6,10.15,e)),lens=lerp(27,25,e))
+    camera(cam,n)
+
 # ---------- the mark ----------
 @shot(120,20)
 def s9(n):

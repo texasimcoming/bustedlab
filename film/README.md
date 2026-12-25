@@ -1,9 +1,9 @@
 # The BustedLab intro film
 
-A 55 second film: a 2.39:1 picture inside a 1920x1080 frame, with every subtitle on one fixed line in the black band below it. It is made entirely with free tools: Blender Cycles (path traced), numpy, ffmpeg, and two open voice models.
+A 61 second film: a 2.39:1 picture inside a 1920x1080 frame, with every subtitle on one fixed line in the black band below it. It is made entirely with free tools: Blender Cycles (path traced), numpy, ffmpeg, and two open voice models.
 
 - `cut.py` the edit: shot order, lengths and the time of every spoken line. Picture and sound both read it.
-- `lib.py`, `shots.py` the 3D world and its ten shots. The tower is the price, to scale: the laser cuts it at 4.30 / 22.99 of its height, the two prices recorded in `src/content/examples.ts`. The offer shot sets the gap between them ($18.69) beside the $4.99 price, both to that same scale.
+- `lib.py`, `shots.py` the 3D world and its eleven shots. The tower is the price, to scale: the laser cuts it at 4.30 / 22.99 of its height, the two prices recorded in `src/content/examples.ts`. The offer shot sets the gap between them ($18.69) beside the $4.99 price, both to that same scale. In the last one the pillars that stood round it since the start turn out to be prices too; about one in six is fair, and is left standing.
 - `grade.py`, `edit.py` the colour grade and the words on screen.
 - `mix.py`, `score.py` the score and sound design, synthesised from nothing, so there is no music licence to clear.
 - `lines.py`, `voice_takes.py`, `voice.sh` the voiceover. The voice is synthetic and belongs to nobody. `voice_ref.py` auditions the base voices.
