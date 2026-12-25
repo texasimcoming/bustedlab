@@ -7,7 +7,7 @@ def cap(o,T,txt,t0,t1,**k):
     sh=k.get('shade',.35); k['shade']=sh*.6; o=o*(1-BOT*a*sh*.80)
     return word(o,txt,a*.96,blur=5*(1-ss(t0,t0+.4,T)),**k)
 C=[('Everything you buy has two prices.','L01',{}),('The one you are shown.','L02',{}),('And the one you are not.','L03',dict(y=418,size=50)),('So we built a machine to find the second one.','L04',dict(shade=.75)),
-   ('Show it a product. A photo, or a link.','L05',dict(shade=.75)),('It identifies what it sees.','L06',dict(shade=.8)),('It searches the market.','L07',dict(shade=.93)),('It doubts every match.','L08',dict(shade=.93)),('And it would rather stay silent than be wrong.','L09',dict(shade=.93)),('This is what they ask.','L10',dict(shade=.6))]
+   ('Show it what you are about to buy. A screenshot, or a link.','L05',dict(shade=.75)),('It identifies what it sees.','L06',dict(shade=.8)),('It searches the market.','L07',dict(shade=.93)),('It doubts every match.','L08',dict(shade=.93)),('And it would rather stay silent than be wrong.','L09',dict(shade=.93)),('This is what they ask.','L10',dict(shade=0,y=290,x=1085,anchor='l',size=40))]
 def frame(i,avail=None):
     T=i/FPS; s=[k for k,_ in EDIT if START[k]<=T+1e-6][-1]; t=T-START[s]; n=dict(EDIT)[s]; f=round(t*FPS)
     if s=='blk': o=np.zeros((H,W,3),'f')
@@ -39,16 +39,21 @@ def frame(i,avail=None):
         o=word(o,'ASKED',a,D,size=19,fn='GeistMono-400',track=.16,anchor='l',x=x,y=330); o=word(o,'$22.99',a,size=46,fn='Geist-400',anchor='l',x=x+170,y=338)
         o=word(o,'SOURCE',a,D,size=19,fn='GeistMono-400',track=.16,anchor='l',x=x,y=396); o=word(o,'$4.30',a,G_,size=46,fn='Geist-400',anchor='l',x=x+170,y=404)
         o=word(o,'435%',b,R,size=128,fn='Geist-600',track=-.03,anchor='l',x=x-6,y=546,blur=6*(1-b)); o=word(o,'MARKUP',b,R,size=22,fn='GeistMono-500',track=.2,anchor='l',x=x,y=588)
-        o=word(o,'EXAMPLE SCAN',b*.8,D,size=14,fn='GeistMono-400',track=.18,anchor='l',x=x,y=634)
+        o=word(o,'EXAMPLE',b*.8,D,size=14,fn='GeistMono-400',track=.18,anchor='l',x=x,y=634)
     if s=='s10':
+        g=ss(VO['L18']-START['s10'],VO['L18']-START['s10']+.35,t); g2=ss(1.25,1.6,t); z0=1-ss(2.15,2.5,t)
+        o=word(o,'See it.',g*z0,size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=400,blur=6*(1-g)); o=word(o,'Scan it.',g2*z0,(.72,.62,1.),size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=500,blur=6*(1-g2))
         t0=VO['L12']-START['s10']; a=ss(t0,t0+.4,t); b=ss(t0+.95,t0+1.4,t); z=1-ss(4.95,5.24,t)
         o=word(o,'The real price.',a*z,size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=400,blur=6*(1-a)); o=word(o,'Before you pay.',b*z,(.72,.62,1.),size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=500,blur=6*(1-b))
+    if s=='s11':
+        D=(.66,.64,.74); a=ss(.75,1.15,t)*(1-ss(6.0,6.24,t)); o=word(o,'The gap on one product',a,size=32,fn='Geist-400',anchor='l',x=150,y=252,blur=5*(1-ss(.75,1.15,t))); o=word(o,'EXAMPLE',a*.85,D,size=15,fn='GeistMono-400',track=.18,anchor='l',x=152,y=286)
+        for j,(tx,t0) in enumerate((('Unlimited scans.',4.05),('One payment.',4.45),('No subscription.',4.85))): b=ss(t0,t0+.35,t); o=word(o,tx,b*(1-ss(6.0,6.24,t)),(.93,.91,1.),size=36,fn='Geist-500',track=-.01,anchor='l',x=1325,y=604+j*52,blur=5*(1-b))
     if s=='s9':
-        a=ss(1.15,1.7,t); t2=VO['L13a']-START['s9']; b=ss(t2,t2+.4,t); t3=VO['L13b']-START['s9']; c=ss(t3,t3+.4,t); d=ss(6.35,6.8,t)
-        o=word(o,'BustedLab',a,size=60,fn='Geist-600',track=-.025,x=W/2,y=640,blur=5*(1-a))
-        o=word(o,'They built the price.',b*.92,(.80,.78,.88),size=29,fn='Geist-400',track=.004,anchor='r',x=W/2-9,y=698); o=word(o,'We built the scanner.',c,size=29,fn='Geist-400',track=.004,anchor='l',x=W/2+9,y=698)
-        o=word(o,'bustedlab.com',d,(.72,.62,1.),size=20,fn='GeistMono-500',track=.10,x=W/2,y=752)
-        o=o*(1-ss(7.9,8.45,t))
+        a=ss(1.15,1.7,t); t2=VO['L13a']-START['s9']; t3=VO['L13b']-START['s9']; t4=VO['L17']-START['s9']; q=1-ss(t4-.40,t4-.05,t); b=ss(t2,t2+.4,t)*q; c=ss(t3,t3+.4,t)*q; d=ss(t4,t4+.4,t); u=ss(t4+.45,t4+.95,t)
+        o=word(o,'BustedLab',a,size=60,fn='Geist-600',track=-.025,x=W/2,y=634,blur=5*(1-a))
+        o=word(o,'They built the price.',b*.92,(.80,.78,.88),size=31,fn='Geist-400',track=.004,anchor='r',x=W/2-9,y=694); o=word(o,'We built the scanner.',c,size=31,fn='Geist-400',track=.004,anchor='l',x=W/2+9,y=694)
+        o=word(o,'Your first scan is free.',d,size=31,fn='Geist-400',track=.004,x=W/2,y=688,blur=5*(1-d)); o=word(o,'bustedlab.com',u,(.80,.72,1.),size=40,fn='Geist-600',track=-.005,x=W/2,y=750,blur=6*(1-u))
+        o=o*(1-ss(9.25,9.72,t))
     return finish(o,i)
 if __name__=='__main__':
     if sys.argv[1]=='still':

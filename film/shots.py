@@ -338,6 +338,20 @@ def s8(n):
         e=ss(T0+.5,6.6,t); d=ss(-.5,T0+.5,t); return dict(loc=(lerp(1.6,.5,e),lerp(-25.5+1.2*d,-11.6,e),lerp(2.4,1.7,e)),look=(0,0,lerp(6.7,2.35,e)),lens=lerp(27,33,e))
     camera(cam,n)
 
+# ---------- the offer: both prices built to the same scale as the first tower ----------
+@shot(150,9)
+def s11(n):
+    hall(); figure((.05,-1.5,0),-1.15); dust(900,(-9,-14,0),(9,6,12),n,5); bpy.data.objects['key'].visible_glossy=False; area('sheen',(-6.5,-8,12),(-3.4,3,6),(.7,10),330,(.98,.97,1),spread=60); st=towermat(); per=HT/22.99; A=18.69*per; B=4.99*per; TX,TY,BX=-3.4,3.0,2.35
+    box('tower',(WT,WT,A),(TX,TY,A/2),st,.05); m,e=emis('num',(1,.97,.93),0); text3d('p','$18.69',.86,m,loc=(TX,TY-WT/2-.012,A*.76)); key(e.inputs[1],'default_value',lambda t:5*ss(.45,.85,t)*(1 if not .62<t<.67 else .2),n)
+    # the machine's own price is the one object in the film made of light
+    lit,le=emis('lumen',(.80,.74,1.),0); core=box('block',(WT,WT,B),(BX,0,B/2),lit,.04); ink,_,_=mat('ink',color=(.004,.003,.008),rough=.5); tx=text3d('q','$4.99',.92,ink,loc=(BX,-WT/2-.014,B*.52),font='Geist-600')
+    key(tx,'location',lambda t:(BX,-WT/2-.014 if t>2.72 else 0,B*.52),n)
+    on=lambda t:ss(2.75,3.35,t)*(1 if not 2.95<t<3.0 else .35); key(le.inputs[1],'default_value',lambda t:.004+1.15*on(t),n)
+    gl=area('spill',(BX,-WT/2-.3,B*.5),(BX,-6,0),(2.2,2.0),0,(.80,.74,1.)); key(gl.data,'energy',lambda t:150*on(t),n); g2=area('side',(BX-WT/2-.1,-.4,B*.5),(-4,-.8,.8),(1.8,2.0),0,(.80,.74,1.)); key(g2.data,'energy',lambda t:120*on(t),n)
+    def cam(t):
+        e=ss(1.1,4.6,t); d=t/6.25; return dict(loc=(lerp(-5.2,.7,e),lerp(-11.5,-19.6,e)+.7*d,lerp(1.1,2.1,e)),look=(lerp(-3.3,.35,e),0,lerp(5.0,4.05,e)),lens=lerp(27,30,e))
+    camera(cam,n)
+
 # ---------- the mark ----------
 @shot(120,20)
 def s9(n):
