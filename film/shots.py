@@ -483,6 +483,65 @@ def s10(n):
     def cam(t):
         e=ss(-.6,5.0,t); return dict(loc=(lerp(1.3,.25,e),lerp(-11.4,-6.9,e),lerp(-.5,.45,e)),look=(lerp(.45,.28,e),0,lerp(.05,.30,e)),lens=44,fstop=2.0,focus=lerp(11.4,6.95,e))
     camera(cam,n)
+# ---------- the moment everyone knows: late, in bed, a thumb over the button ----------
+FL=(.55,1.0,1.42,1.82,2.28)                                             # the flicks of the thumb that move the feed
+def feedpos(t): return sum(1-(1-clamp((t-f)/(.34 if i<4 else .62)))**3.2 for i,f in enumerate(FL))
+def thumbmesh():
+    from skimage.measure import marching_cubes
+    d=.013; X,Y,Z=np.meshgrid(np.arange(-2.5,.12,d),np.arange(-.42,.42,d),np.arange(-.46,.46,d),indexing='ij')
+    def cap(a,b,ra,rb,sy=.88):
+        a=np.array(a);b=np.array(b);ab=b-a; h=np.clip(((X-a[0])*ab[0]+(Y-a[1])*ab[1]+(Z-a[2])*ab[2])/(ab@ab),0,1); h2=h*h*(3-2*h); return np.sqrt((X-a[0]-h*ab[0])**2+((Y-a[1]-h*ab[1])/sy)**2+(Z-a[2]-h*ab[2])**2)-(ra+(rb-ra)*h2)
+    un=lambda a,b,k:(lambda h:b*(1-h)+a*h-k*h*(1-h))(np.clip(.5+.5*(b-a)/k,0,1))
+    f=un(cap((-.22,.05,0),(-.40,.035,0),.186,.212,.80),cap((-.40,.035,0),(-.80,-.035,0),.212,.186,.84),.05); f=un(f,cap((-.80,-.035,0),(-.92,-.045,0),.205,.205,.92),.06); f=un(f,cap((-.92,-.045,0),(-1.55,.04,-.02),.196,.232,.92),.08); f=un(f,cap((-1.55,.04,-.02),(-2.6,.25,-.10),.232,.42,.9),.12)
+    f=f+.006*np.exp(-((Y+.2)/.10)**2)*sum(np.exp(-((X+q)/.012)**2) for q in(.79,.84,.885,.93))+.0011*np.sin(Z*95+6*np.sin(X*9))*np.sin(X*70)
+    # the bed of the nail, and the soft fold round it
+    u=(X+.235)/.185; v=Z/.150; nail=np.clip(1-(np.abs(u)**2.8+np.abs(v)**2.8),0,1)*(Y<-.03); f=f+.012*np.clip(nail*5,0,1)-.008*np.exp(-((np.abs(u)**2.8+np.abs(v)**2.8-1.15)/.22)**2)*(Y<-.03)
+    V,F,_,_=marching_cubes(f,0,spacing=(d,)*3); V+=np.array([-2.5,-.42,-.46]); skin,_,p=mat('skin',color=(.56,.33,.24),rough=.47,coat=.10,coat_rough=.35); p.inputs['Subsurface Weight'].default_value=.45; p.inputs['Subsurface Radius'].default_value=(1,.32,.18); p.inputs['Subsurface Scale'].default_value=.07
+    a=meshobj('thumb',V,F[:,::-1],skin,True)
+    nv=[];nf=[];N1,N2=34,26
+    for i in range(N1):
+        for j in range(N2):
+            uu=-1+2*i/(N1-1); vv=-1+2*j/(N2-1); w=(1-abs(uu)**5)**.2 if abs(uu)<1 else 0; zz=vv*.147*max(w,.25); xx=-.235+uu*.190; r=.186+(.212-.186)*clamp((-.22-xx)/.18); nv.append((xx,.045-.80*math.sqrt(max(r*r-zz*zz,0))-.006-.012*(uu>0)*uu,zz))
+    for i in range(N1-1):
+        for j in range(N2-1): b=i*N2+j; nf.append((b,b+1,b+N2+1,b+N2))
+    nm,_,_=mat('nail',color=(.80,.47,.38),rough=.30,coat=.35,coat_rough=.15); b_=meshobj('nail',nv,nf,nm,True); b_.parent=a; return a
+@shot(271,9)
+def s0(n):
+    sc=reset(); root=bpy.data.objects.new('phone',None); link(root); W_,H_=1.55,3.30; PX=1.30
+    fr,_,_=mat('frame',color=(.23,.225,.24),metal=1,rough=.22,aniso=.5); gl,_,_=mat('bezel',color=(.004,.004,.006),rough=.05,coat=1,coat_rough=.02)
+    a=plate('body',W_,H_,.27,-.085,.085,fr,.035); b=plate('face',W_-.05,H_-.05,.25,-.096,-.06,gl,.008); sw,sh=W_-.13,H_-.13
+    m=bpy.data.materials.new('screen'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes; L=nt.links; tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); NP=6; mp.inputs['Scale'].default_value=(1/sw,1/sh/NP,1); L.new(tc.outputs['Object'],mp.inputs[0])
+    i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f'{S}/tex/feed.png'); i.extension='EXTEND'; L.new(mp.outputs[0],i.inputs[0]); mp.inputs['Location'].default_value=(.5,0,0)
+    for f in range(-1,n+2): mp.inputs['Location'].default_value[1]=1-(.5+feedpos(f/FPS))/NP; mp.inputs['Location'].keyframe_insert('default_value',index=1,frame=f)
+    P=N.new('ShaderNodeBsdfPrincipled'); P.inputs['Base Color'].default_value=(.004,.004,.006,1); P.inputs['Roughness'].default_value=.12; P.inputs['Coat Weight'].default_value=.5; P.inputs['Coat Roughness'].default_value=.05; L.new(i.outputs[0],P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value=1.5; o=N.new('ShaderNodeOutputMaterial'); L.new(P.outputs[0],o.inputs[0])
+    s_=plate('scr',sw,sh,.20,-.0975,-.0965,m); isl=plate('btn',.05,.42,.024,-.03,.03,fr,.01); isl.location=(W_/2+.004,0,.55)
+    th=thumbmesh(); hold=ss
+    for q in (a,b,s_,isl,th): q.parent=root
+    BUY=(.28,-1.20)
+    def tip(t):                                  # swipe, swipe, swipe, stop. Then towards the button, and not quite
+        x,z,y=.34,-.62,-.36
+        for k,f in enumerate(FL):
+            up=ss(f-.02,f+.13,t)*(1-ss(f+.17,f+.38,t)); x+=.10*up; z+=.78*up; y+=.10*ss(f-.10,f-.01,t)*(1-ss(f+.10,f+.20,t))
+        e=ss(3.5,5.2,t); x=lerp(x,BUY[0],e); z=lerp(z,BUY[1],e); y=lerp(y,-.30,ss(5.0,6.6,t)); r=ss(7.2,7.9,t); y=lerp(y,-.50,r); z+=.10*r; q=ss(5.4,6.2,t); return x+.006*q*math.sin(t*23),y+.010*q*math.sin(t*17+1),z+.005*q*math.sin(t*29)
+    R0=(1.62,-1.98)
+    def pose(t): x,y,z=tip(t); ang=math.atan2(z-R0[1],x-R0[0]); return (x,y-.097+.0,z),(0,-ang,.16)
+    th.rotation_mode='ZYX'
+    for f in range(-1,n+2): p,r=pose(f/FPS); th.location=p; th.rotation_euler=(0,r[1],0); th.keyframe_insert('location',frame=f); th.keyframe_insert('rotation_euler',frame=f)
+    key(root,'location',lambda t:(PX+.012*math.sin(t*1.7),0,.10+.018*math.sin(t*1.25+.5)+.016*sum(ss(f,f+.1,t)*(1-ss(f+.1,f+.35,t)) for f in FL)),n); key(root,'rotation_euler',lambda t:(-.10+.010*math.sin(t*1.1),.012*math.sin(t*1.5),-.16+.012*math.sin(t*.9)),n)
+    # the room: a duvet in the light of the screen, an LED strip, a string of warm bulbs, the city outside
+    gx,gy=np.meshgrid(np.linspace(-11,13,260),np.linspace(-3.5,14,190),indexing='ij'); rng=np.random.default_rng(3); h=np.zeros_like(gx)
+    for k in range(26): a_=rng.uniform(0,3.14); fr_=rng.uniform(.35,1.5); ph=rng.uniform(0,6.3); w=np.sin((gx*np.cos(a_)+gy*np.sin(a_))*fr_+ph+1.3*np.sin(gx*.5+k)); h+=np.sign(w)*np.abs(w)**1.6*.20/(fr_+.4)**1.1
+    h=-2.55+.42*h+.055*np.maximum(gy,0)**1.15; v=np.stack([gx,gy,h],-1).reshape(-1,3); nx,ny=gx.shape; ii=(np.arange(nx-1)[:,None]*ny+np.arange(ny-1)[None]).ravel(); cl,_,cp=mat('duvet',color=(.42,.39,.50),rough=.92); cp.inputs['Sheen Weight'].default_value=.4; meshobj('duvet',v,np.stack([ii,ii+ny,ii+ny+1,ii+1],-1),cl,True)
+    wl,_,_=mat('wall',color=(.16,.14,.20),rough=.9); box('wall',(90,.2,50),(0,30,8),wl); led,_=emis('led',(.55,.16,1),16); box('led',(70,.12,.16),(0,29.6,8.2),led); area('ledw',(0,29,8),(0,30,5),(60,1),5200,(.52,.17,1)); pk,_=emis('pink',(1,.12,.42),9); box('led2',(.16,.12,26),(-4.3,29.6,-4),pk)
+    wm,_=emis('bulb',(1,.55,.20),26); r_=random.Random(5)
+    for k in range(30): x=-24+k*1.75; z=5.2-1.6*abs(math.sin(k*.52))+r_.uniform(-.2,.2); lathe('b',[(.0,-.13),(.10,-.09),(.13,0),(.10,.09),(.0,.13)],wm,10,closed=False).location=(x,27.5,z)
+    k=area('k',(-4.2,-3.2,4.5),(PX,0,-1),(1.2,4),260,(.62,.50,1)); area('r',(5.2,3.4,1.8),(PX,0,-.4),(.6,5),330,(.52,.22,1)); area('w',(-3.2,4.5,1.5),(PX,0,0),(.8,4),120,(1,.55,.30))
+    TZ=.10+1.585-.4285*3.17
+    def cam(t):
+        e=ss(-.4,8.6,t); g=clamp((t-9.92)/1.32)**2.7; loc=[lerp(.62,.52,e)+.02*math.sin(t*.8),lerp(-7.3,-5.35,e),lerp(.45,.02,e)+.015*math.sin(t*1.3)]; look=[lerp(.40,.28,e),0,lerp(.02,-.28,e)]
+        tgt=(PX-.02,-.13,TZ); loc=[lerp(l,q,g) for l,q in zip(loc,(tgt[0],-.52,tgt[2]))]; gl_=ss(0,.35,g); look=[lerp(l,q,gl_) for l,q in zip(look,tgt)]
+        dist=max(.3,abs(loc[1])-.1); return dict(loc=loc,look=look,lens=lerp(40,34,e),fstop=lerp(.16,.8,ss(0,.6,g)),focus=dist,roll=-.42*ss(.05,.9,g))
+    camera(cam,n)
 if __name__=='__main__':
     import argparse; a=argparse.ArgumentParser(); a.add_argument('shots'); a.add_argument('--frames'); a.add_argument('--scale',type=int,default=100); a.add_argument('--samples',type=int); a.add_argument('--stride',default='0,1'); a.add_argument('--out',default=S+'/frames'); a=a.parse_args()
     for s in a.shots.split(','):

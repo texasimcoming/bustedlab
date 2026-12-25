@@ -3,10 +3,24 @@ M=Mix(DUR+.0); a=lambda s,t=0: START[s]+t; ad=M.add
 def pad(t,d,notes,g,cut=700,at=1.2,rl=1.5,send=.5,bus='music'):
     for f in notes: x=drone(d,f,cut)*env(int(d*SR),min(at,d*.45),min(rl,d*.45))[:,None]; ad(bus,x,t,g/len(notes)**.6,send)
 # I. two prices: almost nothing, a low D and air
-pad(0,7.6,[36.71,73.42],.42,260,1.6,.12); pad(1.0,6.6,[146.83,220.],.13,900,2.4,.10,.9)
-ad('fx',bp(noise(int(7.6*SR)),300,2400)*env(int(7.6*SR),2,.1)[:,None],0,.012,.6)
-for t in (.12,1.32,2.52): ad('sub',boom(1.2,62,40,9,1.2)*np.array([1,1]),t,.22); 
-ad('fx',whoosh(3.2,1500),.1,.10,.6); [ad('music',bell(f,5),t,.030,1.4,p) for f,t,p in((880,.5,-.4),(1174.7,1.7,.5),(1318.5,2.7,-.2))]
+A1=a('s1')
+# the entrance: black, one line, and then it opens
+ad('fx',tick(620,.3),.42,.55,1.3); ad('fx',laser(1.25,73.42),.42,.17,.5); ad('fx',riser(1.05,180,3000),.45,.16,.4); pad(.42,1.3,[36.71,73.42],.22,200,.9,.2)
+E0=a('s0'); ad('sub',boom(3.5,90,32,6,1.8),E0,.70,.3); ad('fx',whoosh(1.4,520),E0-.42,.34,.6)
+# the bedroom: warm, small, half asleep. The feed ticks by under the thumb
+pad(E0+.1,8.3,[146.83,220.,261.63,329.63],.20,620,1.6,1.0,.7); pad(E0+.1,8.3,[73.42],.16,300,1.6,.6,.2); ad('fx',lp(noise(int(9*SR)),900,2)*env(int(9*SR),1.2,.8)[:,None],E0,.05,.2)
+for q,f in enumerate((.55,1.0,1.42,1.82,2.28)): ad('fx',whoosh(.26,1500-120*q),E0+f-.05,.10,.25,.2); ad('fx',tick(1900-130*q,.03),E0+f+(.24 if q<4 else .5),.24,.35,.25)
+ad('music',bell(587.33,4),E0+2.80,.075,1.1); ad('music',bell(880.,4),E0+2.92,.05,1.1)
+# only three left: the pulse in your ears, quicker, then it stops with the question
+t=E0+4.45; g=.62
+while t<E0+8.35: ad('sub',boom(.42,78,42,20,1.3),t,.34+.05*(t-E0-4.4),.08); ad('sub',boom(.36,70,40,24,1.1),t+.17,.20+.04*(t-E0-4.4),.08); t+=g; g=max(.40,g*.945)
+[ad('fx',tick(2600,.02),E0+4.6+.25*k,.05+.006*k,.3,-.4 if k%2 else .4) for k in range(15)]
+ad('fx',riser(1.35,140,7000,73.42),E0+9.93,.55,.3); ad('fx',whoosh(1.0,900),E0+10.52,.34,.4)
+ad('sub',boom(4.5,100,29,5,2.4),A1,1.05,.3); ad('music',braam(3.4,36.71),A1,.24,.5); ad('music',bell(293.66,6),A1+.02,.07,1.4)
+pad(A1-.4,8.0,[36.71,73.42],.42,260,1.6,.12); pad(A1+1.0,6.6,[146.83,220.],.13,900,2.4,.10,.9)
+ad('fx',bp(noise(int(7.6*SR)),300,2400)*env(int(7.6*SR),2,.1)[:,None],A1,.012,.6)
+for t in (A1+1.32,A1+2.52): ad('sub',boom(1.2,62,40,9,1.2)*np.array([1,1]),t,.22); 
+ad('fx',whoosh(3.2,1500),A1+.1,.10,.6); [ad('music',bell(f,5),A1+t,.030,1.4,p) for f,t,p in((880,.5,-.4),(1174.7,1.7,.5),(1318.5,2.7,-.2))]
 ad('fx',riser(1.2,120,2400),a('s2')-1.2,.20,.3); ad('sub',boom(5,88,29,6),a('s2'),.85,.25); ad('music',braam(4.2,36.71),a('s2',.02),.20,.45); ad('fx',rumble(3.5),a('s2'),.18,.2)
 ad('fx',clunk(),a('s2',1.72),.55,.9); ad('fx',laser(2.2,60),a('s2',1.75),.07,.3); [ad('fx',tick(1500,.04),a('s2',q),.3,.8) for q in(1.86,2.0)]
 ad('fx',clunk(),a('blk')-.02,.6,1.6)                                    # the lights go out; only the room answers
