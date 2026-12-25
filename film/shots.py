@@ -1,0 +1,408 @@
+from lib import *
+SHOTS={}; IR0,IR1=-.80,.14
+def shot(n,samples):
+    def d(fn): SHOTS[fn.__name__]=(fn,n,samples); return fn
+    return d
+
+# ---------- 1. the object, macro ----------
+@shot(84,16)
+def s1(n):
+    sc=reset(); o,p=strip(); o.rotation_euler=(.1,0,0)
+    key(o,'rotation_euler',lambda t:(.12-.03*t,.02*t,.05*t),n)
+    area('top',(0,-1.2,3),(0,0,0),(5,.35),130,(1,.97,.94)); area('back',(0,2.6,.3),(0,0,0),(5,1.6),75,(.72,.62,1))
+    k=area('sweep',(-4,-1.6,1),(0,0,0),(.25,3),90,(1,1,1))
+    def kl(t): return (-4.5+2.3*t,-1.7,.9)
+    key(k,'location',kl,n)
+    area('edge',(3.6,.4,-1.2),(0,0,0),(.3,2),60,(1,.25,.3))
+    def cam(t):
+        e=ss(-1.0,3.8,t); return dict(loc=(lerp(-1.25,.15,e),lerp(-.62,-4.9,e**1.6),lerp(.62,.75,e)),look=(lerp(-.55,0,e),0,lerp(.12,0,e)),lens=lerp(50,42,e),fstop=lerp(2.2,2.8,e))
+    camera(cam,n); return None
+
+# ---------- hall and tower ----------
+HT,WT=10.7,2.5; CUT=HT*4.30/22.99
+def hall(tower=True):
+    sc=reset(); sc.world.mist_settings.start=6; sc.world.mist_settings.depth=70
+    fl=pbr('floor','concrete_floor_worn_001',.22,(.05,.55),(.16,.155,.18),1,puddle=True); box('floor',(90,130,.2),(0,30,-.1),fl)
+    wl=pbr('wall','brushed_concrete_03',.16,(.45,.95),(.105,.108,.135),1.6)
+    for s in(-1,1):
+        for i in range(9): box('col',(2.4,2.4,34),(s*(10.5),-10+i*8.5,17),wl,.06)
+        box('side',(1,130,34),(s*17,30,17),wl)
+    box('back',(60,1,34),(0,64,17),wl)
+    e,_=emis('slit',(.62,.55,1),9); box('slit',(.5,.1,30),(0,63.3,16),e)
+    for i in range(5): area(f'c{i}',(0,-4+i*13,30),(0,-4+i*13,0),(3,1),1500,(.66,.68,1),spread=55)
+    area('key',(-6.5,-8,12),(0,0,6.5),(.7,10),1500,(.98,.97,1),spread=60)
+    area('rim',(5.6,4.6,7),(0,0,6.5),(.6,11),1900,(.50,.38,1),spread=75)
+    return sc
+def figure(loc,rz=0):
+    """a person in a long coat, seen from behind: signed distance field, then a surface"""
+    from skimage.measure import marching_cubes
+    d=.0125; xs=np.arange(-.48,.48,d); ys=np.arange(-.36,.36,d); zs=np.arange(-.03,1.90,d); X,Y,Z=np.meshgrid(xs,ys,zs,indexing='ij')
+    def cap(a,b,ra,rb,sy=1.0):
+        a=np.array(a);b=np.array(b); ab=b-a; px,py,pz=X-a[0],(Y-a[1]),Z-a[2]; h=np.clip((px*ab[0]+py*ab[1]+pz*ab[2])/(ab@ab),0,1); return np.sqrt((px-h*ab[0])**2+((py-h*ab[1])/sy)**2+(pz-h*ab[2])**2)-(ra+(rb-ra)*h)
+    def ell(c,r): k=np.sqrt(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2); return (k-1)*min(r)
+    def un(a,b,k): h=np.clip(.5+.5*(b-a)/k,0,1); return b*(1-h)+a*h-k*h*(1-h)
+    f=cap((-.158,0,1.425),(.158,0,1.425),.072,.072,.95)                       # shoulders
+    f=un(f,cap((0,0,1.36),(0,0,1.02),.170,.140,.70),.07)                    # torso
+    f=un(f,cap((0,.0,1.02),(0,.01,.80),.152,.178,.72),.06)                  # coat skirt
+    fold=.010*np.sin(np.arctan2(Y,X)*9+2*np.sin(Z*5))*np.clip((1.05-Z)/.4,0,1)*(Z>.70)+.004*np.sin(Z*38+X*20)*np.exp(-((Z-1.02)/.1)**2); f=f+fold
+    for s_,fw in((-1,.02),(1,-.02)):
+        arm=un(cap((s_*.222,0,1.41),(s_*.262,.02,1.13),.062,.050),cap((s_*.262,.02,1.13),(s_*.250,-.03+fw,.88),.050,.040),.03); arm=un(arm,ell((s_*.243,-.035+fw,.81),(.032,.045,.075)),.02); f=un(f,arm,.025)
+        leg=un(cap((s_*.095,0,.75),(s_*.105,.01+fw,.42),.085,.070),cap((s_*.105,.01+fw,.42),(s_*.112,.02+fw,.09),.070,.062),.03); leg=un(leg,cap((s_*.115,.05+fw,.045),(s_*.135,-.12+fw,.035),.050,.040),.03); f=np.minimum(f,leg)
+    # collar, neck, head tilted up to look at the tower
+    f=un(f,cap((0,.0,1.44),(0,-.005,1.52),.085,.066,.9),.035); f=un(f,ell((0,.012,1.655),(.079,.098,.115)),.03)
+    f=un(f,ell((0,-.014,1.683),(.084,.103,.098)),.015); f=un(f,ell((0,-.045,1.61),(.058,.050,.06)),.02)
+    v,fc,_,_=marching_cubes(f,0,spacing=(d,)*3); v+=np.array([xs[0],ys[0],zs[0]])
+    m,_,_=mat('cloth',color=(.0018,.0018,.0028),rough=.85,spec=.12); o=meshobj('person',v,fc,m,True); o.location=loc; o.rotation_euler=(0,0,rz); return o
+def dust(n,lo,hi,frames,seed=1,size=.011):
+    rnd=np.random.default_rng(seed); c=rnd.uniform(lo,hi,(n,3)); r=size*rnd.uniform(.4,1.3,n); O=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]); T=[(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)]
+    V=(c[:,None]+O[None]*r[:,None,None]).reshape(-1,3); F=np.concatenate([np.array(T)+6*i for i in range(n)]); m,_,_=mat('dust',color=(.9,.88,1.),rough=.5)
+    o=meshobj('dust',V,F,m); o.visible_shadow=False; key(o,'location',lambda t:(.05*t,-.03*t,.045*t+.02*math.sin(t)),frames)
+def towermat():
+    return pbr('stone','brushed_concrete_03',.21,(.05,.42),(.032,.031,.040),.9,coat=.5)
+@shot(100,14)
+def s2(n):
+    hall(); figure((-3.15,-4.2,0),-.28); dust(900,(-9,-22,0),(9,6,14),n); st=towermat(); box('tower',(WT,WT,HT),(0,0,HT/2),st,.05)
+    m,e=emis('num',(1,.97,.93),7); text3d('p','$22.99',.86,m,loc=(0,-WT/2-.012,HT*.78),font='Geist-500')
+    keysock(e.inputs[1],lambda t: 6*ss(1.7,2.2,t)*(1 if not(1.86<t<1.92 or 2.0<t<2.03) else .25),n)
+    o,p=strip(res=(500,160)); o.location=(0,0,HT+1.15); o.scale=(.95,)*3
+    key(o,'rotation_euler',lambda t:(.15,.06*math.sin(t),-.5+.22*t),n)
+    area('halo',(0,2.2,HT+1.4),(0,0,HT+1.1),(3,1.5),60,(.7,.6,1)); area('hf',(0,-2.5,HT+4),(0,0,HT+1.1),(3,.4),260,(1,1,1),spread=80)
+    def cam(t):
+        e=ss(-.4,5.2,t); return dict(loc=(lerp(2.3,-.9,e),lerp(-7,-25.5,e),lerp(.7,2.4,e)),look=(0,0,lerp(2.4,6.9,e)),lens=lerp(22,27,e))
+    camera(cam,n)
+
+# ---------- the machine ----------
+def machine(iris=True):
+    R={}
+    ti,nt,p=mat('ti',color=(.30,.295,.31),metal=1,rough=.24,aniso=.7)
+    blk,_,_=mat('blk',color=(.018,.018,.022),metal=.4,rough=.32,coat=.4,coat_rough=.12)
+    gold,_,_=mat('gold',color=(.95,.62,.28),metal=1,rough=.18); steel,_,_=mat('steel',color=(.62,.61,.64),metal=1,rough=.13)
+    violet,ve=emis('vio',(.34,.20,1),14); red,re=emis('red',RED,0); white,we=emis('tick',LUM,2.2)
+    # micro scratches for the metal
+    nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=90; nz.inputs['Detail'].default_value=3
+    mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=.15; mr.inputs['To Max'].default_value=.36; nt.links.new(nz.outputs[0],mr.inputs['Value']); nt.links.new(mr.outputs[0],p.inputs['Roughness'])
+    def grp(name): e=bpy.data.objects.new(name,None); link(e); R[name]=e; return e
+    def par(o,g): o.parent=g; return o
+    A=grp('A');B=grp('B');C=grp('C');D=grp('D');K=grp('K')
+    # housing with stepped grooves
+    prof=[(3.02,-.35),(3.12,-.45),(3.20,-.45),(3.22,-.40),(3.27,-.40),(3.29,-.45),(3.48,-.45),(3.60,-.33),(3.60,-.1),(3.54,-.08),(3.54,.08),(3.60,.1),(3.60,.45),(3.02,.45)]
+    par(lathe('house',prof,ti,360),A)
+    for i in range(24):
+        a=2*math.pi*i/24; o=lathe('bolt',[(0.001,-.03),(.030,-.03),(.034,.0),(.055,.0),(.06,.01),(.06,.06),(.001,.06)],steel,24,closed=False); o.location=(3.385*math.cos(a),-.462,3.385*math.sin(a)); par(o,A)
+    # tick ring
+    par(lathe('tickring',ringprof(2.62,2.99,-.26,.3),blk,300),B)
+    v=[];f=[]
+    def addbox(a,r0,r1,w,y0,y1,V,F):
+        c,s=math.cos(a),math.sin(a); b=len(V)
+        for r in(r0,r1):
+            for q in(-w,w):
+                for y in(y0,y1): V.append((r*c-q*s,y,r*s+q*c))
+        F+=[tuple(b+i for i in q) for q in((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3))]
+    for i in range(360):
+        L=.20 if i%30==0 else .13 if i%10==0 else .07; addbox(2*math.pi*i/360,2.94-L,2.94,.0045 if i%10 else .008,-.268,-.25,v,f)
+    par(meshobj('ticks',v,f,white),B)
+    for i in range(12):
+        a=2*math.pi*i/12; t=text3d('n',f'{i*30:03d}',.085,white,'GeistMono-500',.002,(2.69*math.cos(a),-.265,2.69*math.sin(a)),(math.pi/2,0,0)); t.rotation_euler=(math.pi/2,-a+math.pi/2,0); par(t,B)
+    # segmented ring with gold contacts
+    par(lathe('seg0',ringprof(2.1,2.58,-.05,.3),blk,300),C)
+    for i in range(40):
+        a=2*math.pi*i/40; hi=i%5!=0
+        o=box('seg',(.36,.30 if hi else .2,.27),(2.36*math.cos(a),-.2 if hi else -.12,2.36*math.sin(a)),ti if hi else gold,.022,(0,-a,0),2); par(o,C)
+        if hi:
+            for q in(-.07,0,.07):
+                g=box('pin',(.10,.03,.028),((2.40)*math.cos(a)-q*math.sin(a),-.355,2.40*math.sin(a)+q*math.cos(a)),gold,.006,(0,-a,0),1); par(g,C)
+    # light groove and knurl
+    par(lathe('glow',ringprof(2.035,2.065,-.2,-.1,.005),violet,300),D)
+    v=[];f=[]
+    for i in range(220): addbox(2*math.pi*i/220,1.9,2.0,.016,-.34,.1,v,f)
+    par(meshobj('knurl',v,f,steel),D); par(lathe('kn',ringprof(1.76,1.96,-.36,.2),blk,300),D)
+    par(lathe('lip',ringprof(1.70,1.80,-.42,.0),steel,300),D)
+    R['mats']=dict(violet=ve,red=re,tick=we)
+    if iris:
+        bl,_,_=mat('blade',color=(.34,.33,.37),metal=1,rough=.22,aniso=.6); R['blades']=[]; nb=11
+        for i in range(nb):
+            a0=2*math.pi*i/nb; r0,r1=1.10,1.74; span=2.35; N=60; V=[];F=[]
+            for y in(0,.018):
+                for j in range(N+1):
+                    a=span*j/N; tp=math.sin(math.pi*clamp((j/N)*.95+.05))**.35; mid=(r0+r1)/2; hw=(r1-r0)/2*tp
+                    for r in(mid-hw,mid+hw): V.append((r*math.cos(a)-1.45,y,r*math.sin(a)))
+            m_=2*(N+1)
+            for j in range(N):
+                b=2*j; F+=[(b,b+1,b+3,b+2),(m_+b,m_+b+2,m_+b+3,m_+b+1),(b,b+2,m_+b+2,m_+b),(b+1,m_+b+1,m_+b+3,b+3)]
+            piv=bpy.data.objects.new('piv',None); link(piv); piv.location=(1.45*math.cos(a0),.02,1.45*math.sin(a0)); piv.rotation_euler=(0,-a0,0); piv.parent=K
+            hinge=bpy.data.objects.new('h',None); link(hinge); hinge.parent=piv; hinge.rotation_mode='XYZ'
+            o=meshobj('blade',V,F,bl); o.parent=hinge; o.rotation_euler=(.075,0,0); R['blades'].append(hinge)
+        # glass
+        gl,_,_=mat('lens',color=(.006,.005,.012),rough=.16,ior=1.6,coat=.25,coat_rough=.14,spec=.8); gl.node_tree.nodes; next(x for x in gl.node_tree.nodes if x.type=='BSDF_PRINCIPLED').inputs['Specular Tint'].default_value=(.55,.38,1,1)
+        def dome(r,y,sag,m,name): return lathe(name,[(.36+(r-.36)*k/40,y-sag*(1-((.36+(r-.36)*k/40)/r)**2)) for k in range(41)],m,200,closed=False,smooth_angle=60)
+        dome(1.66,.95,.32,gl,'l1')
+        for i,(r,y) in enumerate([(1.70,.25),(1.70,.45),(1.70,.65),(1.70,.82)]): lathe('b',ringprof(r-.05-.03*i,r+.3,y,y+.06,.01),blk if i%2 else steel,200)
+        # the eye: a polished bore of light rings running back into the machine
+        bore,_,_=mat('bore',color=(.010,.009,.014),metal=0,rough=.42,spec=.12); lathe('bore',[(.365,.60),(.365,14)],bore,200,closed=False)
+        lathe('eyelip',ringprof(.335,.385,.56,.64,.008),steel,240)
+        inner,ie=emis('inner',(.62,.50,1),0); R['mats']['inner']=ie
+        for i in range(26):
+            y=.80+.48*i; lathe('er',ringprof(.3585,.3645,y,y+(.03 if i%5==0 else .012),.002),red if i%5==0 else inner,140)
+        lathe('core',[(.0005,13.2),(.16,13.2)],red,64,closed=False)
+        for r,w_ in((.50,.004),(.66,.008),(.98,.004)): 
+            yy=.95-.32*(1-(r/1.66)**2)-.012; lathe('hair',ringprof(r,r+w_,yy-.004,yy,.001),red,240)
+    return R
+def mlights(k=1):
+    area('m1',(-5,-5,6),(0,0,0),(1.0,7),900*k,(1,.96,.92)); area('m2',(6,-3,-1),(0,0,0),(.6,8),650*k,(.52,.40,1)); area('m3',(0,-7,-6),(0,0,0),(7,.4),260*k,(1,1,1))
+@shot(72,16)
+def s4(n):
+    reset(); R=machine(True); mlights(.8)
+    key(R['A'],'rotation_euler',lambda t:(0,.03*t,0),n); key(R['B'],'rotation_euler',lambda t:(0,-.10*t-.35*ss(.9,1.5,t)-.35*ss(2.1,2.6,t),0),n)
+    key(R['C'],'rotation_euler',lambda t:(0,.16*t+.5*ss(1.3,2.0,t),0),n); key(R['D'],'rotation_euler',lambda t:(0,-.25*t,0),n)
+    for h in R['blades']: h.rotation_euler=(0,IR0,0)
+    k=area('sweep',(0,-2,6),(0,0,2.6),(.35,4),500); key(k,'location',lambda t:(-6+3.6*t,-2.4,5),n)
+    key(R['mats']['violet'].inputs[1],'default_value',lambda t:16*ss(.3,1.3,t),n); key(R['mats']['tick'].inputs[1],'default_value',lambda t:.15+2.6*ss(.6,1.6,t),n)
+    def cam(t):
+        a=2.05-.13*t; r=2.40; return dict(loc=(3.45*math.cos(a+.42),-1.75-.10*t,3.45*math.sin(a+.42)),look=(r*math.cos(a),-.25,r*math.sin(a)),lens=40,fstop=2.0,roll=.25-.03*t)
+    camera(cam,n)
+@shot(108,14)
+def s5(n):
+    reset(); R=machine(True); mlights()
+    key(R['A'],'rotation_euler',lambda t:(0,.04*t,0),n); key(R['B'],'rotation_euler',lambda t:(0,-.12*t-.52*ss(.5,1.3,t),0),n)
+    key(R['C'],'rotation_euler',lambda t:(0,.18*t+.78*ss(.7,1.6,t),0),n); key(R['D'],'rotation_euler',lambda t:(0,-.2*t-.4*ss(.9,1.9,t),0),n)
+    op=lambda t: lerp(IR0,IR1,ss(.9,2.1,t))
+    for h in R['blades']: key(h,'rotation_euler',lambda t:(0,op(t),0),n)
+    M=R['mats']; key(M['red'].inputs[1],'default_value',lambda t: 0 if t<2.0 else 3*ss(1.7,1.9,t)*(1 if not 1.95<t<2.01 else .2)+3*ss(2.6,3.6,t),n)
+    key(M['inner'].inputs[1],'default_value',lambda t:2.2*ss(2.0,3.2,t),n)
+    area('bl',(2.6,-1.6,2.8),(0,0,0),(.2,3),130,(.95,.95,1)).visible_glossy=False
+    l=spot('rl',(0,.45,0),(0,-3,0),0,150,RED); key(l.data,'energy',lambda t:220*ss(2.0,2.3,t)+900*ss(2.7,3.7,t),n)
+    k=area('sweep',(0,-3,6),(0,0,0),(.5,6),380); key(k,'location',lambda t:(6-3*t,-4,4),n)
+    def cam(t):
+        e=ss(-.6,3.6,t); g=clamp((t-2.45)/2.05)**2.5; y=lerp(lerp(-10.8,-6.4,e),9.0,g)
+        return dict(loc=(lerp(1.7,0,e),y,lerp(-.8,0,e)),look=(0,y+5 if y>-4 else 0+1e-3,0),lens=lerp(42,22,ss(.05,.6,g)),fstop=lerp(1.8,9,ss(0,.3,g)),focus=max(4.0,-y+.15),roll=.6*g)
+    camera(cam,n)
+def laserplane(size,strength,axis='x'):
+    """a sheet of laser light, visible as it cuts through haze"""
+    m=bpy.data.materials.new('sheet'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes;L=nt.links
+    e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(*RED,1); t=N.new('ShaderNodeBsdfTransparent'); a=N.new('ShaderNodeAddShader'); o=N.new('ShaderNodeOutputMaterial')
+    tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); nz=N.new('ShaderNodeTexNoise'); nz.noise_dimensions='4D'; nz.inputs['Scale'].default_value=1.3; nz.inputs['Detail'].default_value=5; nz.inputs['Distortion'].default_value=.8
+    L.new(tc.outputs['Object'],nz.inputs['Vector']); r=N.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value=.38; r.inputs['From Max'].default_value=.78; L.new(nz.outputs[0],r.inputs['Value'])
+    mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=strength; L.new(r.outputs[0],mu.inputs[0])
+    ln=N.new('ShaderNodeVectorMath'); ln.operation='LENGTH'; L.new(tc.outputs['Object'],ln.inputs[0]); f=N.new('ShaderNodeMapRange'); f.inputs['From Min'].default_value=size*.48; f.inputs['From Max'].default_value=size*.1; L.new(ln.outputs['Value'],f.inputs['Value'])
+    m2=N.new('ShaderNodeMath'); m2.operation='MULTIPLY'; L.new(mu.outputs[0],m2.inputs[0]); L.new(f.outputs[0],m2.inputs[1])
+    L.new(m2.outputs[0],e.inputs[1]); L.new(e.outputs[0],a.inputs[0]); L.new(t.outputs[0],a.inputs[1]); L.new(a.outputs[0],o.inputs[0]); m.cycles.emission_sampling='NONE'
+    h=size/2; ob=meshobj('sheet',[(-h,-h,0),(h,-h,0),(h,h,0),(-h,h,0)],[(0,1,2,3)],m); ob.visible_shadow=False; return ob,mu.inputs[1],nz.inputs['W']
+def scanmat():
+    """laser line where the sheet meets the gel; contour lines left on everything already measured"""
+    nt=bpy.data.materials['gel'].node_tree; N=nt.nodes; L=nt.links; p=next(x for x in N if x.type=='BSDF_PRINCIPLED')
+    def M(op,a,b=None,c=None):
+        n=N.new('ShaderNodeMath'); n.operation=op
+        for i,x in enumerate((a,b,c)):
+            if x is None: continue
+            if hasattr(x,'links'): L.new(x,n.inputs[i])
+            else: n.inputs[i].default_value=x
+        return n.outputs[0]
+    g=N.new('ShaderNodeNewGeometry'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],sp.inputs[0]); z=sp.outputs[2]; v=N.new('ShaderNodeValue')
+    dz=M('SUBTRACT',z,v.outputs[0]); line=M('LESS_THAN',M('ABSOLUTE',dz),.010); above=M('GREATER_THAN',dz,.010)
+    tc=N.new('ShaderNodeTexCoord'); so=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],so.inputs[0])
+    def lines(c,f,w): return M('LESS_THAN',M('FRACT',M('MULTIPLY',c,f)),w)
+    grid=M('MAXIMUM',lines(M('ADD',z,10),17,.075),lines(M('ADD',so.outputs[0],10),17,.055)); fade=M('ADD',.35,M('MULTIPLY',2.2,M('EXPONENT',M('MULTIPLY',dz,-5.0))))
+    gr=M('MULTIPLY',M('MULTIPLY',grid,above),fade); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(line,mx.inputs[0]); mx.inputs[6].default_value=(*LUM,1); mx.inputs[7].default_value=(*RED,1)
+    L.new(mx.outputs[2],p.inputs['Emission Color']); L.new(M('ADD',gr,M('MULTIPLY',line,38)),p.inputs['Emission Strength']); bpy.data.materials['gel'].cycles.emission_sampling='NONE'; return v.outputs[0]
+@shot(90,16)
+def s6(n):
+    sc=reset(); R=machine(False); mlights(.7)
+    key(R['A'],'rotation_euler',lambda t:(0,.05*t,0),n); key(R['B'],'rotation_euler',lambda t:(0,-.5*t,0),n); key(R['C'],'rotation_euler',lambda t:(0,.35*t,0),n); key(R['D'],'rotation_euler',lambda t:(0,-.3*t,0),n)
+    o,p=strip(); o.scale=(.92,)*3; key(o,'rotation_euler',lambda t:(.1,0,-.35+.2*t),n)
+    area('b',(0,3,1),(0,0,0),(4,1.5),160,(.7,.6,1)); area('t',(0,-1,3),(0,0,0),(4,.3),140)
+    zp=scanmat(); pl,st,w=laserplane(4.0,1.0); z=lambda t: 1.35-2.7*ss(.5,3.4,t)
+    key(pl,'location',lambda t:(0,0,z(t)),n); key(st,'default_value',lambda t:.75*ss(.25,.6,t)*(1-ss(3.4,3.8,t)),n); key(w,'default_value',lambda t:t*.5,n)
+    key(zp,'default_value',z,n)
+    # the line where the light meets the object
+    lt=area('ll',(0,-1.6,0),(0,0,0),(3.2,.012),60,RED,spread=8); key(lt,'location',lambda t:(0,-1.6,z(t)),n); lt.rotation_mode='XYZ'; lt.rotation_euler=(math.pi/2,0,0); key(lt.data,'energy',lambda t:9*ss(.25,.6,t)*(1-ss(3.4,3.8,t)),n)
+    def cam(t):
+        e=t/4; a=-1.02+.34*e; r=7.4-1.5*e; return dict(loc=(r*math.sin(a),-r*math.cos(a),1.5-.5*e),look=(0,0,0),lens=40,fstop=1.4)
+    camera(cam,n)
+
+# ---------- the search: thousands of candidates, one survivor ----------
+VAR=[dict(),dict(col=(.05,.10,.75)),dict(ribs=14),dict(col=(.75,.06,.30)),dict(col=(.62,.62,.66),trans=.3),dict(rh=0.0),dict(col=(.03,.42,.45)),dict(col=(.012,.012,.015),trans=0.),
+     dict(ribs=60,rh=.03),dict(pw=2),dict(col=(.35,.10,.60),ribs=22),dict(col=(.80,.25,.03)),dict(Ht=.6),dict(L=2.4,Ht=1.1),dict(col=(.10,.02,.42),pw=14),dict(col=(.55,.30,.85),ribs=44)]
+def cardtex():
+    import cv2; from view import load
+    big=np.zeros((1536,2048,3),'f')
+    for k,v in enumerate(VAR):
+        sc=reset(); sc.render.resolution_x,sc.render.resolution_y=1024,768; o,p=strip(res=(420,140),**v); o.rotation_euler=(.12,0,-.18)
+        area('top',(0,-1.2,3),(0,0,0),(5,.35),150,(1,.98,.96)); area('back',(0,2.6,.3),(0,0,0),(5,1.6),60,(.8,.75,1)); area('f',(-3,-4,1.5),(0,0,0),(.6,3),160)
+        camera(lambda t:dict(loc=(0,-6,.7),look=(0,0,0),lens=50),1); run(1,None,f'{S}/tex/v{k}',scale=50,samples=48)
+        r,_=load(f'{S}/tex/v{k}/0000.exr'); r=np.clip(r-.012,0,None); r=r/(1+r*.35); y,x=(k//4)*384,(k%4)*512; big[y:y+384,x:x+512]=r[:384,:512]
+    yy,xx=np.mgrid[0:384,0:512]; e=np.minimum(np.minimum(xx,511-xx),np.minimum(yy,383-yy)).astype('f'); edge=np.exp(-((e-7)/2.2)**2)*.30
+    for k in range(16): y,x=(k//4)*384,(k%4)*512; big[y:y+384,x:x+512]=big[y:y+384,x:x+512]*np.clip((e-10)/40,0,1)[...,None]+edge[...,None]+.004
+    big=np.clip(big,0,1)**(1/2.2); cv2.imwrite(f'{S}/tex/cards.png',(big[...,::-1]*255).astype('u1'))
+@shot(144,14)
+def s7(n):
+    if not os.path.exists(f'{S}/tex/cards.png'): cardtex()
+    sc=reset(); sc.world.mist_settings.start=3; sc.world.mist_settings.depth=60
+    rnd=np.random.default_rng(11); P=[];Q=[]
+    # shells of cards round the camera's axis (+Y)
+    for r in (3.6,5.4,7.4,9.8,12.6):
+        for iy in range(46):
+            m_=int(2*math.pi*r/2.05)
+            for k in range(m_):
+                a=2*math.pi*(k+.5*(iy%2))/m_+r; y=iy*1.55-6+rnd.normal(0,.12); rr=r+rnd.normal(0,.22)
+                if rnd.random()<.12: continue
+                P.append((rr*math.cos(a),y,rr*math.sin(a))); Q.append(a)
+    hero=np.array([0,30.0,0]); P=np.array([p for p in P]); Q=np.array(Q); N=len(P)
+    P=np.vstack([P,hero]); 
+    V=np.zeros((N+1,4,3)); w,h=.80,.60
+    yaw=rnd.normal(0,.12,N+1)
+    for i in range(N+1):
+        c=P[i]
+        # every card turns to face the viewer's path
+        tgt=np.array([0,c[1]-(5 if i<N else 9),0]); fz=tgt-c; fz/=np.linalg.norm(fz); up=np.array([0,0,1.]); rx=np.cross(fz,up); rx/=np.linalg.norm(rx)+1e-9; uy=np.cross(rx,fz)
+        rx=-rx*-1; s=1.0 if i<N else 1.35
+        for j,(sx,sy) in enumerate([(-1,-1),(1,-1),(1,1),(-1,1)]): V[i,j]=c+rx*sx*w*s*-1+uy*sy*h*s
+    F=np.arange((N+1)*4).reshape(-1,4)
+    m=bpy.data.materials.new('card'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); X=nt.nodes;L=nt.links
+    im=X.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(f'{S}/tex/cards.png'); im.image.colorspace_settings.name='sRGB'
+    at=X.new('ShaderNodeAttribute'); at.attribute_name='st'; mu=X.new('ShaderNodeVectorMath'); mu.operation='MULTIPLY'; L.new(im.outputs[0],mu.inputs[0]); L.new(at.outputs['Color'],mu.inputs[1])
+    p=X.new('ShaderNodeBsdfPrincipled'); p.inputs['Base Color'].default_value=(.012,.011,.018,1); p.inputs['Roughness'].default_value=.12; p.inputs['Specular IOR Level'].default_value=.10; p.inputs['Emission Strength'].default_value=1; L.new(mu.outputs[0],p.inputs['Emission Color'])
+    ou=X.new('ShaderNodeOutputMaterial'); L.new(p.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE'
+    o=meshobj('cards',V.reshape(-1,3),F,m); me=o.data; uv=me.uv_layers.new(name='u'); kind=rnd.integers(1,16,N+1); kind[-1]=0
+    uvs=np.zeros((N+1,4,2))
+    for i in range(N+1):
+        cx,cy=kind[i]%4,3-kind[i]//4; uvs[i]=[(cx/4,cy/4),((cx+1)/4,cy/4),((cx+1)/4,(cy+1)/4),(cx/4,(cy+1)/4)]
+    uv.data.foreach_set('uv',uvs.astype('f').ravel()); ca=me.color_attributes.new('st','FLOAT_COLOR','CORNER')
+    ge,gs=emis('gframe',GREEN,0); hw,hh=w*1.35,h*1.35
+    for nm,sz,lc in(('t',(2*hw+.04,.03,.022),(0,-.02,hh)),('b',(2*hw+.04,.03,.022),(0,-.02,-hh)),('l',(.022,.03,2*hh),(-hw,-.02,0)),('r',(.022,.03,2*hh),(hw,-.02,0))): box('gf'+nm,sz,(hero[0]+lc[0],hero[1]+lc[1]-.03,hero[2]+lc[2]),ge)
+    key(gs.inputs[1],'default_value',lambda t:14*ss(4.35,4.75,t)*(1 if not 4.5<t<4.55 else .3),n)
+    area('a',(0,8,20),(0,14,0),(10,40),70,(.6,.5,1)); area('b',(0,-8,3),(0,6,0),(6,1),40,(.8,.75,1))
+    dist=P[:,1]; on=.05+dist/30+rnd.random(N+1)*.25; die=2.55+rnd.random(N+1)**.75*1.75; die[-1]=99
+    base=np.array([1.5,1.5,1.6]); redc=np.array([7.,.25,.35]); 
+    def upd(t):
+        lit=np.clip((t-on)*9,0,1); fl=np.exp(-np.clip(t-on,0,9)*7)*lit*3.2
+        d=np.clip(t-die,-1,9); k=np.where(d<0,1,0); rf=np.where(d>=0,np.exp(-d*8.5),0)
+        c=(lit*k*(1.0)+fl*k)[:,None]*base+ (rf)[:,None]*redc+ .012
+        g=ss(4.35,4.9,t); c[-1]=base*(1.2+.9*g)*lit[-1]
+        full=np.ones((N+1,4,4)); full[:,:,:3]=c[:,None,:]; ca.data.foreach_set('color',full.astype('f').ravel()); me.update_tag()
+    def cam(t):
+        y=-4+ 20.5*(1-(1-clamp(t/6.6))**2.1); return dict(loc=(.35*math.sin(t*.6),y,.25*math.cos(t*.5)),look=(0,y+12,0) if t<0 else (0,30,0),lens=lerp(22,50,ss(3.0,6.5,t)),fstop=2.2,focus=max(3,min(30-y,lerp(9,30-y,ss(2.6,4.6,t)))),roll=.10*math.sin(t*.45))
+    camera(cam,n); return upd
+
+# ---------- the cut ----------
+def fracture(size,center,count,seed=3):
+    rnd=random.Random(seed); bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=size,verts=bm.verts); ps=[bm]
+    def ext(b): 
+        c=[v.co for v in b.verts]; return max((max(v[i] for v in c)-min(v[i] for v in c)) for i in range(3))
+    while len(ps)<count:
+        ps.sort(key=lambda b:-ext(b)*rnd.uniform(.75,1.25)); b=ps.pop(0)
+        co=[v.co for v in b.verts]; c=sum(co,Vector())/len(co); e=[max(v[i] for v in co)-min(v[i] for v in co) for i in range(3)]; ax=e.index(max(e))
+        nrm=Vector((rnd.gauss(0,.45),rnd.gauss(0,.45),rnd.gauss(0,.45))); nrm[ax]+=1; nrm.normalize(); pt=c+Vector([rnd.uniform(-.15,.15)*x for x in e])
+        for sgn in(1,-1):
+            q=b.copy(); g=q.verts[:]+q.edges[:]+q.faces[:]; r=bmesh.ops.bisect_plane(q,geom=g,plane_co=pt,plane_no=nrm*sgn,clear_outer=True)
+            ed=[x for x in r['geom_cut'] if isinstance(x,bmesh.types.BMEdge)]
+            if ed: bmesh.ops.contextual_create(q,geom=ed)
+            if len(q.verts)>3: ps.append(q)
+            else: q.free()
+        b.free()
+    out=[]
+    for b in ps:
+        bmesh.ops.recalc_face_normals(b,faces=b.faces); co=[v.co for v in b.verts]; c=sum(co,Vector())/len(co); bmesh.ops.translate(b,vec=-c,verts=b.verts); me=bpy.data.meshes.new('sh'); b.to_mesh(me); b.free(); out.append((me,c+Vector(center)))
+    return out
+@shot(168,14)
+def s8(n):
+    hall(); figure((-3.15,-4.2,0),-.28); dust(900,(-9,-22,0),(9,6,14),n); st=towermat(); T0=2.35   # the cut
+    box('stub',(WT,WT,CUT),(0,0,CUT/2),st,.03)
+    m,e=emis('num',(1,.97,.93),6); num=text3d('p','$22.99',.86,m,loc=(0,-WT/2-.012,HT*.78))
+    key(e.inputs[1],'default_value',lambda t: 6*(1-ss(T0+.05,T0+.5,t))*(1 if t<T0-.1 or int(t*24)%3 else .2),n)
+    key(num,'location',lambda t:(0,-WT/2-.012 if t<T0+.55 else 0,HT*.78),n)
+    g,ge=emis('src',GREEN,0); gt=text3d('g','$4.30',.86,g,loc=(0,-WT/2-.012,CUT*.52)); key(ge.inputs[1],'default_value',lambda t:0 if t<4.6 else 2.6*ss(4.6,5.0,t)*(1 if not 4.72<t<4.77 else .2),n)
+    key(gt,'location',lambda t:(0,-WT/2-.012 if t>4.55 else 0,CUT*.52),n)
+    gl=area('gl',(0,-WT/2-1.2,CUT*.5),(0,0,CUT*.5),(1.5,.5),0,GREEN); key(gl.data,'energy',lambda t:26*ss(4.6,5.0,t),n)
+    rnd=random.Random(8); hot,he=emis('hot',RED,0)
+    for me,c in fracture((WT,WT,HT-CUT),(0,0,CUT+(HT-CUT)/2),620):
+        o=bpy.data.objects.new('sh',me); me.materials.append(st); link(o); h=(c.z-CUT)/(HT-CUT)
+        d=T0+.12+h*1.15+rnd.uniform(0,.22); out=Vector((c.x,c.y,0))*.55+Vector((rnd.gauss(0,.35),rnd.gauss(0,.35),0)); up=rnd.uniform(1.0,2.6); ax=[rnd.gauss(0,1.1) for _ in range(3)]; life=rnd.uniform(1.0,1.9)
+        s0=int((d)*FPS)-1; e0=int((d+life)*FPS)+2
+        o.location=c
+        for f in [s0]+list(range(s0+1,min(e0,n+3),2)):
+            q=max(0,f/FPS-d); o.location=c+out*(q**1.5)*1.1+Vector((0,0,up*q*q*.9)); o.rotation_euler=[a*q*q for a in ax]; o.scale=(max(.0001,1-ss(.15,1,q/life)),)*3
+            for pth in('location','rotation_euler','scale'): o.keyframe_insert(pth,frame=f)
+        if e0<n+3: o.scale=(.0001,)*3; o.keyframe_insert('scale',frame=e0+1)
+    # laser: drops down the tower, stops at the true price
+    z=lambda t: lerp(HT+.5,CUT,ss(.15,1.75,t))
+    pl,sv,w=laserplane(22,1.0); key(pl,'location',lambda t:(0,0,z(t)),n); I=lambda t: ss(.05,.25,t)*(1+5*math.exp(-((t-T0)/.09)**2))*(1-ss(T0+.7,T0+1.6,t))
+    key(sv,'default_value',lambda t:.9*I(t),n); key(w,'default_value',lambda t:t*.6,n)
+    lm,le=emis('beam',(1,.12,.14),40,False); hw=WT/2+.012; v=[];f=[]
+    for sgn in(-1,1): pass
+    b=lathe('beamf',[(0,0)],lm,3) if False else box('beam',(WT+.05,WT+.05,.022),(0,0,0),lm); key(b,'location',lambda t:(0,0,z(t)),n); key(le.inputs[1],'default_value',lambda t:45*I(t),n)
+    ll=area('lr',(0,-3.4,5),(0,0,5),(5,.05),0,RED); key(ll,'location',lambda t:(0,-3.6,z(t)),n); key(ll.data,'energy',lambda t:240*I(t),n)
+    o,p=strip(res=(500,160)); o.scale=(.95,)*3; key(o,'location',lambda t:(0,0,lerp(HT+1.15,CUT+1.0,ss(T0+.75,4.7,t))),n); key(o,'rotation_euler',lambda t:(.15,.06*math.sin(t),-.55+.09*t),n)
+    a1=area('halo',(0,2.2,0),(0,0,0),(3,1.5),14,(.7,.6,1)); a2=area('hf',(0,-2.0,0),(0,0,0),(3,.4),38,spread=90)
+    key(a1,'location',lambda t:(0,2.2,lerp(HT+1.15,CUT+1.0,ss(T0+.75,4.7,t))+.3),n); key(a2,'location',lambda t:(0,-2.0,lerp(HT+1.15,CUT+1.0,ss(T0+.75,4.7,t))+2.6),n); aim(a2,(0,0,a2.location.z-2.6))
+    def cam(t):
+        e=ss(T0+.5,6.6,t); d=ss(-.5,T0+.5,t); return dict(loc=(lerp(1.6,.5,e),lerp(-25.5+1.2*d,-11.6,e),lerp(2.4,1.7,e)),look=(0,0,lerp(6.7,2.35,e)),lens=lerp(27,33,e))
+    camera(cam,n)
+
+# ---------- the mark ----------
+@shot(120,20)
+def s9(n):
+    sc=reset(); 
+    def bez(p0,p1,p2,p3,k=28): return [tuple((1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d for a,b,c,d in zip(p0,p1,p2,p3)) for t in [i/k for i in range(1,k+1)]]
+    outer=[(128,88),(128,312),(240,312)]+bez((240,312),(296,312),(326,280),(326,252))+bez((326,252),(326,228),(310,208),(286,200))+bez((286,200),(306,192),(318,174),(318,152))+bez((318,152),(318,122),(294,88),(244,88))
+    h1=[(164,108),(240,108)]+bez((240,108),(278,108),(296,126),(296,152))+bez((296,152),(296,178),(278,192),(240,192))+[(164,192)]
+    h2=[(164,212),(246,212)]+bez((246,212),(288,212),(304,230),(304,252))+bez((304,252),(304,274),(286,292),(246,292))+[(164,292)]
+    tf=lambda p:((p[0]-223)/80,-(p[1]-200)/80,0)
+    def curve(name,polys,m,ext=0,bev=0,fill=True):
+        c=bpy.data.curves.new(name,'CURVE'); c.dimensions='2D' if fill else '3D'; c.extrude=ext; c.bevel_depth=bev; c.bevel_resolution=2
+        if fill: c.fill_mode='BOTH'
+        for P in polys:
+            s=c.splines.new('POLY'); s.points.add(len(P)-1); s.use_cyclic_u=True
+            for i,p in enumerate(P): s.points[i].co=(*tf(p),1)
+        o=bpy.data.objects.new(name,c); c.materials.append(m); o.rotation_euler=(math.pi/2,0,0); return link(o)
+    gm,_,_=mat('bglass',color=(.21,.10,.60),rough=.16,metal=.55,coat=1,coat_rough=.04,ior=1.5)
+    B=curve('B',[outer,h1,h2],gm,.22,.012); wm,we=emis('edge',LUM,0,False); E1=curve('e',[outer],wm,0,.008,False); E1.location.y=-.236; E2=curve('e2',[h1,h2],wm,0,.004,False); E2.location.y=-.236
+    key(we.inputs[1],'default_value',lambda t:5.5*ss(.7,1.6,t),n)
+    k=area('l1',(-5,-3,4),(0,0,0),(1,6),0,(1,.96,.94)); key(k.data,'energy',lambda t:520*ss(.2,1.8,t),n); key(k,'location',lambda t:(-5+.9*t,-3,4),n)
+    k2=area('l2',(4,2.5,1),(0,0,0),(1,6),0,(.5,.36,1)); key(k2.data,'energy',lambda t:700*ss(.0,1.2,t),n)
+    lm,le=emis('beam',(1,.10,.12),0,False); ln=box('beam',(1,.02,.02),(0,-.30,0),lm)
+    key(ln,'scale',lambda t:(max(.001,3.75*ss(.25,.85,t)),1,1),n); key(le.inputs[1],'default_value',lambda t:60*ss(.2,.35,t)*(1+1.5*math.exp(-((t-.85)/.12)**2)),n)
+    r=area('rl',(0,-.7,0),(0,0,0),(3.4,.04),0,RED); key(r.data,'energy',lambda t:30*ss(.25,.85,t),n)
+    def cam(t):
+        e=eout(t/5.5,2); return dict(loc=(lerp(-3.4,0,e),lerp(-16.5,-19.2,e),lerp(-.9,0,e)),look=(0,0,0),lens=50,shift=-.062)
+    camera(cam,n)
+def rrect(w,h,r,k=14):
+    P=[]
+    for cx,cy,a0 in((w/2-r,h/2-r,0),(-w/2+r,h/2-r,90),(-w/2+r,-h/2+r,180),(w/2-r,-h/2+r,270)):
+        P+=[(cx+r*math.cos(math.radians(a0+90*i/k)),cy+r*math.sin(math.radians(a0+90*i/k))) for i in range(k+1)]
+    return P
+def plate(name,w,h,r,y0,y1,m,bev=0):
+    c=bpy.data.curves.new(name,'CURVE'); c.dimensions='2D'; c.fill_mode='BOTH'; c.extrude=(y1-y0)/2-bev; c.bevel_depth=bev; c.bevel_resolution=5; c.offset=-bev
+    P=rrect(w,h,r); q=c.splines.new('POLY'); q.points.add(len(P)-1); q.use_cyclic_u=True
+    for i,p in enumerate(P): q.points[i].co=(*p,0,1)
+    o=bpy.data.objects.new(name,c); c.materials.append(m); o.rotation_euler=(math.pi/2,0,0); o.location=(0,(y0+y1)/2,0); return link(o)
+@shot(126,20)
+def s10(n):
+    sc=reset(); root=bpy.data.objects.new('phone',None); link(root); W_,H_=1.55,3.30
+    fr,nt,p=mat('frame',color=(.23,.225,.24),metal=1,rough=.22,aniso=.5); gl,_,_=mat('bezel',color=(.004,.004,.006),rough=.05,coat=1,coat_rough=.02)
+    a=plate('body',W_,H_,.27,-.085,.085,fr,.035); b=plate('face',W_-.05,H_-.05,.25,-.096,-.06,gl,.008)
+    m=bpy.data.materials.new('screen'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes; L=nt.links
+    sw,sh=W_-.13,H_-.13; tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/sw,1/sh,1); mp.inputs['Location'].default_value=(.5,.5,0); L.new(tc.outputs['Object'],mp.inputs[0])
+    def im(f): i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f'{S}/tex/{f}'); i.extension='EXTEND'; L.new(mp.outputs[0],i.inputs[0]); return i
+    A,B=im('screenA.png'),im('screenB.png'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(mp.outputs[0],sp.inputs[0]); v=N.new('ShaderNodeValue')
+    gt=N.new('ShaderNodeMath'); gt.operation='GREATER_THAN'; L.new(sp.outputs[1],gt.inputs[0]); L.new(v.outputs[0],gt.inputs[1])
+    mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(gt.outputs[0],mx.inputs[0]); L.new(A.outputs[0],mx.inputs[6]); L.new(B.outputs[0],mx.inputs[7])
+    su=N.new('ShaderNodeMath'); su.operation='SUBTRACT'; L.new(sp.outputs[1],su.inputs[0]); L.new(v.outputs[0],su.inputs[1]); ab=N.new('ShaderNodeMath'); ab.operation='ABSOLUTE'; L.new(su.outputs[0],ab.inputs[0]); lt=N.new('ShaderNodeMath'); lt.operation='LESS_THAN'; lt.inputs[1].default_value=.0032; L.new(ab.outputs[0],lt.inputs[0])
+    m2=N.new('ShaderNodeMix'); m2.data_type='RGBA'; L.new(lt.outputs[0],m2.inputs[0]); L.new(mx.outputs[2],m2.inputs[6]); m2.inputs[7].default_value=(14,.8,1.1,1)
+    P=N.new('ShaderNodeBsdfPrincipled'); P.inputs['Base Color'].default_value=(.004,.004,.006,1); P.inputs['Coat Weight'].default_value=1; P.inputs['Coat Roughness'].default_value=.02; L.new(m2.outputs[2],P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value=1.25; P.inputs['Specular IOR Level'].default_value=.2; P.inputs['Coat Weight'].default_value=.55
+    nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=2.4; nz.inputs['Detail'].default_value=7; nz.inputs['Distortion'].default_value=1.6; L.new(tc.outputs['Object'],nz.inputs['Vector']); rr=N.new('ShaderNodeMapRange'); rr.inputs['From Min'].default_value=.45; rr.inputs['From Max'].default_value=.75; rr.inputs['To Min'].default_value=.015; rr.inputs['To Max'].default_value=.06; L.new(nz.outputs[0],rr.inputs['Value']); L.new(rr.outputs[0],P.inputs['Coat Roughness'])
+    o=N.new('ShaderNodeOutputMaterial'); L.new(P.outputs[0],o.inputs[0])
+    s_=plate('scr',sw,sh,.20,-.0975,-.0965,m)
+    parts=[a,b,s_]
+    isl=plate('btn',.05,.42,.024,-.03,.03,fr,.01); isl.location=(W_/2+.004,0,.55); parts.append(isl)
+    for q in parts: q.parent=root
+    key(v.outputs[0],'default_value',lambda t:1.02-1.06*ss(.9,2.3,t),n)
+    root.location=(1.45,0,.12); key(root,'rotation_euler',lambda t:(-.07+.02*math.sin(t*.9),.02,-.85+.72*eout(t/4.6,2.4)),n); key(root,'location',lambda t:(1.45,0,.12+.03*math.sin(t*1.1)),n)
+    fl=pbr('floor','concrete_floor_worn_001',.35,(.03,.45),(.10,.10,.125),1,puddle=True); box('floor',(40,40,.1),(0,6,-2.02),fl)
+    k=area('k',(-3.5,-2.2,4.5),(1.4,0,0),(.6,5),210,(1,.98,.96)); key(k,'location',lambda t:(-6.0+.5*t,-1.0,4.2),n); area('r',(4.6,2.4,1.4),(1.4,0,0),(.5,5),520,(.50,.37,1)); area('r2',(-1.8,3.0,.5),(1.4,0,0),(.4,4),240,(.7,.65,1)); dust(120,(-5,-3,-1.9),(6,6,3),n,3,.0045)
+    def cam(t):
+        e=ss(-.6,5.0,t); return dict(loc=(lerp(1.3,.25,e),lerp(-11.4,-6.9,e),lerp(-.5,.45,e)),look=(lerp(.45,.28,e),0,lerp(.05,.30,e)),lens=44,fstop=2.0,focus=lerp(11.4,6.95,e))
+    camera(cam,n)
+if __name__=='__main__':
+    import argparse; a=argparse.ArgumentParser(); a.add_argument('shots'); a.add_argument('--frames'); a.add_argument('--scale',type=int,default=100); a.add_argument('--samples',type=int); a.add_argument('--stride',default='0,1'); a.add_argument('--out',default=S+'/frames'); a=a.parse_args()
+    for s in a.shots.split(','):
+        fn,n,sm=SHOTS[s]; u=fn(n); run(n,u,f'{a.out}/{s}',[int(x) for x in a.frames.split(',')] if a.frames else list(range(int(a.stride.split(',')[0]),n,int(a.stride.split(',')[1]))),a.scale,a.samples or sm)

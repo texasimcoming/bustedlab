@@ -1,0 +1,12 @@
+# The BustedLab intro film
+
+A 47 second, 1920x804 film, made entirely with free tools: Blender Cycles (path traced), numpy, ffmpeg, and two open voice models.
+
+- `cut.py` the edit: shot order, lengths and the time of every spoken line. Picture and sound both read it.
+- `lib.py`, `shots.py` the 3D world and its nine shots. The tower is the price, to scale: the laser cuts it at 4.30 / 22.99 of its height, the two prices recorded in `src/content/examples.ts`.
+- `grade.py`, `edit.py` the colour grade and the words on screen.
+- `mix.py`, `score.py` the score and sound design, synthesised from nothing, so there is no music licence to clear.
+- `lines.py`, `voice_takes.py`, `voice.sh` the voiceover. The voice is synthetic and belongs to nobody. `voice_ref.py` auditions the base voices.
+- `shot_ui.mjs` captures the site's own verdict card for the phone shot.
+
+Textures are from Poly Haven (CC0). The type is Geist (SIL Open Font License). Paths in `lib.py` and `shot_ui.mjs` point at the machine it was rendered on; change them before running it elsewhere. Rendered frames, audio and the finished film are not stored here.

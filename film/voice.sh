@@ -1,0 +1,3 @@
+# voice.sh LINE TAKE [tempo] : trims, slows and masters one take into audio/vo_LINE.wav
+sp="${3:-0.90}"
+ffmpeg -loglevel error -y -i tts/cb/$1_refA_$2.wav -af "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.12,areverse,aresample=48000,rubberband=tempo=$sp:pitch=0.965:formant=preserved:transients=smooth,highpass=f=65,equalizer=f=130:t=q:w=0.9:g=3,equalizer=f=380:t=q:w=1.1:g=-2.5,equalizer=f=3400:t=q:w=1:g=2.5,highshelf=f=9500:g=3,deesser=i=0.25,acompressor=threshold=-24dB:ratio=3.2:attack=8:release=140:makeup=4dB,loudnorm=I=-19:TP=-3:LRA=7,aresample=48000" -ac 1 -c:a pcm_f32le audio/vo_$1.wav
