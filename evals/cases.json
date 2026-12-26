@@ -667,6 +667,102 @@
       },
       "expectCurrency": "USD",
       "note": "Control: a real maker's own product."
+    },
+    {
+      "id": "dl-astro-enca-1",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://www.encalife.com/products/astronaut-galaxy-projector-rechargeable-galaxy-star-light",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "encalife.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "astronaut",
+          "spaceman"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-astro-enca-2",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://www.encalife.com/products/astronaut-galaxy-star-projector-led-light-nebula-lamp",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "encalife.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "astronaut",
+          "spaceman"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-astro-fly-1",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://www.flylilylighting.com/products/astronaut-galaxy-projector",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "flylilylighting.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "astronaut",
+          "spaceman"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-astro-fly-2",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://www.flylilylighting.com/products/astronaut-star-projector",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "flylilylighting.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "astronaut",
+          "spaceman"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
     }
   ]
 }
