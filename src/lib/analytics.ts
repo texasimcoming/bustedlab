@@ -232,7 +232,7 @@ export async function readEventsBySource(days = 30): Promise<SourceRow[]> {
  * Mirrors FailureLayer in scan-trace.ts.
  */
 export const FAILURE_REASONS = [
-  "extraction", "gate", "lens", "shopping", "upload", "text", "query", "retailer", "link", "fx", "engine",
+  "extraction", "gate", "screen", "lens", "shopping", "upload", "text", "query", "retailer", "link", "fx", "engine",
 ] as const;
 export type FailureReason = (typeof FAILURE_REASONS)[number];
 

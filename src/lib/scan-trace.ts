@@ -27,6 +27,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 export type FailureLayer =
   | "extraction" // reading brand, name and price off the photo
   | "gate"       // the visual verification gate
+  | "screen"     // the cheap look before the gate, which may only set a listing aside
   | "lens"       // reverse image search
   | "shopping"   // text shopping search and store discovery
   | "upload"     // the temporary public copy Lens needs

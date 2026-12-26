@@ -958,8 +958,20 @@ function installFetch(scenario, stats) {
         const candidateUrls = images.slice(1).map(b =>
           Buffer.from(b.source.data, "base64").toString("utf8").replace(/^IMG::/, "")
         );
+        // THE SCREEN (scan.ts): Haiku sees the same request and may only set
+        // aside. `screen` in a scenario is what it says where that differs.
+        if (payload.model.includes("haiku")) {
+          stats.screenCalls++;
+          stats.models.push(`screen(${candidateUrls.length})`);
+          if (scenario.screenDown) return { ok: false, status: 500, headers: { get: () => "application/json" }, json: async () => ({}), text: async () => "injected" };
+          return jsonResponse({ usage, content: [{ type: "text", text: JSON.stringify(candidateUrls.map((candidateUrl, i) => {
+            const match = scenario.screen?.[candidateUrl] || scenario.verdicts[candidateUrl];
+            return { candidate: i + 1, match, tie: tieFor(scenario, candidateUrl, match), why: "screened" };
+          })) }] });
+        }
         stats.gateCalls++;
         stats.models.push(`gate:${payload.model}(${candidateUrls.length})`);
+        stats.gated.push(...candidateUrls);
         if (payload.model.includes("opus")) stats.opusGateCalls++;
 
         // Injected faults, applied to the first N gate calls only.
@@ -1234,6 +1246,68 @@ const SCENARIO_UNKNOWN_CURRENCY = {
 };
 
 // ════════════════════════════════════════════════════════════════
+// THE SCREEN: it may set a listing aside and nothing else.
+// ════════════════════════════════════════════════════════════════
+const CLOCK_PHOTO = { ...GADGET_VISION, storeName: "", visibleUrl: "" };
+const clock = (id, price) => ({ title: `Water Drop Clock ${id}`, source: `${id}.test`, link: `https://${id}.test/p/1`, thumbnail: `https://img.test/${id}`, ...(price ? { price: { extracted_value: price } } : {}) });
+const SCREENED = {
+  name: "The screen sets the plain lookalikes aside, and the gate judges one listing instead of six",
+  intent: "verdict", guardOnly: true, vision: CLOCK_PHOTO, amazon: () => [], shopping: () => [],
+  lens: [clock("right", 30), clock("no-1", 40), clock("no-2", 41), clock("no-3", 42), clock("no-4", 43), clock("no-5", 44)],
+  verdicts: { "https://img.test/right": "exact", ...Object.fromEntries([1, 2, 3, 4, 5].map(i => [`https://img.test/no-${i}`, "different"])) },
+  expect: { titleIncludes: "Clock right", price: 30, confidence: "exact", mode: "VERDICT", verdict: "HIGH_MARKUP" },
+  expectStats: (s) => (s.screenCalls === 1 && s.gated.join() === "https://img.test/right" ? [] : [`gated ${s.gated.join()} after ${s.screenCalls} screen call(s)`]),
+};
+const SCREEN_CLAIMS = {
+  ...SCREENED, name: "What the screen calls exact is nothing until the gate says so",
+  screen: { "https://img.test/no-1": "exact", "https://img.test/no-2": "likely" },
+  lens: SCREENED.lens.slice(1), expect: { titleIncludes: "Clock no-", price: 40, confidence: "unverified", mode: "FINDER" }, expectStats: undefined,
+};
+const SCREEN_MISSES = {
+  ...SCREENED, name: "The right product the screen took for a lookalike is still found",
+  screen: { "https://img.test/right": "similar" }, expectStats: undefined,
+};
+const SCREEN_CHEAPER = {
+  ...SCREENED, name: "A lower price the screen took for a lookalike is still found, and a higher one is not paid for",
+  lens: [clock("right", 30), clock("cheaper", 22), clock("dearer", 35), ...SCREENED.lens.slice(1, 4)],
+  verdicts: { ...SCREENED.verdicts, "https://img.test/cheaper": "exact", "https://img.test/dearer": "exact" },
+  screen: { "https://img.test/cheaper": "similar", "https://img.test/dearer": "similar" },
+  expect: { titleIncludes: "Clock cheaper", price: 22, confidence: "exact", mode: "VERDICT", verdict: "HIGH_MARKUP" },
+  expectStats: (s) => (s.gated.includes("https://img.test/dearer") ? ["the gate was paid to look at a listing that could not change the answer"] : []),
+};
+const SCREEN_DOWN = {
+  ...SCREENED, name: "With the screen down the gate judges everything, as before", screenDown: true,
+  expectStats: (s) => (s.gated.length === 6 ? [] : [`${s.gated.length} listings reached the gate; expected 6`]),
+};
+
+// ════════════════════════════════════════════════════════════════
+// A PRODUCT IS REMEMBERED FOR A WEEK; ITS PRICE FOR AN HOUR.
+// ════════════════════════════════════════════════════════════════
+const clockPage = (offer) => `<html><head><script type="application/ld+json">${JSON.stringify({ "@type": "Product", name: "Water Drop Clock", offers: { "@type": "Offer", priceCurrency: "USD", ...offer } })}</script></head></html>`;
+const hoursLater = (hours) => () => {
+  for (const [key, value] of store) {
+    if (!key.startsWith("ident:")) continue;
+    const entry = JSON.parse(value);
+    store.set(key, JSON.stringify({ ...entry, at: entry.at - hours * 3_600_000, foundAt: entry.foundAt - hours * 3_600_000 }));
+  }
+};
+const REMEMBERED = {
+  ...SCREENED, name: "Two days later the product is remembered and its price is read again", kind: "spike", between: hoursLater(48),
+  pages: { "https://right.test/p/1": clockPage({ price: 27.5, availability: "https://schema.org/InStock" }) },
+  lens: [clock("right", 30), ...SCREENED.lens.slice(1)],
+  expect: { titleIncludes: "Clock right", price: 27.5, confidence: "exact", mode: "VERDICT", engineIncludes: "reused" },
+  expectStats: (s) => (s.gateCalls === 1 && s.screenCalls === 0 ? [] : [`${s.gateCalls} gate and ${s.screenCalls} screen call(s); a remembered product takes one confirmation`]),
+};
+const REMEMBERED_GONE = {
+  ...REMEMBERED, name: "A remembered listing that has sold out is not reused",
+  between: () => { hoursLater(48)(); REMEMBERED_GONE.pages["https://right.test/p/1"] = clockPage({ price: 27.5, availability: "https://schema.org/OutOfStock" }); },
+  pages: { ...REMEMBERED.pages },
+  expect: { titleIncludes: "Clock right", price: 27.5, confidence: "exact" },
+  expectResult: (r) => (String(r.engineUsed).includes("reused") ? ["the sold-out listing was served from memory"] : []),
+  expectStats: undefined,
+};
+
+// ════════════════════════════════════════════════════════════════
 process.env.ANTHROPIC_API_KEY = "test-key";
 process.env.SERPAPI_KEY = "test-key";
 process.env.SERPER_API_KEY = "test-key";
@@ -1257,7 +1331,7 @@ function freshStats() {
     visionCalls: 0, gateCalls: 0, opusGateCalls: 0, candidatesJudged: 0, faultsInjected: 0,
     lensCalls: 0, retailerCalls: 0, imageFetches: 0, redisCalls: 0, serpapiShoppingCalls: 0,
     serpapiLensCalls: 0, serpapiAccountLookups: 0,
-    verified: [], models: [],
+    verified: [], models: [], screenCalls: 0, gated: [],
   };
 }
 
@@ -1334,6 +1408,7 @@ const SCENARIOS = [
   SCENARIO_ESCALATION, SCENARIO_ESCALATION_HELD, SCENARIO_ESCALATION_UNKNOWN, SCENARIO_ESCALATION_DEGRADED, SCENARIO_BRAND_AND_PART, SCENARIO_ARTICLE_EXACT,
   SCENARIO_OWN_LISTING, SCENARIO_OWN_BY_NAME, SCENARIO_ONLY_SELLER, SCENARIO_STORE_LABEL, SCENARIO_STORE_LABEL_ONE, SCENARIO_STORE_LABEL_SAME_SHOP, SCENARIO_REAL_BRAND,
   SCENARIO_EURO, SCENARIO_PRICE_FROM_ESCALATION, SCENARIO_PRICE_SAME_LISTING, SCENARIO_UNKNOWN_CURRENCY,
+  SCREENED, SCREEN_CLAIMS, SCREEN_MISSES, SCREEN_CHEAPER, SCREEN_DOWN, REMEMBERED, REMEMBERED_GONE,
 ];
 
 for (const scenario of SCENARIOS) {
@@ -1348,6 +1423,7 @@ for (const scenario of SCENARIOS) {
   // a DIFFERENT photo of the same product, which is the one measured.
   if (scenario.kind === "spike") {
     const first = await run(current, scenario, { photo: REFERENCE_PHOTO });
+    scenario.between?.();
     line(`\n  FIRST SCAN (pays for the identification)`);
     line(`    returned  : ${first.result.sourceProduct.title}`);
     line(`    gate      : ${first.stats.gateCalls} call(s), ${first.stats.candidatesJudged} candidates, ` +

@@ -101,7 +101,7 @@ function documentedViolations(body) {
  * max_tokens big enough that thinking cannot eat the answer, without going
  * past the 16K that a non-streamed call should stay under.
  */
-const ENGINE_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5"];
+const ENGINE_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]; // Haiku: THE SCREEN
 const THINKING_ROOM = 15_000;
 const MAX_TOKENS_CEILING = 16_000;
 
@@ -125,7 +125,7 @@ function policyViolations(body, { gateEffort = "low" } = {}) {
   if (sampling.length) out.push(`policy: no sampling parameters (sent ${sampling.join(", ")})`);
   if (body.thinking && body.thinking.type !== "adaptive") out.push(`policy: thinking stays adaptive (sent ${body.thinking.type})`);
   const isGate = textOf(body).includes("candidate product listing image");
-  const expected = isGate ? gateEffort : "low";
+  const expected = isGate && model !== "claude-haiku-5-5" ? gateEffort : "low";
   if (body.output_config?.effort !== expected) out.push(`policy: effort ${expected} on ${isGate ? "the gate" : "this call"} (sent ${body.output_config?.effort})`);
   if (!(Number.isInteger(body.max_tokens) && body.max_tokens > 0)) out.push("max_tokens missing");
   const room = body.max_tokens - answerBudget(body);
@@ -454,11 +454,12 @@ section("REPLIES THAT OPEN WITH A THINKING BLOCK");
 section("THINKING THAT EATS THE OUTPUT BUDGET");
 {
   const { result, bodies, errors } = await scan({ thinkingEatsBudget: { [SONNET]: true } });
-  const sonnetGateCalls = bodies.filter(b => canonical(b.model) === SONNET && isGateBody(b)).length;
+  const asked = bodies.filter(b => canonical(b.model) === SONNET && isGateBody(b)).map(b => JSON.stringify(b.messages));
+  const repeated = asked.length - new Set(asked).size;
   check("a gate reply that is all thinking (stop_reason max_tokens, no text) is not read as no match",
     result.matchConfidence === "exact" && !result.failure, summary(result));
   check("it is handed to Opus 5.5, not repeated on Sonnet 5.5 where it would stop in the same place",
-    bodies.some(b => canonical(b.model) === OPUS && isGateBody(b)) && sonnetGateCalls === 1, `${sonnetGateCalls} Sonnet gate call(s); ${models(bodies)}`);
+    bodies.some(b => canonical(b.model) === OPUS && isGateBody(b)) && repeated === 0, `${repeated} repeated Sonnet gate call(s); ${models(bodies)}`);
   check("and logged as truncated", errors.some(e => e.includes("kind=truncated")), errors.join(" | "));
 }
 
@@ -537,8 +538,8 @@ section("GATE EFFORT OVERRIDE");
 }
 
 section("NO OTHER MODEL, ANYWHERE");
-check("every request in every scenario above went to Opus 5.5 or Sonnet 5.5",
-  allModelsSeen.size > 0 && [...allModelsSeen].every(m => [OPUS, SONNET].includes(canonical(m))), [...allModelsSeen].join(", "));
+check("every request in every scenario above went to one of the engine's models",
+  allModelsSeen.size > 0 && [...allModelsSeen].every(m => ENGINE_MODELS.includes(canonical(m))), [...allModelsSeen].join(", "));
 
 section("NOTHING FOUND IS NOT AN ERROR");
 {

@@ -48,8 +48,8 @@ import type { OfferFacts } from "./offer-facts";
  * accept an answer that was already paid for properly; it can never invent
  * a new one.
  *
- * Only confirmed identifications are stored, and they expire in an hour, so
- * a reused price is at most an hour old. The user's own retail price, the
+ * Only confirmed identifications are stored, for a week, and a reused price is
+ * at most an hour old: past that it is read again before it is used. The user's own retail price, the
  * verdict and the savings are still computed fresh on every scan - the only
  * thing reused is what the product is and the cheapest listing found for it.
  */
@@ -85,12 +85,18 @@ export interface CachedIdentity {
    * those.
    */
   anchors: string[];
+  /** When its price was last read. */
   at: number;
+  /** When the search that found it ran. It is forgotten a week after that, however often its price was read again. */
+  foundAt?: number;
 }
 
-// An hour. Long enough to cover a spike, short enough that a reused source
-// price is still a current source price.
-export const IDENTITY_CACHE_TTL_SECONDS = Number(process.env.IDENTITY_CACHE_TTL || 3600);
+// What a product is stays true; what it costs does not. So a product is
+// remembered for a week, and one full search a week looks for a cheaper seller
+// on everyone's behalf; its price is reused for an hour and read again after
+// that (withCurrentPrice in scan.ts).
+export const IDENTITY_CACHE_TTL_SECONDS = Number(process.env.IDENTITY_CACHE_TTL || 7 * 86_400);
+export const PRICE_FRESH_MS = 3_600_000;
 
 let _redis: Redis | null = null;
 function getRedis(): Redis {
@@ -183,12 +189,14 @@ export async function storeIdentity(
   entry: CachedIdentity
 ): Promise<void> {
   if (!fingerprint || entry.confidence !== "exact" || !(entry.price > 0)) return;
+  const left = IDENTITY_CACHE_TTL_SECONDS - Math.floor((Date.now() - (entry.foundAt ?? entry.at)) / 1000);
+  if (left <= 0) return;
   const payload = JSON.stringify(entry);
   try {
     const redis = getRedis();
     const targets = [fingerprint.primary, ...fingerprint.anchors];
     await Promise.all(
-      targets.map(t => redis.set(key(t), payload, { ex: IDENTITY_CACHE_TTL_SECONDS }))
+      targets.map(t => redis.set(key(t), payload, { ex: left }))
     );
   } catch {
     /* a cache that cannot be written is a cost problem, never a correctness one */

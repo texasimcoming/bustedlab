@@ -122,7 +122,7 @@ const SEQUENCES = {
     gate: [["sonnet", 6], ["sonnet", 6], ["sonnet", 4], ["sonnet", 8]],
   },
   identity: {
-    label: "cached identity: another photo of a product identified in the last hour",
+    label: "cached identity: another photo of a product identified in the last week",
     extract: "sonnet",
     gate: [["sonnet", 1]],
   },

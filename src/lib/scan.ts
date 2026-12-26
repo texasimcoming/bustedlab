@@ -185,7 +185,7 @@ import {
   type SpendMode,
 } from "@/lib/model-budget";
 import {
-  lensFingerprint, lookupIdentity, storeIdentity, normalizeListingUrl,
+  lensFingerprint, lookupIdentity, storeIdentity, normalizeListingUrl, PRICE_FRESH_MS,
   type CachedIdentity, type Fingerprint,
 } from "@/lib/identity-cache";
 import { buildClaudeRequest, readClaudeReply, parseReplyJson, parseEffort, type Effort } from "@/lib/model-rules";
@@ -260,6 +260,34 @@ const GATE_MODEL_FALLBACK = OPUS;
 // verifyCandidates. With Sonnet 5.5 as the full gate too, degrading saves
 // the enhancement layers rather than a cheaper model.
 const GATE_MODEL_DEGRADED = SONNET;
+// ════════════════════════════════════════════════════════════════
+// THE SCREEN: A CHEAP LOOK THAT MAY ONLY SAY NO.
+//
+// Most of what a search returns is plainly not the product, and the gate
+// charged full price to say so. Haiku 5.5, at a twentieth of Sonnet's price,
+// is not a safe gate (run 11: one wrong product shown). As a screen it cannot
+// show one: whatever it claims is judged by the gate as if nobody had looked,
+// and only the gate's answer stands. All it can do is set a listing aside.
+//
+// Replayed on the 370 stored candidates of runs 2 to 10: it sends 52 on, and
+// each of the 12 products with a right listing the gate had confirmed still
+// has one. What it wrongly calls "different" are news articles; what it
+// wrongly calls "similar" includes real listings, so those get a second look
+// (see judgePool) wherever they could change the answer: when nothing was
+// confirmed, or when one is cheaper than what was. `npm run
+// check:match-guards` recomputes this from the stored runs.
+//
+// What it saves is less than those counts suggest, because a gate call costs
+// about $0.0045 before its first listing: an estimated 10 to 20% of a scan's
+// Claude cost, for one more short call of waiting. Not yet measured live.
+//
+// If the screen fails in any way, the gate judges everything, as before.
+// GATE_SCREEN=off turns it off without a code change.
+// ════════════════════════════════════════════════════════════════
+const SCREEN_MODEL = "claude-haiku-5-5";
+/** One or two listings cost the gate little more than the photo; screening them would only add a wait. */
+const SCREEN_MIN = 3;
+const screenOn = () => process.env.GATE_SCREEN !== "off";
 // Confirms that a cached identification matches this photo. See
 // reuseIdentification: it can only accept a reuse, never make a new one.
 const REUSE_CONFIRM_MODEL = SONNET;
@@ -727,7 +755,10 @@ interface GateCandidate {
   imageUrl: string;
   title?: string;
   source?: string;
+  /** The image, when an earlier look already loaded it (null: it would not load). */
+  loaded?: LoadedImage | null;
 }
+type LoadedImage = { data: string; mimeType: string };
 
 interface PageProductData {
   title: string;
@@ -1080,6 +1111,8 @@ interface BatchOutcome {
   ok: boolean;
   /** How many candidate images loaded and were sent to the model. */
   loaded?: number;
+  /** The candidate images as loaded, so a second judge need not fetch them again. */
+  images?: (LoadedImage | null)[];
   /** The model call behind a failed batch, for the fallback decision. */
   call?: ClaudeOutcome;
 }
@@ -1129,6 +1162,7 @@ async function verifyVisualMatchBatch(
   // Each candidate capped at 512px: see CANDIDATE_IMAGE_LONG_EDGE.
   const images = await Promise.all(
     candidates.map(async c => {
+      if (c.loaded !== undefined) return c.loaded;
       const image = c.imageUrl ? await fetchImageAsBase64(c.imageUrl) : null;
       return image ? capForModel(image, CANDIDATE_IMAGE_LONG_EDGE) : null;
     })
@@ -1139,7 +1173,7 @@ async function verifyVisualMatchBatch(
   });
   // No candidate image loaded at all. Nothing was judged, but nothing can
   // be judged either, so a retry would not help: not a failed call.
-  if (present.length === 0) return { results, ok: true, loaded: 0 };
+  if (present.length === 0) return { results, ok: true, loaded: 0, images };
   const loaded = present.length;
 
   const call = await callClaude(layer, model, gatePayload(reference, present.map(p => p.image)), GATE_TIMEOUT_MS, { effort });
@@ -1174,7 +1208,7 @@ async function verifyVisualMatchBatch(
     judged++;
   });
 
-  return { results, ok: judged > 0, call, loaded };
+  return { results, ok: judged > 0, call, loaded, images };
 }
 
 async function fetchImageAsBase64(url: string): Promise<{ data: string; mimeType: string } | null> {
@@ -2265,7 +2299,11 @@ type Verified = {
   /** The other candidates the gate put in the same tier as `best`, in rank order. */
   tier?: ShoppingCandidate[];
 };
-type Checked = { candidate: ShoppingCandidate; result: VerificationResult; judge: string };
+type Checked = {
+  candidate: ShoppingCandidate; result: VerificationResult; judge: string;
+  /** Set aside by the screen, with its image: the gate has not judged it. */
+  aside?: { image: LoadedImage | null };
+};
 
 // Who judges, in order: Sonnet 5.5, then Opus 5.5 when Sonnet cannot answer.
 // In degraded spend mode the degraded gate judges first and Opus 5.5 is
@@ -2296,7 +2334,9 @@ const gateChain = (options: GateOptions): string[] =>
 async function judgeCandidates(
   candidates: ShoppingCandidate[],
   reference: { data: string; mimeType: string },
-  options: GateOptions
+  options: GateOptions,
+  // Images already loaded, for a second look: these are not screened again.
+  again?: Map<ShoppingCandidate, LoadedImage | null>
 ): Promise<Checked[]> {
   const chain = gateChain(options);
   const timeAllows = () => !options.budget || options.budget.allows(VERIFY_WAVE_COST_MS);
@@ -2332,12 +2372,27 @@ async function judgeCandidates(
   };
   for (let i = 0; i < candidates.length; i += VERIFY_BATCH_MAX) {
     const slice = candidates.slice(i, i + VERIFY_BATCH_MAX);
-    liveStep("comparing", { candidates: slice.map(traceCandidate) });
-    const { outcome, judge } = await judgeSlice(slice.map(c => ({ imageUrl: c.imageUrl, title: c.title, source: c.source })));
+    if (!again) liveStep("comparing", { candidates: slice.map(traceCandidate) });
+    const asked: GateCandidate[] = slice.map(c => ({ imageUrl: c.imageUrl, title: c.title, source: c.source, ...(again ? { loaded: again.get(c) } : {}) }));
+    // THE SCREEN. A pricing window is small and every real listing in it may
+    // be the lower price, so there only a plain "different" is set aside.
+    const screen = !again && slice.length >= SCREEN_MIN && screenOn() && !hasFailed("gate") ? await verifyVisualMatchBatch(reference, asked, SCREEN_MODEL, "screen", null) : null;
+    const aside = slice.map((candidate, j) => {
+      const said = screen?.ok ? screen.results[j] : null;
+      const image = screen?.images?.[j] ?? null;
+      if (!said || (said.reasoning === UNJUDGED && image)) return false;
+      if (said.match === "different" || neverAMatch(candidate, options.hints)) return true;
+      return said.match === "similar" && options.window === undefined;
+    });
+    const sent = slice.map((_, j) => j).filter(j => !aside[j]);
+    const { outcome: gated, judge } = sent.length > 0
+      ? await judgeSlice(sent.map(j => ({ ...asked[j], ...(screen?.images ? { loaded: screen.images[j] } : {}) })))
+      : { outcome: { results: [], ok: true, loaded: 0 } as BatchOutcome, judge: "" };
+    const outcome: BatchOutcome = { ...gated, loaded: screen?.ok ? screen.loaded : gated.loaded, results: slice.map((_, j) => (aside[j] ? screen!.results[j] : gated.results[sent.indexOf(j)])) };
     // Every answer passes the match guards before anything acts on it.
     const results = slice.map((candidate, j) => guardResult(outcome.results[j], candidate, options.hints));
     slice.forEach((candidate, j) => {
-      const entry: Checked = { candidate, result: results[j], judge };
+      const entry: Checked = { candidate, result: results[j], judge: aside[j] ? SCREEN_MODEL : judge, ...(aside[j] ? { aside: { image: screen!.images?.[j] ?? null } } : {}) };
       checked.push(entry);
       if (!options.sale || results[j]?.match !== "exact") return;
       if (!isSellersOwn(candidate, options.sale.seller)) {
@@ -2348,12 +2403,13 @@ async function judgeCandidates(
     });
     traceStep("gate", {
       purpose: options.purpose || "identify",
-      judge: judge || null,
+      judge: judge || (sent.length === 0 ? SCREEN_MODEL : null),
       loaded: outcome.loaded ?? null,
       candidates: slice.map((c, j) => ({
         ...traceCandidate(c),
         match: results[j]?.match,
         tie: results[j]?.tie ?? null,
+        ...(aside[j] ? { by: SCREEN_MODEL } : {}),
         ...(results[j]?.guard ? { gate: results[j].gateMatch, guard: results[j].guard } : {}),
         why: String(results[j]?.reasoning || "").slice(0, 160),
       })),
@@ -2385,6 +2441,11 @@ function guardResult(
     guardReadOf(hints)
   );
   return guard ? { ...result, match, gateMatch: result.match, guard } : result;
+}
+
+/** Whether the match guards would refuse this listing whatever a model said of it: another brand, a part, a collection page. */
+function neverAMatch(candidate: ShoppingCandidate, hints?: IdentityHints): boolean {
+  return guardResult({ match: "exact", reasoning: "", tie: "photo" }, candidate, hints).match !== "exact";
 }
 
 /** How many different sites a set of listings is on. */
@@ -2593,11 +2654,25 @@ async function judgePool(
   // something the direct-retailer layer downstream already hunts for.
   const secondWave = ordered.slice(VERIFY_WAVE_ONE);
   // With a store's label set aside, one is not enough: see capForLabel.
-  const confirmed = options.sale?.label
+  const isConfirmed = () => options.sale?.label
     ? options.sale.exactSellers.size >= LABEL_MIN_SELLERS
     : checked.some(c => c.result.match === "exact" && !isSellersOwn(c.candidate, options.sale?.seller));
-  if (!confirmed && secondWave.length > 0 && (!options.budget || options.budget.allows(VERIFY_WAVE_COST_MS))) {
+  if (!isConfirmed() && secondWave.length > 0 && (!options.budget || options.budget.allows(VERIFY_WAVE_COST_MS))) {
     checked.push(...(await judgeCandidates(secondWave, reference, options)));
+  }
+
+  // A second look, by the gate, at what the screen called a lookalike and
+  // could change the answer: all of them while nothing is confirmed, and
+  // after that only one that would be a lower price.
+  const prices = checked.filter(c => c.result.match === "exact" && c.candidate.price > 0 && !isSellersOwn(c.candidate, options.sale?.seller)).map(c => c.candidate.price);
+  const toBeat = isConfirmed() ? Math.min(...prices, Infinity) : null;
+  const again = checked
+    .filter(c => c.aside?.image && c.result.match === "similar" && !neverAMatch(c.candidate, options.hints) &&
+      (toBeat === null || (c.candidate.price > 0 && c.candidate.price < toBeat)))
+    .slice(0, VERIFY_BATCH_MAX);
+  if (again.length > 0 && (!options.budget || options.budget.allows(VERIFY_WAVE_COST_MS))) {
+    const looked = await judgeCandidates(again.map(c => c.candidate), reference, options, new Map(again.map(c => [c.candidate, c.aside!.image])));
+    looked.forEach(c => { checked[checked.findIndex(old => old.candidate === c.candidate)] = c; });
   }
   return { pool: match, ordered, checked };
 }
@@ -2885,6 +2960,8 @@ async function reuseIdentification(
   // A label set aside needs two other sellers counted, which only the full
   // gate does.
   if (gate.sale?.label) return null;
+  const known = await withCurrentPrice(hit.entry, pool, gate.sale?.market);
+  if (!known) return null;
 
   const confirmation = await verifyVisualMatchBatch(
     reference, [{ imageUrl: hit.entry.imageUrl, title: hit.entry.title, source: hit.entry.source }], REUSE_CONFIRM_MODEL
@@ -2893,21 +2970,48 @@ async function reuseIdentification(
   // full gate costs money; accepting an unconfirmed reuse costs correctness.
   // The confirmation passes the same match guards as any gate answer.
   if (!confirmation.ok) return null;
-  const confirmed = guardResult(confirmation.results[0], hit.entry, gate.hints);
+  const confirmed = guardResult(confirmation.results[0], known, gate.hints);
   if (confirmed.match !== "exact") return null;
+  // The price was read again, so the next person need not.
+  if (known !== hit.entry) await storeIdentity(fingerprint, { ...known, anchors: fingerprint.listings });
 
   return {
-    title: hit.entry.title,
-    lowestPrice: hit.entry.price,
-    priceCurrency: hit.entry.priceCurrency ?? null,
-    highestPrice: Math.max(hit.entry.highestPrice, hit.entry.price),
-    imageUrl: hit.entry.imageUrl,
-    productUrl: hit.entry.productUrl,
-    source: hit.entry.source,
-    productId: hit.entry.productId,
-    facts: hit.entry.facts,
+    title: known.title,
+    lowestPrice: known.price,
+    priceCurrency: known.priceCurrency ?? null,
+    highestPrice: Math.max(known.highestPrice, known.price),
+    imageUrl: known.imageUrl,
+    productUrl: known.productUrl,
+    source: known.source,
+    productId: known.productId,
+    facts: known.facts,
     candidates: pool.candidates,
   };
+}
+
+/**
+ * A remembered product with a price that is true now. What a product IS does
+ * not change in a week, so that is remembered; what it costs does, so past an
+ * hour the price is read again, free of any model: off the listing's own page,
+ * or off this scan's own search when the page cannot be read. Sold out, gone,
+ * or no price to be had: null, and the scan searches from scratch.
+ */
+async function withCurrentPrice(entry: CachedIdentity, pool: ShoppingMatch, market: string | undefined): Promise<CachedIdentity | null> {
+  if (Date.now() - entry.at < PRICE_FRESH_MS) return entry;
+  const currency = entry.priceCurrency || "USD";
+  if (!isGoogleDomain(entry.productUrl)) {
+    const { html, gone } = await fetchProductPage(entry.productUrl, SOURCE_PAGE_MS);
+    if (gone) return null;
+    const page = html ? offerFromPage(html, market) : null;
+    if (page) {
+      const fair = await settleFairCheck({ price: entry.price, facts: entry.facts, currency }, page);
+      if (fair.refused) return null;
+      if (page.currency === currency && new Set(page.prices).size === 1) return { ...entry, price: fair.price, facts: fair.facts, at: Date.now() };
+    }
+  }
+  const url = normalizeListingUrl(entry.productUrl);
+  const seen = pool.candidates.find(c => c.price > 0 && !!url && normalizeListingUrl(c.productUrl) === url && sameMarket(statedCurrencyOf(c), currency));
+  return seen ? { ...entry, price: seen.price, facts: seen.facts, at: Date.now() } : null;
 }
 
 // A challenger from a later layer only displaces the incumbent if it is at
@@ -3832,6 +3936,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
       confidence: "exact",
       anchors: fingerprint?.listings || [],
       at: Date.now(),
+      foundAt: Date.now(),
     });
   }
 

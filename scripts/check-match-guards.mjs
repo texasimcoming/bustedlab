@@ -211,6 +211,26 @@ if (replays.length > 0) {
   }
 }
 
+// ── THE SCREEN (scan.ts): Haiku sets listings aside, the gate decides the rest ──
+{
+  const screen = new Map(trials.filter(r => r.model === "claude-haiku-5-5").map(r => [keyOf(r), r.gate]));
+  const seen = new Map();
+  for (const r of answered) {
+    if (r.source === "trial" || !screen.has(keyOf(r))) continue;
+    const one = seen.get(keyOf(r)) || { caseId: r.caseId, right: r.right, shown: false, said: screen.get(keyOf(r)) };
+    one.shown ||= !r.host && claims(r.after.match);
+    seen.set(keyOf(r), one);
+  }
+  const all = [...seen.values()];
+  const sentOn = all.filter(r => claims(r.said));
+  const found = (list) => new Set(list.filter(r => r.right && r.shown).map(r => r.caseId));
+  const wrongShown = (list) => list.filter(r => !r.right && r.shown).length;
+  console.log("\nTHE SCREEN, ON THE STORED CANDIDATES");
+  console.log(`  ${sentOn.length} of ${all.length} sent on to the gate; wrong products shown ${wrongShown(all)} -> ${wrongShown(sentOn)}`);
+  check("every product the gate could confirm still has a confirmed listing after the screen",
+    found(all).size > 0 && [...found(all)].every(id => found(sentOn).has(id)), [...found(all)].filter(id => !found(sentOn).has(id)).join(", "));
+}
+
 // ── Trials: replays on a model the engine does not gate with ────────────────
 for (const model of [...new Set(trials.map(r => r.model))]) {
   const all = trials.filter(r => r.model === model);
