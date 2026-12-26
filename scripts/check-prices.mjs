@@ -258,6 +258,7 @@ section("A PRICE TYPED IN BY THE PERSON SCANNING");
 for (const [args, want] of [
   [["59.99", "USD"], { amount: 59.99, currency: "USD" }], [["1249.5", "GBP"], { amount: 1249.5, currency: "GBP" }],
   [["59.", "USD"], { amount: 59, currency: "USD" }], [["0", "USD"], undefined], [["1,000", "USD"], undefined], [["", "USD"], undefined], [["-5", "USD"], undefined], [["1e9", "USD"], undefined], [[null, null], undefined],
+  [["299000", "IDR"], { amount: 299000, currency: "IDR" }], [["299", ""], undefined], [["299", "kr"], undefined], [["299", "MAD"], { amount: 299, currency: "MAD" }],
 ]) check(`${JSON.stringify(args)} is ${JSON.stringify(want)}`, JSON.stringify(attempt(() => engine.readAsked(...args))) === JSON.stringify(want), JSON.stringify(engine.readAsked(...args)));
 {
   const r = await run({ shot: null, asked: ["120", "USD"], lensPrice: "$30.00" });

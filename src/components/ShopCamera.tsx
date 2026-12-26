@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { closest, currencyHere, CURRENCIES, nextCurrency, readFrame, type Reading } from "@/lib/viewfinder";
+import { closest, currencyHere, nextCurrency, readFrame, symbolOf, typedPrice, type Reading } from "@/lib/viewfinder";
 
 // ════════════════════════════════════════════════════════════════
 // SCANNING A REAL THING, IN A REAL SHOP.
@@ -100,6 +100,11 @@ export default function ShopCamera({ onShot, onClose, onLibrary }: Props) {
     return () => { document.body.style.overflow = overflow; before?.focus?.(); };
   }, []);
 
+  // The shutter goes away with the shot and the keypad with a retake, and the
+  // keyboard would go with them. It stays in the dialog, which then reads out
+  // its new question.
+  useEffect(() => { shell.current?.focus(); }, [shot]);
+
   const take = async () => {
     const v = video.current;
     if (!v?.videoWidth) return;
@@ -127,7 +132,7 @@ export default function ShopCamera({ onShot, onClose, onLibrary }: Props) {
     if (key === "back") return t.slice(0, -1);
     if (key === ".") return t.includes(".") ? t : `${t || "0"}.`;
     const next = t === "0" ? key : t + key;
-    return /^\d{0,5}(\.\d{0,2})?$/.test(next) ? next : t;
+    return typedPrice(next) ? next : t;
   }), []);
   const amount = Number(typed);
   const priced = amount >= 0.5;
@@ -152,7 +157,7 @@ export default function ShopCamera({ onShot, onClose, onLibrary }: Props) {
     else if (e.key === "Backspace") press("back");
   };
 
-  const symbol = CURRENCIES.find((c) => c.code === currency)!.symbol;
+  const symbol = symbolOf(currency);
   const scale = priced ? closest(amount) : [];
 
   return (
@@ -197,10 +202,10 @@ export default function ShopCamera({ onShot, onClose, onLibrary }: Props) {
             <button type="button" className="cam-again" onClick={() => { setShot(null); setTyped(""); setReading("waking"); }}>Retake</button>
           </div>
           <div className="cam-line cam-sum">
-            <output className={typed ? "cam-amount" : "cam-amount cam-empty"} aria-live="polite">{symbol}{typed || "0"}</output>
+            <output className={typed ? "cam-amount" : "cam-amount cam-empty"} data-long={(symbol + typed).length > 7 || undefined} aria-live="polite">{symbol}{typed || "0"}</output>
             <button
               type="button" className="cam-money" aria-label={`Currency: ${currency}. Change it`}
-              onClick={() => setCurrency(nextCurrency)}
+              onClick={() => setCurrency((c) => nextCurrency(c))}
             >{currency}</button>
           </div>
           <div className="cam-keys">

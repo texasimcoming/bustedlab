@@ -16,6 +16,8 @@ export interface CopyInput {
   savings: number;
   productTitle: string;
   platform?: string;
+  /** Typed in at a shelf: there is no ad to blame. */
+  priceTyped?: boolean;
 }
 
 // THE LINE. The one a person reads before deciding whether to screenshot it.
@@ -116,9 +118,9 @@ export function buildMessage(data: CopyInput): string {
     `You were about to pay ${m}x what it sells for elsewhere. $${s} of it was the story.`,
     `$${s}. That is what the aesthetic cost you.`,
     `Somebody's rent got paid with your $${s}.`,
-    `The product is $${source}. The other $${s} is the ad you fell for.`,
+    `The product is $${source}. The other $${s} is ${data.priceTyped ? "the shelf it sits on" : "the ad you fell for"}.`,
     `$${s} above another listing for it. They were betting you would not check.`,
-    `${m}x the price, $${s} deep, and the ad had soft lighting.`,
+    `${m}x the price, $${s} deep, and the ${data.priceTyped ? "shop" : "ad"} had soft lighting.`,
     `A $${source} item in a $${retail} costume. The costume runs $${s}.`,
     `$${s} of that price is not the product. It never was.`,
     `Same item, $${source}, publicly listed. Yours was $${retail}. The logo cost $${s}.`,

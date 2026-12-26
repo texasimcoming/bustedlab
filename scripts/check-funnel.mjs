@@ -27,7 +27,7 @@ section("EVERY STEP A VISITOR TAKES IS COUNTED");
 
 env(); reset();
 const STEPS = ["landing_viewed", "photo_selected", "url_entered", "scan_started", "result_shown",
-  "scan_failed", "card_saved", "story_saved", "share_tapped", "paywall_shown", "checkout_clicked", "shared_viewed"];
+  "scan_failed", "card_saved", "story_saved", "share_tapped", "paywall_shown", "checkout_clicked", "shared_viewed", "match_opened", "match_won"];
 for (const step of STEPS) await send(step, { browser: browser(1) });
 const missing = STEPS.filter(step => total(step) !== 1);
 check("each browser-side step is accepted and counted once", missing.length === 0, missing.join(", "));

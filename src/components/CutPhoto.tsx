@@ -59,7 +59,8 @@ export default function CutPhoto({ data, palette, photo, height, radius, cut }: 
   const onPiece = off && loose >= 66;
   // A seller who asks in another currency is quoted in it; the figure under it
   // is in dollars, like every other figure on the card.
-  const askLabel = data.retailOriginal ? `They ask ${formatOriginalPrice(data.retailOriginal)}` : "They ask";
+  // One nobody could read is marked, on the card itself: the card travels.
+  const askLabel = `They ask${data.retailOriginal ? ` ${formatOriginalPrice(data.retailOriginal)}` : ""}${data.priceTyped ? " (typed in)" : ""}`;
 
   const layer = (from: "top" | "bottom"): CSSProperties => ({
     position: "absolute", left: 0, right: 0, [from]: 0, height: `${height}px`,

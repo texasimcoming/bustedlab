@@ -10,7 +10,7 @@ import { sourceLabel } from "@/lib/verdict-copy";
  * verdict, and the asking price is a bar, to scale, cut at the price the same
  * thing sells for (CutPhoto.tsx).
  */
-type Shown = Pick<ScanRecord, "verdict" | "markup" | "savings" | "retailPrice" | "wholesalePrice" | "title" | "platform">;
+type Shown = Pick<ScanRecord, "verdict" | "markup" | "savings" | "retailPrice" | "wholesalePrice" | "title" | "platform" | "priceTyped">;
 
 const WIDE = 1072;
 const TALL = 136;
@@ -45,7 +45,7 @@ export default function ScanPreview({ record }: { record: Shown }) {
             <div style={{ fontFamily: "Archivo Display", fontSize: 98, lineHeight: 0.98, display: "flex" }}>{usd(record.wholesalePrice)}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-            <div style={{ fontSize: 28, display: "flex" }}>They ask</div>
+            <div style={{ fontSize: 28, display: "flex" }}>{record.priceTyped ? "They ask (typed in)" : "They ask"}</div>
             <div style={{ fontFamily: "Archivo Display", fontSize: 98, lineHeight: 0.98, display: "flex" }}>{usd(record.retailPrice)}</div>
           </div>
         </div>

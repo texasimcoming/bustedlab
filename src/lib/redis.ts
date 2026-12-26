@@ -649,8 +649,15 @@ export async function recordScan(record: ScanRecord): Promise<boolean> {
     const pipeline = redis.pipeline();
 
     pipeline.set(keys.scanRecord(record.id), JSON.stringify(record));
+    // A price somebody typed is theirs to share and nobody's to publish: it
+    // could be any number. The record gets its page, and nothing public
+    // (index, boards, category averages, product history) ever sees it.
+    if (record.priceTyped) {
+      await pipeline.exec();
+      return true;
+    }
     pipeline.zadd(keys.recordIndex(), { score: record.ts, member: record.id });
-    if (record.verdict === "HIGH_MARKUP" && !record.priceTyped) {
+    if (record.verdict === "HIGH_MARKUP") {
       pipeline.zadd(keys.bustedIndex(), { score: record.ts, member: record.id });
     }
 
@@ -665,7 +672,7 @@ export async function recordScan(record: ScanRecord): Promise<boolean> {
     // Category averages likewise. Neither takes cached repeats: a single viral
     // product would otherwise colonise the leaderboard with copies of itself
     // and drag its whole category's average along with it.
-    if (!record.cached && !record.priceTyped) {
+    if (!record.cached) {
       pipeline.zadd(keys.markupIndex(), { score: record.markup, member: record.id });
       const catKey = keys.categoryStats(record.category || "other");
       pipeline.hincrby(catKey, "count", 1);

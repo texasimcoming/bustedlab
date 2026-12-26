@@ -41,7 +41,7 @@ Never change or remove these. If a change would touch one, flag it and ask.
 
 The owner's principles, December 2026:
 
-- True value, not only a lower price. The same product for less, with worse quality, delivery or service, can be the worse buy, and then paying more makes sense. So a result also compares delivery, returns and reviews, as each shop states them, and says what the extra money buys (`src/lib/offer-facts.ts`, `src/components/OfferCompare.tsx`). What a shop does not state is shown as "Not stated", never guessed.
+- True value, not only a lower price. The same product for less, with worse quality, delivery or service, can be the worse buy, and then paying more makes sense. So a result also compares delivery, returns and reviews, as each shop states them, and says what the extra money buys (`src/lib/offer-facts.ts`, `src/components/OfferCompare.tsx`). What a shop does not state is shown as "Not stated", never guessed. Stars on a search result belong to the product across every shop, so only a shop's own page counts as its reviews.
 - On the shopper's side against unfair prices, with a sharp tongue and a proof for every claim.
 - Attract, do not push. The price is stated once, very large. No countdown, no stock warning, no crossed-out price of our own, and always a clear way to carry on for free (`src/components/PaywallModal.tsx`).
 - Nothing generic, nothing that looks like AI or stock technology.
@@ -51,7 +51,8 @@ How that is applied:
 - **Type:** Archivo, two cuts (`src/fonts/`). The narrow black one is for headlines, verdicts and prices; the text one is for everything else. No monospace, no wide-spaced capitals.
 - **Colour:** near-black, white and one violet. Red, amber and green belong to verdicts and are used for nothing else. Flat surfaces: no glows, no gradients behind text, no corner brackets.
 - **The card:** a solid colour with the product's picture cut at the honest price, the cut-off part tinted and slid away. Two finishes, colour and black, and the person picks which to keep.
-- **In a shop:** the camera reads the light, sharpness and distance before the shot, then asks what they are asking for it (`src/components/ShopCamera.tsx`). A typed price goes through `readAsked` in `src/lib/scan.ts` and the card says it was typed in by the person scanning.
+- **In a shop:** the camera reads the light, sharpness and distance before the shot, then asks what they are asking for it (`src/components/ShopCamera.tsx`). A typed price goes through `readAsked` in `src/lib/scan.ts` and the card says it was typed in by the person scanning. It gets its own page, kept out of search engines, and never enters a board, an average, a total or The Index: anyone can type any number. The camera starts in the money of the place the phone is in, and a currency nobody can name is no price.
+- **Make them match it:** an exact match at an ordinary shop turns into a full-screen proof addressed to the seller, black on white, that one tap turns round for the person across the counter, or into a message to send (`src/components/MatchIt.tsx`, `src/lib/match-request.ts`). It accuses nobody and never appears for a lookalike or a wholesaler. `match_opened` and `match_won` count how often it is used and works; `npm run check:match-it` proves what it may say.
 - **Fake urgency, exposed:** `src/components/FakeOffer.tsx` shows three made-up sales tricks as made up. It appears by itself once every number on the page is real, and must not appear before: a page cannot call out invented figures while it shows any.
 
 ## Models and rules

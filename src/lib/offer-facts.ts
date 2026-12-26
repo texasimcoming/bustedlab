@@ -62,7 +62,9 @@ export function saysUsed(...texts: unknown[]): boolean {
 
 /** "Free delivery", "+$4.99 shipping", "Free 3-day delivery": what it says, or nothing. */
 export function readDelivery(raw: unknown, currency: string): Pick<OfferFacts, "deliveryFee" | "deliveryDays"> {
-  const text = Array.isArray(raw) ? raw.filter((t) => typeof t === "string").join(" ") : typeof raw === "string" ? raw : "";
+  const said = Array.isArray(raw) ? raw.filter((t) => typeof t === "string").join("; ") : typeof raw === "string" ? raw : "";
+  // "Free delivery & 30-day returns": the second half is not about delivery.
+  const text = said.split(/[;\u00b7&|\n]|[.,](?!\d)|\band\b/i).filter((part) => !/\b(returns?|refunds?)\b/i.test(part)).join(" ").trim();
   if (!text) return {};
   const out: Pick<OfferFacts, "deliveryFee" | "deliveryDays"> = {};
   const days = /\b(\d{1,2})\s*(?:-|to|\u2013)\s*(\d{1,2})\s*(?:business\s+|working\s+)?days?\b/i.exec(text) ?? /\b(\d{1,2})[- ](?:business[- ]|working[- ])?days?\b/i.exec(text);
@@ -87,11 +89,14 @@ function ratingOf(value: unknown, count: unknown, best: unknown = 5): Pick<Offer
   return { rating: Math.round((rating / top) * 50) / 10, ...(reviews !== undefined && reviews > 0 ? { reviews: Math.round(reviews) } : {}) };
 }
 
-/** What a search provider's row says about buying it. Field names cover Serper and SerpApi. */
+/**
+ * What a search provider's row says about buying it. Field names cover Serper
+ * and SerpApi. Their star rating is left out on purpose: it is the product's,
+ * gathered over every shop that sells it, so it says nothing about this one.
+ */
 export function factsFromRow(row: Row, currency = "USD"): OfferFacts {
   const facts: OfferFacts = {
     ...readDelivery(row.delivery ?? row.shipping, currency || "USD"),
-    ...ratingOf(row.rating, row.ratingCount ?? row.reviews ?? row.reviews_count),
   };
   if (saysUsed(row.second_hand_condition, row.condition, row.title)) facts.isNew = false;
   if (row.in_stock === false || row.out_of_stock === true) facts.inStock = false;
@@ -223,12 +228,19 @@ export interface OfferRow {
   asking: string;
   found: string;
   /** Which side is better on this row, when both state it. */
-  better: "asking" | "found" | "same" | null;
+  better: "asking" | "found" | "same" | "mixed" | null;
 }
 
-const UNSTATED = "Not stated";
+export const UNSTATED = "Not stated";
 const pickBetter = (asking: number | undefined, found: number | undefined, more: boolean): OfferRow["better"] =>
   asking === undefined || found === undefined ? null : asking === found ? "same" : (asking > found) === more ? "asking" : "found";
+
+/** Faster and cheaper to ship can point different ways, and then neither shop has the better delivery. */
+function betterDelivery(asking: OfferFacts | undefined, found: OfferFacts | undefined): OfferRow["better"] {
+  const sides = [pickBetter(asking?.deliveryDays?.max, found?.deliveryDays?.max, false), pickBetter(asking?.deliveryFee, found?.deliveryFee, false)].filter((s) => s !== null);
+  const ahead = [...new Set(sides.filter((s) => s !== "same"))];
+  return sides.length === 0 ? null : ahead.length === 0 ? "same" : ahead.length === 1 ? ahead[0] : "mixed";
+}
 
 function deliveryText(f: OfferFacts | undefined): string {
   const fee = f?.deliveryFee === undefined ? "" : f.deliveryFee === 0 ? "Free" : `$${f.deliveryFee.toFixed(2)}`;
@@ -243,10 +255,28 @@ export function compareOffers(asking: OfferFacts | undefined, found: OfferFacts 
   const rows: OfferRow[] = [
     {
       what: "Delivery", asking: deliveryText(asking), found: deliveryText(found),
-      better: pickBetter(asking?.deliveryDays?.max, found?.deliveryDays?.max, false) ?? pickBetter(asking?.deliveryFee, found?.deliveryFee, false),
+      better: betterDelivery(asking, found),
     },
     { what: "Returns", asking: returns(asking), found: returns(found), better: pickBetter(asking?.returnDays, found?.returnDays, true) },
     { what: "Reviews", asking: reviews(asking), found: reviews(found), better: pickBetter(asking?.rating, found?.rating, true) },
   ];
   return rows.filter((r) => r.asking !== UNSTATED || r.found !== UNSTATED);
+}
+
+const GAIN: Record<OfferRow["what"], string> = { Delivery: "better delivery", Returns: "longer returns", Reviews: "better reviews" };
+const join = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
+
+/** The one sentence over the table: what paying more gets, on what the shops themselves state. */
+export function whatItBuys(rows: OfferRow[]): string {
+  const dearer = rows.filter((r) => r.better === "asking").map((r) => GAIN[r.what]);
+  const cheaper = rows.filter((r) => r.better === "found").map((r) => GAIN[r.what]);
+  if (dearer.length && cheaper.length) return `It buys ${join(dearer)}. The cheaper shop has ${join(cheaper)}.`;
+  if (dearer.length) return `It buys ${join(dearer)}. You decide if that is worth it.`;
+  if (cheaper.length) return `Nothing they state. The cheaper shop also has ${join(cheaper)}.`;
+  if (rows.some((r) => r.better === "mixed")) return "One shop is faster, the other cheaper to ship.";
+  if (rows.length && rows.every((r) => r.better === "same")) return "Nothing we can see. Both shops promise the same.";
+  if (rows.some((r) => r.better === "same")) return "Nothing, where both of them say. Ask about the rest before you pay.";
+  if (!rows.length) return "Neither shop says. Check delivery and returns before you pay.";
+  return rows.some((r) => r.asking !== UNSTATED) && rows.some((r) => r.found !== UNSTATED)
+    ? "They do not say enough to compare. Ask before you pay." : "Only one of them says. Ask the other before you pay.";
 }

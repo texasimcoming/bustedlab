@@ -65,8 +65,9 @@ export async function countCompletedScan(scan: {
   // Only a genuine, visually verified VERDICT carries a real dollar
   // amount worth accumulating. Cache hits are excluded so one viral
   // product cannot inflate the lifetime totals by the number of people
-  // who looked at it.
-  if (!servedFromCache && result.mode === "VERDICT") {
+  // who looked at it. A typed asking price is left out as well: it could be
+  // any number, and "highest markup recorded" never goes down again.
+  if (!servedFromCache && result.mode === "VERDICT" && !result.analysis.priceTyped) {
     await recordVerdict(result.analysis.verdict === "HIGH_MARKUP").catch(() => {});
     if (result.analysis.savings > 0) await incrementTotalSavings(result.analysis.savings).catch(() => {});
     if (result.analysis.markup > 0) await recordMarkup(result.analysis.markup).catch(() => {});

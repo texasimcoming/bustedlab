@@ -46,6 +46,8 @@ export interface VerdictData {
    * nobody charged.
    */
   retailOriginal?: { amount: number; currency: string; asOf: string };
+  /** The asking price was typed in by the person scanning. The card says so. */
+  priceTyped?: boolean;
   confidence?: "high" | "medium" | "low";
   scanId?: string;
   isDemo?: boolean;

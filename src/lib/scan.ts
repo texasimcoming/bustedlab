@@ -2046,6 +2046,7 @@ async function discoverAndFetchProductPage(vision: VisionExtraction): Promise<Pa
   if (vision.visibleUrl && !isRedirectOnlyUrl(vision.visibleUrl)) {
     targetUrl = normalizeUrlCandidate(vision.visibleUrl);
   }
+  const shown = !!targetUrl;
   if (!targetUrl && vision.storeName) {
     targetUrl = await findStoreProductUrl(vision.storeName, vision.brand, vision.productName);
   }
@@ -2054,10 +2055,15 @@ async function discoverAndFetchProductPage(vision: VisionExtraction): Promise<Pa
   const html = await fetchProductPageHtml(targetUrl);
   if (!html) return null;
 
-  const pageData = await extractPageProductData(html);
+  const pageData = await extractPageProductData(html, "identity", targetUrl);
   if (!pageData.title && !pageData.price) return null;
 
-  return pageData;
+  // A store's name alone finds other shops' pages too. Such a page still
+  // helps say what the product is, but its price and terms are not the ones
+  // this seller asks, and must never be put in this seller's mouth.
+  const seller = sellerFrom(null, undefined, vision.storeName);
+  if (shown || isSellersOwn({ title: "", productUrl: targetUrl }, seller)) return pageData;
+  return { ...pageData, price: null, facts: undefined };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -3137,7 +3143,7 @@ ${context}`,
 // `priceSeverity` says how much a failed price read matters to the caller: on
 // a pasted link asking for a verdict, the page is the only source of the
 // asking price; during store discovery from a photo, it is a fallback.
-async function extractPageProductData(html: string, priceSeverity: Severity = "identity"): Promise<PageProductData> {
+async function extractPageProductData(html: string, priceSeverity: Severity = "identity", address?: string): Promise<PageProductData> {
   const jsonLd = extractJsonLdProduct(html);
   const microdata = extractMicrodataPrice(html);
   const meta = extractMetaProduct(html);
@@ -3159,7 +3165,15 @@ async function extractPageProductData(html: string, priceSeverity: Severity = "i
   const rawText = stripHtmlForText(html, 9000);
   const searchQuery = await buildEnrichedSearchQuery(title, description, rawText);
 
-  return { title, ...(brand ? { brand } : {}), price, currency, imageUrl, description, searchQuery: searchQuery || title, facts: offerFromPage(html).facts };
+  // The shop's terms for a buyer in its own market, its fee in dollars like
+  // every other figure.
+  const terms = offerFromPage(html, marketFor(currency, address));
+  const fee = terms.facts.deliveryFee;
+  if (fee) {
+    const usd = (await toUsd(fee, terms.currency || currency))?.usd;
+    if (usd === undefined) delete terms.facts.deliveryFee; else terms.facts.deliveryFee = usd;
+  }
+  return { title, ...(brand ? { brand } : {}), price, currency, imageUrl, description, searchQuery: searchQuery || title, facts: terms.facts };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -3235,8 +3249,13 @@ export interface FairCheck {
   /** What it costs in USD, delivery included where a fee is stated. */
   price: number;
   /** Why this listing is not a fair alternative. */
-  refused?: string;
+  refused?: Refusal;
 }
+
+/** Why a listing is not held against a shop, and the same fact when there is no shop, or nothing cheaper, to hold it against. */
+export interface Refusal { held: string; plain: string }
+export const refusalNote = (refused: Refusal | undefined, asking: number | null, found: number): string | undefined =>
+  refused && (asking !== null && found < asking ? refused.held : refused.plain);
 
 /**
  * The page's word against the search's, for one listing. The page's price is
@@ -3263,13 +3282,13 @@ export async function settleFairCheck(
   }
   if (facts.deliveryFee === undefined) delete facts.deliveryFee;
   const settled = { price: item + (facts.deliveryFee ?? 0), ...(Object.keys(facts).length > 0 ? { facts } : {}) };
-  if (page.gone || facts.inStock === false) return { ...settled, refused: "The cheaper listing we found is sold out, so it is not held against this shop." };
-  if (facts.isNew === false) return { ...settled, refused: "The cheaper listing we found is not new, so it is not held against this shop." };
-  if (poorlyReviewed(facts)) return { ...settled, refused: `Cheaper elsewhere, but buyers there rate it ${facts.rating!.toFixed(1)} out of 5. That is not a better deal.` };
+  if (page.gone || facts.inStock === false) return { ...settled, refused: { held: "The cheaper listing we found is sold out, so it is not held against this shop.", plain: "The listing we found is sold out." } };
+  if (facts.isNew === false) return { ...settled, refused: { held: "The cheaper listing we found is not new, so it is not held against this shop.", plain: "The listing we found is not new." } };
+  if (poorlyReviewed(facts)) return { ...settled, refused: { held: `Cheaper elsewhere, but buyers there rate it ${facts.rating!.toFixed(1)} out of 5. That is not a better deal.`, plain: `Buyers at that shop rate it ${facts.rating!.toFixed(1)} out of 5.` } };
   return settled;
 }
 
-interface FairSource { match: ShoppingMatch; url: string; isDirect: boolean; refused?: string }
+interface FairSource { match: ShoppingMatch; url: string; isDirect: boolean; refused?: Refusal }
 
 /** The cheapest confirmed listing that is a fair alternative, or the one there was and why it is not. */
 async function fairSource(match: ShoppingMatch, sale: Sale): Promise<FairSource> {
@@ -3293,8 +3312,8 @@ async function fairSource(match: ShoppingMatch, sale: Sale): Promise<FairSource>
   const fair = checked.filter(c => !c.refused && c.price > 0);
   const chosen = fair.length > 0 ? fair.reduce((best, c) => (c.price < best.price ? c : best)) : checked[0];
   traceStep("fair_check", {
-    chosen: checked.indexOf(chosen), refused: chosen.refused ?? null,
-    listings: checked.map(c => ({ link: c.listing.productUrl.slice(0, 160), read: c.read, before: c.listing.price, after: c.price, facts: c.facts ?? null, refused: c.refused ?? null })),
+    chosen: checked.indexOf(chosen), refused: chosen.refused?.held ?? null,
+    listings: checked.map(c => ({ link: c.listing.productUrl.slice(0, 160), read: c.read, before: c.listing.price, after: c.price, facts: c.facts ?? null, refused: c.refused?.held ?? null })),
   });
   const { listing } = chosen;
   const settled = {
@@ -3383,11 +3402,13 @@ export interface AskedPrice { amount: number; currency: string }
 
 /** "24.99" and "GBP" from the scan form, or undefined when it is not a price. */
 export function readAsked(amount: unknown, currency: unknown): AskedPrice | undefined {
-  const code = normalizeCurrency(currency) || "USD";
+  // A currency nobody can name is no price: never dollars by default.
+  const code = normalizeCurrency(currency);
+  if (!code) return undefined;
   // Exactly what the camera's keypad can produce. Anything else is not a price.
   const text = String(amount ?? "");
-  const value = /^\d{1,6}(\.\d{0,2})?$/.test(text) ? Number(text) : 0;
-  return value >= 0.5 && value <= 100_000 ? { amount: value, currency: code } : undefined;
+  const value = /^\d{1,8}(\.\d{0,2})?$/.test(text) ? Number(text) : 0;
+  return value >= 0.5 ? { amount: value, currency: code } : undefined;
 }
 
 async function scanImage(imageBase64: string, mimeType: string, country?: string, intent?: "verdict" | "finder", asked?: AskedPrice): Promise<ScanResult> {
@@ -3913,7 +3934,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
     matchConfidence: confidence,
     category: vision.category || "other",
     shippingNote: regionalNote(resolvedUrl, requesterCountry, crossMarket),
-    ...noteFor(sale, gapImplausible, onlyTheSeller, confidence, source?.refused ?? (mode === "VERDICT" ? note : undefined)),
+    ...noteFor(sale, gapImplausible, onlyTheSeller, confidence, refusalNote(source?.refused, retailPriceWasObserved ? retailPrice : null, wholesalePrice) ?? (mode === "VERDICT" ? note : undefined)),
     ...offersOf(discoveredPage?.facts, shopping?.facts),
     sourceProduct: {
       title: cleanTitle(shopping?.title || discoveredPage?.title || vision.productName) || "Similar product found",
@@ -3972,7 +3993,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // ── Step 1: fetch the real page and extract real product data ──
     const html = await fetchProductPageHtml(url);
     const pageData: PageProductData = html
-      ? await extractPageProductData(html, intent === "finder" ? "identity" : "critical")
+      ? await extractPageProductData(html, intent === "finder" ? "identity" : "critical", url)
       : { title: "", price: null, currency: "USD", imageUrl: "", description: "", searchQuery: "" };
 
     liveStep("page", { title: pageData.title, image: pageData.imageUrl, price: pageData.price, currency: pageData.currency });
@@ -4204,7 +4225,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
       matchConfidence: confidence,
       category: inferCategory(pageData.title, pageData.description, shopping.title),
       shippingNote: regionalNote(resolvedUrl, requesterCountry, crossMarket),
-      ...noteFor(sale, gapImplausible, onlyTheSeller, confidence, source?.refused ?? (mode === "VERDICT" ? note : undefined)),
+      ...noteFor(sale, gapImplausible, onlyTheSeller, confidence, refusalNote(source?.refused, retailPriceWasObserved ? retailPrice : null, wholesalePrice) ?? (mode === "VERDICT" ? note : undefined)),
       ...offersOf(pageData.facts, shopping.facts),
       sourceProduct: {
         title: cleanTitle(pageData.title || shopping.title),

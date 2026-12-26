@@ -31,7 +31,7 @@ import SoundToggle from "@/components/SoundToggle";
 import Leaderboards from "@/components/Leaderboards";
 import { fetchLive } from "@/lib/live-client";
 import type { Shot } from "@/components/ShopCamera";
-import { currencyHere, nextCurrency } from "@/lib/viewfinder";
+import { currencyHere, nextCurrency, typedPrice } from "@/lib/viewfinder";
 import type { LiveEvent, ScanEvidence } from "@/lib/live-events";
 import type { CardMode, MatchConfidence, VerdictType } from "@/components/VerdictCard";
 import { QUESTIONS } from "@/content/questions";
@@ -460,6 +460,7 @@ export default function Home() {
     if (!file.type.startsWith("image/")) return;
     if (!inputTracked.current.photo) { inputTracked.current.photo = true; track("photo_selected"); }
     setUploadedFile(file);
+    setAsked(""); // the last photo's price is not this one's
     setScanNotice(null);
     const reader = new FileReader();
     reader.onload = (e) => setPreview(e.target?.result as string);
@@ -508,7 +509,8 @@ export default function Home() {
     setUploadedFile(shot.file);
     setPreview(shot.preview);
     setUserIntent(shot.intent);
-    if (shot.asked) { setAsked(shot.asked.amount); setAskedCurrency(shot.asked.currency); }
+    setAsked(shot.asked?.amount ?? "");
+    if (shot.asked) setAskedCurrency(shot.asked.currency);
     void runScan("image", shot);
   };
 
@@ -736,10 +738,10 @@ export default function Home() {
         <div className="intent-ask">
           <label htmlFor="asking">Price not in the photo? Type it.</label>
           <div>
-            <button type="button" onClick={() => setAskedCurrency(nextCurrency)} aria-label={`Currency: ${askedCurrency}. Change it`}>{askedCurrency}</button>
+            <button type="button" onClick={() => setAskedCurrency((c) => nextCurrency(c))} aria-label={`Currency: ${askedCurrency}. Change it`}>{askedCurrency}</button>
             <input
               id="asking" className="field tnum" inputMode="decimal" autoComplete="off" placeholder="0.00" value={asked}
-              onChange={e => { const next = e.target.value.replace(",", "."); if (/^\d{0,5}(\.\d{0,2})?$/.test(next)) setAsked(next); }}
+              onChange={e => { const next = e.target.value.replace(",", "."); if (typedPrice(next)) setAsked(next); }}
             />
           </div>
         </div>
@@ -905,7 +907,7 @@ export default function Home() {
               <img src={preview} alt="" />
               <div className="preview-foot">
                 <span className="preview-ready" aria-hidden="true">Ready to scan</span>
-                <button onClick={() => { setPreview(null); setUploadedFile(null); }} className="btn-ghost" style={{ borderRadius: "10px", padding: "10px 16px", fontSize: "13px", background: "rgba(5,4,9,0.7)" }}>Change</button>
+                <button onClick={() => { setPreview(null); setUploadedFile(null); setAsked(""); }} className="btn-ghost" style={{ borderRadius: "10px", padding: "10px 16px", fontSize: "13px", background: "rgba(5,4,9,0.7)" }}>Change</button>
               </div>
             </div>
 
@@ -985,7 +987,7 @@ export default function Home() {
           </i> You get a verdict.</span>{" "}
           <span>Price on the shelf? Type it in. <i className="how-chip how-tag tnum" aria-hidden="true">$59.99</i></span>{" "}
           <span>No price at all? You get the closest match and its cheapest link.</span>{" "}
-          <span>Every bust goes on the public record. Send yours to the friend who is about to buy.</span>
+          <span>Busted? Hold the proof up to the seller, or send it to the friend who is about to buy.</span>
         </p>
       </section>
 

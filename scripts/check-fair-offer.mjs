@@ -35,12 +35,14 @@ for (const [text, want] of [
   ["$4.99 or $9.99 express", {}],
   ["\u20ac4,99 delivery", {}],
   ["", {}],
+  ["Free delivery & 30-day returns", { deliveryFee: 0 }],
+  ["Free 30-day returns", {}],
+  ["Free 3-day delivery \u00b7 60-day returns", { deliveryDays: { min: 3, max: 3 }, deliveryFee: 0 }],
 ]) check(`"${text}" is ${JSON.stringify(want)}`, same(facts.readDelivery(text, "USD"), want), facts.readDelivery(text, "USD"));
 check("a euro fee on a euro listing is read", facts.readDelivery("\u20ac4,99 delivery", "EUR").deliveryFee === 4.99);
 for (const t of ["Star Projector (Used)", "Pre-Owned Star Projector", "Apple Watch Renewed", "Open Box: LED lamp", "Star Projector - used"]) check(`"${t}" is not new`, facts.saysUsed(t));
 for (const t of ["Lamp used by professionals", "Star Projector, new", "Reused Glass Vase", "Most used blender 2026"]) check(`"${t}" is not called used`, !facts.saysUsed(t));
-check("a rating carries its count", same(facts.factsFromRow({ rating: 4.6, ratingCount: "1,204" }), { rating: 4.6, reviews: 1204 }));
-check("a rating out of ten on a five-point field is not read", facts.factsFromRow({ rating: 8.8 }).rating === undefined);
+check("a search row's stars are the product's, not this shop's, and are not read", same(facts.factsFromRow({ rating: 2.1, ratingCount: "1,204" }), {}));
 check("2.9 from 5 buyers is not a warning, from 50 it is",
   !facts.poorlyReviewed({ rating: 2.9, reviews: 5 }) && facts.poorlyReviewed({ rating: 2.9, reviews: 50 }));
 
@@ -80,6 +82,16 @@ check("no returns against 30 days is a worse deal", !!facts.clearlyWorse({ retur
     rows.length === 2 && rows[0].asking === "Free, 2 to 4 days" && rows[0].found === "$5.00, 10 to 14 days" && rows[0].better === "asking" && rows[1].found === "Not stated" && rows[1].better === null, rows);
 }
 
+{
+  const buys = (a, b) => facts.whatItBuys(facts.compareOffers(a, b));
+  const days = { min: 3, max: 5 };
+  check("free against $9.99, in the same days, is better delivery", /^It buys better delivery/.test(buys({ deliveryFee: 0, deliveryDays: days }, { deliveryFee: 9.99, deliveryDays: days })));
+  check("faster but dearer to ship is neither", /One shop is faster/.test(buys({ deliveryFee: 9.99, deliveryDays: { min: 1, max: 2 } }, { deliveryFee: 0, deliveryDays: days })));
+  check("the same delivery, with returns stated by one, is not \"the same\"", !/promise the same/.test(buys({ deliveryFee: 0, returnDays: 30 }, { deliveryFee: 0 })));
+  check("two shops that state different things have both said something", !/Only one of them/.test(buys({ deliveryFee: 0 }, { deliveryDays: days })));
+  check("one silent shop is called that", /^Only one of them says/.test(buys({ returnDays: 30 }, undefined)));
+}
+
 // ════════════════════════════════════════════════════════════════
 // The engine, end to end: a link scan of a shop asking $60.
 // ════════════════════════════════════════════════════════════════
@@ -105,7 +117,7 @@ globalThis.fetch = async (input, init = {}) => {
     const body = JSON.parse(init.body || "[]");
     return json(Array.isArray(body[0]) ? body.map((c) => ({ result: redis(c) })) : { result: redis(body) });
   }
-  if (url.includes("currency-api")) return json({ date: "2026-10-01", usd: { usd: 1, eur: 0.9 } });
+  if (url.includes("currency-api")) return json({ date: "2026-10-01", usd: { usd: 1, eur: 0.9, gbp: 0.8 } });
   if (url.startsWith("https://img.test/")) return new Response(Buffer.from(url), { headers: { "content-type": "image/jpeg" } });
   if (url.startsWith("https://asking.test/")) return page(shopPage(scene.asking));
   const seller = /^https:\/\/(\w+)\.test\//.exec(url)?.[1];
@@ -135,6 +147,7 @@ async function scan(listings, asking, intent = "verdict") {
   store.clear(); fx.resetRatesMemo();
   return engine.scanProductUrl("https://asking.test/p/star", "us", intent);
 }
+const poor = product(offer({ price: "20.00" }), { aggregateRating: { ratingValue: 2.1, reviewCount: 340 } });
 const said = (r) => `${r.mode} ${r.analysis?.verdict} $${r.sourceProduct?.price} at ${r.sourceProduct?.platform}: ${r.priceNote}`;
 const is = (r, mode, price, verdict) => r.mode === mode && r.sourceProduct.price === price && (!verdict || r.analysis.verdict === verdict);
 
@@ -156,14 +169,14 @@ section("THE ENGINE: WHICH LISTING MAY ACCUSE A SHOP");
   check("a page with several prices does not overrule the search", is(r, "VERDICT", 34), said(r));
 }
 for (const [what, bad] of [
-  ["used", { row: { title: "Star Projector (Used)" } }], ["badly reviewed", { row: { rating: 2.1, ratingCount: 340 } }],
+  ["used", { row: { title: "Star Projector (Used)" } }], ["badly reviewed on its page", { page: poor }],
   ["sold out on its page", { page: product(offer({ price: "20.00", availability: "OutOfStock" })) }], ["gone", { gone: true }],
 ]) {
   const r = await scan([{ at: "bad", price: "$20.00", ...bad }, { at: "good", price: "$34.00" }]);
   check(`the cheapest is ${what}: the verdict rests on the next one, $34`, is(r, "VERDICT", 34, "HIGH_MARKUP") && r.sourceProduct.platform === "good" && r.sourceProduct.productUrl.includes("good.test"), said(r));
 }
 for (const [what, bad, says] of [
-  ["sold out", { page: product(offer({ price: "20.00", availability: "SoldOut" })) }, /sold out/], ["badly reviewed", { row: { rating: 2.1, ratingCount: 340 } }, /2\.1 out of 5/],
+  ["sold out", { page: product(offer({ price: "20.00", availability: "SoldOut" })) }, /sold out/], ["badly reviewed", { page: poor }, /2\.1 out of 5/],
 ]) {
   const r = await scan([{ at: "bad", price: "$20.00", ...bad }]);
   check(`the only other listing is ${what}: no verdict, and the card says why`, r.mode === "FINDER" && r.analysis.verdict === "UNVERIFIED" && says.test(r.priceNote || ""), said(r));
@@ -172,6 +185,16 @@ for (const [what, bad, says] of [
   const slow = { shippingDetails: { shippingRate: { value: 0, currency: "USD" }, deliveryTime: { transitTime: { minValue: 20, maxValue: 35, unitCode: "DAY" } } } };
   const r = await scan([{ at: "good", price: "$34.00", page: product(offer(slow)) }], terms);
   check("cheaper but three weeks slower is a yellow card, never a red one", is(r, "VERDICT", 34, "OVERPRICED") && /slower/.test(r.priceNote || "") && r.offers.asking.returnDays === 30, said(r));
+}
+{
+  const r = await scan([{ at: "good", price: "$75.00", gone: true }]);
+  check("a dead listing that costs more is not called the cheaper one", r.mode === "FINDER" && r.priceNote === "The listing we found is sold out.", said(r));
+}
+{
+  // Two countries' terms on one page: the buyer is where the price is.
+  const ship = (country, value) => ({ shippingRate: { value, currency: "GBP" }, shippingDestination: { addressCountry: country } });
+  const r = await scan([{ at: "good", price: "\u00a334.00" }], { priceCurrency: "GBP", shippingDetails: [ship("US", 25), ship("GB", 4)] });
+  check("a British shop's delivery is its British one, in dollars", r.offers?.asking?.deliveryFee === 5, `${said(r)} ${JSON.stringify(r.offers)}`);
 }
 {
   const r = await scan([{ at: "bad", price: "$20.00", gone: true }, { at: "good", price: "$34.00" }], undefined, "finder");

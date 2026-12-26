@@ -80,7 +80,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: headline,
-    description,
+    description: record.priceTyped ? `${description} The asking price was typed in by the person who scanned it.` : description,
+    // Anyone can type any price, so these pages are for sharing, not for search engines.
+    ...(record.priceTyped ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: `/scan/${id}` },
     openGraph: {
       title: headline,
@@ -182,6 +184,11 @@ export default async function ScanPage({ params }: Props) {
         </div>
 
         <SharedVerdict data={recordToVerdictData(record)} />
+        {record.priceTyped && (
+          <p style={{ fontSize: "13px", color: "var(--text-2)", textAlign: "center", margin: "12px 0 0", lineHeight: "1.5" }}>
+            The asking price was typed in by the person who scanned it.
+          </p>
+        )}
         {/* The top of the share loop's funnel: a shared verdict was opened. */}
         <ViewBeacon event="shared_viewed" />
 
@@ -209,7 +216,7 @@ export default async function ScanPage({ params }: Props) {
 
         {/* Its own layer, so the card's drop shadow does not paint over it. */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginTop: "16px", position: "relative", zIndex: 1 }}>
-          <Stat label="Asking price" value={`$${record.retailPrice.toFixed(2)}`} color="#ff6b79" />
+          <Stat label={record.priceTyped ? "Asking price, typed in" : "Asking price"} value={`$${record.retailPrice.toFixed(2)}`} color="#ff6b79" />
           <Stat label="Market price" value={`$${record.wholesalePrice.toFixed(2)}`} color="#10d9a0" />
           <Stat label="Markup" value={`${record.markup.toLocaleString()}%`} color={VERDICT_COLOR[record.verdict]} />
           <Stat label="Gap" value={`$${record.savings.toFixed(2)}`} color={VERDICT_COLOR[record.verdict]} />

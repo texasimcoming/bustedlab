@@ -44,6 +44,8 @@ import { SOURCES, isTrafficSource, type TrafficSource } from "@/lib/source";
  *                       likely the way a card actually gets posted
  *   story_saved         the 9:16 Stories export
  *   share_tapped, paywall_shown, email_captured, checkout_clicked
+ *   match_opened        "Make them match it" was opened on a verdict
+ *   match_won           the person said the seller matched the price
  *   shared_viewed       a shared verdict page (/scan/[id]) rendered in a
  *                       browser: the top of the share loop's funnel
  *   vote_cast           "Would you pay it?" answered on a shared scan page,
@@ -81,6 +83,8 @@ export const EVENTS = [
   "vote_cast",
   "film_played",
   "film_finished",
+  "match_opened",
+  "match_won",
 ] as const;
 
 export type EventName = (typeof EVENTS)[number];
@@ -101,6 +105,8 @@ export const CLIENT_EVENTS: readonly EventName[] = [
   "shared_viewed",
   "film_played",
   "film_finished",
+  "match_opened",
+  "match_won",
 ];
 
 const EVENT_SET = new Set<string>(EVENTS);

@@ -6,6 +6,8 @@ import CardFinish, { savedFinish, type Finish } from "@/components/CardFinish";
 import SoundToggle from "@/components/SoundToggle";
 import EvidencePanel from "@/components/EvidencePanel";
 import OfferCompare from "@/components/OfferCompare";
+import MatchIt from "@/components/MatchIt";
+import { matchProof } from "@/lib/match-request";
 import type { OfferFacts } from "@/lib/offer-facts";
 import type { ScanEvidence } from "@/lib/live-events";
 import { track } from "@/lib/track";
@@ -80,6 +82,7 @@ export default function ResultsPage({
   // scan (see /api/wrong-product). The link stays outside the card, so it is
   // never in a saved or shared image.
   const [reported, setReported] = useState(false);
+  const [matching, setMatching] = useState(false);
   const reportWrongProduct = () => {
     if (reported) return;
     setReported(true);
@@ -133,6 +136,7 @@ export default function ResultsPage({
     platform: sp.platform || undefined,
     retailSource: an.retailSource,
     retailOriginal: mode === "VERDICT" ? an.retailOriginal : undefined,
+    priceTyped: mode === "VERDICT" && an.priceTyped,
     confidence: an.confidence,
     scanId,
     recordedAt: resolvedAt,
@@ -333,6 +337,12 @@ export default function ResultsPage({
   const searchLink = !sp.affiliateUrl || sp.linkIsDirect === false;
   const sourceHref = sp.affiliateUrl || (sp.title ? `https://www.google.com/search?q=${encodeURIComponent(`${sp.title} ${sp.platform || ""}`.trim())}` : "");
 
+  const proof = matchProof({
+    mode, verdict: an.verdict, matchConfidence, title: sp.title || "", image: sp.imageUrl, platform: sp.platform,
+    link: sp.productUrl, linkIsDirect: sp.linkIsDirect, asking: an.retailEstimate, found: sp.price, original: an.retailOriginal,
+    deliveryFee: result.offers?.found?.deliveryFee, at: resolvedAt,
+  });
+
   return (
     <main style={{ position: "relative", zIndex: 1, minHeight: "100vh", paddingBottom: "40px", fontFamily: "var(--font-sans), sans-serif" }}>
       <div className="page-light" aria-hidden="true" />
@@ -413,6 +423,13 @@ export default function ResultsPage({
             </div>
 
             <OfferCompare offers={result.offers} prices={mode === "VERDICT" ? { asking: an.retailEstimate, found: sp.price } : undefined} />
+
+            {proof && (
+              <button type="button" className="record-link match-open" onClick={() => setMatching(true)}>
+                <b>Make them match it.</b>
+                <span>Hold up the proof, or send it. The worst they can say is no.</span>
+              </button>
+            )}
 
             {result.scanId && (
               <a
@@ -513,6 +530,7 @@ export default function ResultsPage({
           </p>
         </div>
       </div>
+      {matching && proof && <MatchIt proof={proof} onClose={() => setMatching(false)} />}
     </main>
   );
 }

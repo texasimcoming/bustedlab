@@ -1,4 +1,4 @@
-import { compareOffers, type OfferFacts, type OfferRow } from "@/lib/offer-facts";
+import { compareOffers, UNSTATED, whatItBuys, type OfferFacts } from "@/lib/offer-facts";
 
 /**
  * What the difference in price buys.
@@ -15,19 +15,7 @@ interface Props {
 }
 
 const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const GAIN: Record<OfferRow["what"], string> = { Delivery: "better delivery", Returns: "longer returns", Reviews: "better reviews" };
-const join = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
-const unknown = (text: string) => text === "Not stated" || undefined;
-
-function answer(rows: OfferRow[]): string {
-  const dearer = rows.filter((r) => r.better === "asking").map((r) => GAIN[r.what]);
-  const cheaper = rows.filter((r) => r.better === "found").map((r) => GAIN[r.what]);
-  if (dearer.length && cheaper.length) return `It buys ${join(dearer)}. The cheaper shop has ${join(cheaper)}.`;
-  if (dearer.length) return `It buys ${join(dearer)}. You decide if that is worth it.`;
-  if (cheaper.length) return `Nothing they state. The cheaper shop also has ${join(cheaper)}.`;
-  if (rows.some((r) => r.better === "same")) return "Nothing we can see. Both shops promise the same.";
-  return rows.length ? "Only one of them says. Ask the other before you pay." : "Neither shop says. Check delivery and returns before you pay.";
-}
+const unknown = (text: string) => text === UNSTATED || undefined;
 
 export default function OfferCompare({ offers, prices }: Props) {
   if (!prices) {
@@ -46,7 +34,7 @@ export default function OfferCompare({ offers, prices }: Props) {
   return (
     <section className="offers">
       <h2 className="offers-title">What does the extra {usd(gap)} buy?</h2>
-      <p className="offers-answer">{answer(rows)}</p>
+      <p className="offers-answer">{whatItBuys(rows)}</p>
       {rows.length > 0 && (
         <>
           <table>

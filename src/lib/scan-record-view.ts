@@ -27,6 +27,7 @@ export function recordToVerdictData(record: ScanRecord): VerdictData {
     productUrl: record.sourceUrl || undefined,
     platform: record.platform || undefined,
     retailOriginal: record.retailOriginal,
+    priceTyped: record.priceTyped,
     confidence: record.confidence,
     scanId: `SCAN #${record.id.slice(0, 10).toUpperCase()}`,
     // The card is stamped with when the measurement happened, not when the

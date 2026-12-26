@@ -14,7 +14,7 @@ const leaderboard = await importSrc("app/api/leaderboard/route.ts");
 const { REAL_CATCHES_MINIMUM } = await importSrc("content/catches.ts");
 
 let clock = Date.now() - 60 * 60 * 1000;
-async function scan(n, { retail = 50 + n * 10, wholesale = 5, product = `p${n}`, cached = false, match = "exact", category = "beauty" } = {}) {
+async function scan(n, { retail = 50 + n * 10, wholesale = 5, product = `p${n}`, cached = false, match = "exact", category = "beauty", typed = false } = {}) {
   const id = `r${n}-${Math.random().toString(16).slice(2, 8)}`;
   await lib.recordScan({
     id, ts: (clock += 1000), title: `Product ${product}`, category,
@@ -22,7 +22,7 @@ async function scan(n, { retail = 50 + n * 10, wholesale = 5, product = `p${n}`,
     markup: Math.round(((retail - wholesale) / wholesale) * 100), savings: retail - wholesale,
     verdict: "HIGH_MARKUP", confidence: "high", matchConfidence: match,
     platform: "shopify", sourceUrl: `https://shop.example/${product}`, imageUrl: `https://img.example/${product}.jpg`,
-    productKey: product, cached,
+    productKey: product, cached, ...(typed ? { priceTyped: true } : {}),
   });
   return id;
 }
@@ -84,5 +84,15 @@ const down = await call(leaderboard.GET, "/api/leaderboard");
 check("the board still answers, with no catches", down.status === 200 && Array.isArray(down.json.catches) &&
       down.json.catches.length === 0, `${down.status}`);
 redis.down = false;
+
+section("A TYPED PRICE HAS ITS OWN PAGE AND NO PLACE IN PUBLIC");
+{
+  const before = JSON.stringify(await catches());
+  const id = await scan(99, { retail: 1690, wholesale: 34, product: "typed", typed: true });
+  check("its page exists", (await lib.getScanRecord(id))?.priceTyped === true);
+  check("it is not among the catches", JSON.stringify(await catches()) === before);
+  check("nor in the recent records every board is built from", !(await lib.getRecentRecords(50)).some((x) => x.id === id));
+  check("nor in the product's own history", !(await lib.getProductAggregate("typed")));
+}
 
 finish("what-we-catch");
