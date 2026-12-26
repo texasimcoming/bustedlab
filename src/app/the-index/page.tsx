@@ -52,13 +52,13 @@ const cachedCategoryCounts = unstable_cache(
 export const metadata: Metadata = {
   title: "The Index: every markup we have measured",
   description:
-    "A live index of the steepest product markups verified in the last 30 days. Real prices, real sources, every entry backed by a permanent scan record.",
+    "A live index of the steepest product markups measured in the last 30 days. Real prices, real sources, every entry backed by a permanent scan record.",
   alternates: { canonical: "/the-index" },
   // A page's own openGraph replaces the site's, image included, so the image
   // is named here: without it a shared link to The Index had no preview.
   openGraph: {
     title: "The Index: every markup we have measured",
-    description: "The steepest product markups verified in the last 30 days. Every entry is a real scan.",
+    description: "The steepest product markups measured in the last 30 days. Every entry is a real scan.",
     url: "/the-index",
     type: "website",
     images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "BustedLab. They built the price. We built the scanner." }],
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "The Index: every markup we have measured",
-    description: "The steepest product markups verified in the last 30 days. Every entry is a real scan.",
+    description: "The steepest product markups measured in the last 30 days. Every entry is a real scan.",
     images: ["/opengraph-image.jpg"],
   },
 };
@@ -176,8 +176,8 @@ export default async function IndexPage({ searchParams }: Props) {
 
         <p style={{ fontSize: "14.5px", color: "var(--text-2)", lineHeight: "1.65", marginBottom: "20px" }}>
           {total > 0
-            ? `${total.toLocaleString()} verified measurements in the last ${WINDOW_DAYS} days, ranked by how far the asking price sits above the market. Every row links to the record behind it.`
-            : `Verified measurements appear here the moment they are made. Nothing on this page is seeded, estimated or illustrative, so it stays empty until the scans are real.`}
+            ? `${total.toLocaleString()} measurements in the last ${WINDOW_DAYS} days, ranked by how far the asking price sits above the market. Every row links to the record behind it.`
+            : `Measurements appear here the moment they are made. Nothing on this page is seeded, estimated or illustrative, so it stays empty until the scans are real.`}
         </p>
 
         {available.length > 0 && (

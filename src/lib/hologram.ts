@@ -118,7 +118,8 @@ function pointsOf(image: HTMLImageElement): Float32Array | null {
   return out;
 }
 
-export function startHologram(canvas: HTMLCanvasElement, image: HTMLImageElement): Hologram | null {
+/** `onLost` is called if the phone takes the drawing surface away, so the photo itself can come back. */
+export function startHologram(canvas: HTMLCanvasElement, image: HTMLImageElement, onLost: () => void): Hologram | null {
   const points = pointsOf(image);
   const gl = points && canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false, powerPreference: "low-power" });
   if (!points || !gl) return null;
@@ -171,11 +172,14 @@ export function startHologram(canvas: HTMLCanvasElement, image: HTMLImageElement
     frame = requestAnimationFrame(draw);
   };
   frame = requestAnimationFrame(draw);
+  const lost = () => { cancelAnimationFrame(frame); onLost(); };
+  canvas.addEventListener("webglcontextlost", lost, { once: true });
   return {
     form(target) { formTarget = target; },
     lock() { lockTarget = 1; },
     stop() {
       cancelAnimationFrame(frame);
+      canvas.removeEventListener("webglcontextlost", lost);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };

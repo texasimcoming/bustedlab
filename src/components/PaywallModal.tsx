@@ -55,10 +55,27 @@ export default function PaywallModal({
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onCloseRef.current(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+      // Tab goes round inside the sheet, not into the page behind it.
+      const sheet = dialogRef.current;
+      if (e.key !== "Tab" || !sheet) return;
+      const stops = sheet.querySelectorAll<HTMLElement>("button:not(:disabled), a[href], input");
+      const [first, last] = [stops[0], stops[stops.length - 1]];
+      const at = document.activeElement;
+      if (e.shiftKey ? at === first || at === sheet : at === last || !sheet.contains(at)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      // Back to the button that opened it, unless something else has taken over.
+      if (document.activeElement === document.body) opener?.focus({ preventScroll: true });
+    };
   }, []);
 
   return (
@@ -206,24 +223,24 @@ export default function PaywallModal({
 
 function NotifyCapture() {
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (state !== "idle") return;
+    if (state === "sending" || state === "done") return;
     setState("sending");
     try {
-      await fetch("/api/notify", {
+      const res = await fetch("/api/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // Submitting the form IS the consent, and the label above the field
         // states what the address is used for.
         body: JSON.stringify({ email, source: "paywall", consent: true }),
       });
+      setState(res.ok ? "done" : "failed");
     } catch {
-      /* The address is a nice-to-have. Never show this person an error. */
+      setState("failed");
     }
-    setState("done");
   };
 
   if (state === "done") {
@@ -278,7 +295,7 @@ function NotifyCapture() {
         fontSize: "11px", color: "var(--text-3)", marginTop: "7px",
         lineHeight: "1.5", textAlign: "center",
       }}>
-        Product updates only. No sharing, no selling, unsubscribe any time.
+        {state === "failed" ? "That did not save. Check the address and try again." : "Product updates only. No sharing, no selling, unsubscribe any time."}
       </p>
     </div>
   );

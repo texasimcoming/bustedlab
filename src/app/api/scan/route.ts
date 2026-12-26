@@ -10,6 +10,7 @@ import {
   getSessionEmail,
   getGlobalScansToday,
   GLOBAL_DAILY_CAP,
+  hashIdentifier,
   FREE_SCANS_PER_DAY,
   PAID_DAILY_SCAN_CEILING,
   getPaidScansToday,
@@ -94,9 +95,10 @@ async function underLimit(limiter: Ratelimit | null, identifier: string): Promis
 }
 
 async function withinBurstLimit(ip: string, browserId: string | null): Promise<boolean> {
+  // Hashed, like every other limit: the limiter writes what it is given into its keys.
   const [browser, address] = await Promise.all([
-    underLimit(getLimiter("scan:burst", BURST_LIMIT), browserId ? `browser:${browserId}` : ip),
-    underLimit(getLimiter("scan:burst-ip", ADDRESS_BURST_LIMIT), ip),
+    underLimit(getLimiter("scan:burst", BURST_LIMIT), hashIdentifier(browserId ? `browser:${browserId}` : ip)),
+    underLimit(getLimiter("scan:burst-ip", ADDRESS_BURST_LIMIT), hashIdentifier(ip)),
   ]);
   return browser && address;
 }
@@ -301,8 +303,7 @@ export async function POST(req: NextRequest) {
   let open = true;
   const stream = new ReadableStream<Uint8Array>({
     start(c) { controller = c; },
-    // The visitor left. The scan finishes on its own, as it does when a
-    // plain request is dropped, and its answer is cached for a retry.
+    // The visitor left. The scan finishes on its own (see after() below).
     cancel() { open = false; },
   });
   const send = (line: unknown) => {
@@ -336,7 +337,7 @@ export async function POST(req: NextRequest) {
   // browser without an id is given one here instead.
   if (!(await getBrowserId(req))) response.cookies.set("bl_bid", newBrowserId(), BROWSER_COOKIE);
 
-  void answer
+  const done = answer
     .then(async res => send({ t: "done", status: res.status, body: await res.json().catch(() => null) }))
     .catch(() => send({ t: "done", status: 502, body: { error: "scan_incomplete", message: INCOMPLETE_MESSAGE } }))
     .finally(() => {
@@ -344,6 +345,10 @@ export async function POST(req: NextRequest) {
       open = false;
       try { controller?.close(); } catch { /* already closed by the reader */ }
     });
+  // Keeps the function alive until the scan has ended even if the visitor
+  // leaves, so its counters, its ledger entry and the deletion of the
+  // photo's temporary copy all happen.
+  after(() => done);
   return response;
 }
 
@@ -520,7 +525,7 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
         confidence: result.analysis.confidence,
         matchConfidence: result.matchConfidence,
         platform: result.sourceProduct.platform,
-        // The wholesale listing, never the retail URL the person scanned.
+        // The source listing, never the retail URL the person scanned.
         // See the note on the ledger in src/lib/redis.ts.
         sourceUrl: result.sourceProduct.productUrl,
         imageUrl: result.sourceProduct.imageUrl,

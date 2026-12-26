@@ -155,7 +155,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
     const image = new Image();
     image.onload = () => {
       if (gone || !cloud.current) return;
-      hologram.current = startHologram(cloud.current, image);
+      hologram.current = startHologram(cloud.current, image, () => setHolo(false));
       if (hologram.current) setHolo(true);
     };
     image.src = shown;

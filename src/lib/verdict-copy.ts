@@ -117,7 +117,7 @@ export function buildMessage(data: CopyInput): string {
     `$${s}. That is what the aesthetic cost you.`,
     `Somebody's rent got paid with your $${s}.`,
     `The product is $${source}. The other $${s} is the ad you fell for.`,
-    `$${s} above what everyone else charges. They were betting you would not check.`,
+    `$${s} above another listing for it. They were betting you would not check.`,
     `${m}x markup, $${s} deep, and the ad had soft lighting.`,
     `A $${source} item in a $${retail} costume. The costume runs $${s}.`,
     `$${s} of that price is not the product. It never was.`,
@@ -160,7 +160,7 @@ export function buildMessage(data: CopyInput): string {
 
   // ── FAIR. Dry surprise. Honest pricing is rare and the rarity is the story. ──
   const FAIR = [
-    `Fair. $${s} off market. We checked twice, because that is unusual.`,
+    `Fair. $${s} off market. Do not get used to it.`,
     `Priced honestly. A $${s} spread. We are as surprised as you are.`,
     `No markup theatre. $${s}. Somebody here has principles or terrible margins.`,
     `$${s} from the market floor. That is a business, not a funnel.`,
@@ -171,12 +171,12 @@ export function buildMessage(data: CopyInput): string {
     `We came here to find a markup. We found $${s} and a straight answer.`,
     `Actually fair. $${s} of honest margin and no story underneath it.`,
     `$${s}. Either the margins are thin or the ethics are intact. Either way it passes.`,
-    `Priced at what it costs plus $${s}. Revolutionary, apparently.`,
+    `Listed at $${source} elsewhere, $${s} more here. Reasonable. Revolutionary, apparently.`,
     `No inflation, no theatre, $${s}. Buy it and stop worrying.`,
     `The market price and the asking price agree within $${s}. Frame this.`,
-    `$${s} spread. This seller is not running the play everyone else is running.`,
-    `Fair. $${s}. We ran it twice because the first result looked like a mistake.`,
-    `$${s} above cost and honest about it. That should not be remarkable.`,
+    `$${s} spread. This seller is not running the usual play.`,
+    `Fair. $${s}. We came for a scandal and got a normal shop.`,
+    `$${s} above another listing and not hiding it. That should not be remarkable.`,
     `Nothing hidden here. $${s}, and the price is just the price.`,
     `$${s}. You are not subsidising anyone's ad spend on this one.`,
     `Clean. $${s}. Enjoy the rare sensation of not being worked.`,
@@ -207,16 +207,26 @@ export function plateLabel(_mode: CardMode, confidence: MatchConfidence): string
 }
 
 export function evidenceNote(mode: CardMode, confidence: MatchConfidence): string {
-  if (mode === "VERDICT") return "Market analysis based on publicly available wholesale listings for the identified product.";
+  if (mode === "VERDICT") return "Market analysis based on publicly available listings for the identified product.";
   if (confidence === "exact") return "Market analysis based on publicly available listings for the identified product.";
   return "Market analysis based on publicly available listings for a visually similar product. Exact item not confirmed.";
+}
+
+// Where a factory or a wholesaler lists. Anywhere else the price is another
+// shop's, and calling that "wholesale" is a claim the seller could disprove.
+const WHOLESALE_SITES = /alibaba|aliexpress|1688|dhgate|made-in-china|global ?sources|wholesale/i;
+
+/** The label over the source price on a verdict card. */
+export function sourceLabel(platform: string | undefined): string {
+  return WHOLESALE_SITES.test(platform || "") ? "Wholesale from" : "Sells for";
 }
 
 /**
  * The caption that travels with a shared card. The dollar figure leads because
  * "$47.10 above market" is a number a person feels and "412% markup" is a
- * statistic. "Receipts:" introduces the link to the permanent record, so it is
- * only said when there is one.
+ * statistic. Then a question, because people repost what they can disagree
+ * with: the link opens the permanent record, where they can vote on it, so
+ * the vote is only offered when there is one.
  */
 export function shareCaption(input: {
   mode: "VERDICT" | "FINDER" | "UNRESOLVED";
@@ -226,8 +236,8 @@ export function shareCaption(input: {
   hasPermalink: boolean;
 }): string {
   if (input.mode === "VERDICT") {
-    const receipts = input.hasPermalink ? " Receipts:" : "";
-    return `$${input.savings.toFixed(2)} above market on this one. ${input.markup}% markup.${receipts}`;
+    const ask = input.hasPermalink ? " Receipts and the vote:" : "";
+    return `$${input.savings.toFixed(2)} above market on this one. ${input.markup}% markup. Worth it, or a rip-off?${ask}`;
   }
   return `Ran this through BustedLab. Closest listing found: $${input.wholesalePrice.toFixed(2)}.`;
 }

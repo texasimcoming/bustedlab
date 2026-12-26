@@ -178,7 +178,7 @@ section("CONTENT PACK");
   check("each item has its caption, three hooks, hashtags, scan page and share image",
     (pack.markdown.match(/\*\*Caption:\*\*/g) || []).length === 2 && (pack.markdown.match(/^- /gm) || []).length === 6 &&
     pack.markdown.includes("https://example.test/scan/a1") && pack.markdown.includes("https://example.test/scan/a1/opengraph-image") && pack.markdown.includes("#bustedlab"));
-  check("the caption is the card's own share caption", pack.markdown.includes("$74.50 above market on this one. 514% markup. Receipts: https://example.test/scan/a1"));
+  check("the caption is the card's own share caption", pack.markdown.includes("$74.50 above market on this one. 514% markup. Worth it, or a rip-off? Receipts and the vote: https://example.test/scan/a1"));
   check("'the same product' is claimed only for an exact match", /The same product is listed at \$14\.50/.test(pack.markdown) && /A near-identical listing is listed at \$6\.20/.test(pack.markdown), pack.markdown);
   check("no data, no invented content", /nothing to post/.test(contentPack({ weekTop: [], base: "x", date: "d" }).markdown));
 }

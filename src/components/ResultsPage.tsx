@@ -38,12 +38,14 @@ interface ScanResult {
 }
 
 export default function ResultsPage({
-  result, onReset, isPaid, onUpgrade, onUpgradeIntent,
+  result, onReset, isPaid, onUpgrade, onUpgradeIntent, checkoutAvailable,
 }: {
   result: ScanResult;
   onReset: () => void;
   isPaid: boolean;
   onUpgrade: () => void;
+  /** False once a checkout could not be opened, so a tap on the button is answered here. */
+  checkoutAvailable: boolean;
   // A pointer or focus on the upgrade button, so the checkout script can be
   // fetched before the click lands.
   onUpgradeIntent?: () => void;
@@ -305,6 +307,11 @@ export default function ResultsPage({
   };
 
   const isUnresolved = mode === "UNRESOLVED";
+  // A price nobody can open is a claim nobody can check. Some records come
+  // back without a link of their own, and then the way to it is a search for
+  // that exact listing, labelled as one.
+  const searchLink = !sp.affiliateUrl || sp.linkIsDirect === false;
+  const sourceHref = sp.affiliateUrl || (sp.title ? `https://www.google.com/search?q=${encodeURIComponent(`${sp.title} ${sp.platform || ""}`.trim())}` : "");
 
   return (
     <main style={{ position: "relative", zIndex: 1, minHeight: "100vh", paddingBottom: "40px", fontFamily: "var(--font-sans), sans-serif" }}>
@@ -399,10 +406,9 @@ export default function ResultsPage({
               </a>
             )}
 
-            {sp.affiliateUrl && (
-              <>
+            {sourceHref && (
                 <a
-                  href={sp.affiliateUrl}
+                  href={sourceHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={mode === "VERDICT" ? {
@@ -425,15 +431,16 @@ export default function ResultsPage({
                     marginBottom: "8px", boxShadow: "0 0 20px rgba(56,189,248,0.25)",
                   }}
                 >
-                  {mode === "VERDICT" ? "View wholesale source" : (
+                  {mode === "VERDICT" ? `${searchLink ? "Search for it" : "See it"} at $${sp.price.toFixed(2)}` : (
                     <>
-                      {sp.linkIsDirect === false ? "Search this listing" : "Go to this price"}
+                      {searchLink ? "Search this listing" : "Go to this price"}
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="M7 17L17 7M17 7H9M17 7V15" stroke="#050409" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </>
                   )}
                 </a>
+            )}
                 {mode === "VERDICT" && an.retailOriginal && (
                   <p style={{ fontSize: "11px", color: "var(--text-2)", textAlign: "center", marginBottom: "8px", lineHeight: "1.5" }}>
                     {conversionNote(an.retailOriginal)}
@@ -449,8 +456,6 @@ export default function ResultsPage({
                     {result.shippingNote}
                   </p>
                 )}
-              </>
-            )}
 
             {result.evidence && <EvidencePanel evidence={result.evidence} matched={result.matchConfidence !== "unverified"} />}
 
@@ -463,6 +468,11 @@ export default function ResultsPage({
                 <button onClick={onUpgrade} onPointerEnter={onUpgradeIntent} onPointerDown={onUpgradeIntent} onFocus={onUpgradeIntent} className="btn-primary" style={{ padding: "13px 28px", borderRadius: "12px", fontSize: "14.5px" }}>
                   Get unlimited access
                 </button>
+                {!checkoutAvailable && (
+                  <p role="status" style={{ fontSize: "13px", color: "#fbbf24", marginTop: "12px", lineHeight: "1.5" }}>
+                    Checkout is temporarily offline. Free scans reset at midnight UTC.
+                  </p>
+                )}
               </div>
             )}
           </>
@@ -470,7 +480,7 @@ export default function ResultsPage({
 
         <div style={{ marginTop: "24px", padding: "14px 16px", borderRadius: "14px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)" }}>
           <p style={{ fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6", marginBottom: "6px" }}>
-            <strong style={{ color: "var(--text-2)" }}>Market Analysis Disclaimer:</strong> All pricing data shown reflects publicly available wholesale listings for similar or comparable products. Results are editorial market analysis, not verified statements about any specific product or brand.
+            <strong style={{ color: "var(--text-2)" }}>Market Analysis Disclaimer:</strong> All pricing data shown reflects publicly available listings for similar or comparable products. Results are editorial market analysis, not verified statements about any specific product or brand.
           </p>
           <p style={{ fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6" }}>
             <strong style={{ color: "var(--text-2)" }}>Affiliate Disclosure:</strong> Some outbound links may be affiliate links. Where they are, BustedLab may earn a commission at no additional cost to you.{" "}

@@ -58,7 +58,6 @@ const nextConfig: NextConfig = {
               "geolocation=()",
               "microphone=()",
               `payment=(self ${CHECKOUT_FRAME_ORIGINS.map(o => `"${o}"`).join(" ")})`,
-              "interest-cohort=()",
             ].join(", "),
           },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },

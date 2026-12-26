@@ -5,7 +5,7 @@ import {
   storeMagicToken,
   deleteSession,
   getSessionEmail,
-  claimOrder,
+  countInWindow,
 } from "@/lib/redis";
 import crypto from "crypto";
 import { startSession } from "@/lib/session";
@@ -50,9 +50,8 @@ function getBaseUrl(req: NextRequest): string | null {
 // way to send mail through the account's Resend quota to any address, as fast
 // as a script can loop.
 async function withinSendRate(email: string): Promise<boolean> {
-  const bucket = `magic-rate:${email}:${Math.floor(Date.now() / 60000)}`;
   try {
-    return await claimOrder(bucket);
+    return (await countInWindow("magic-mail", email, 60)) <= 1;
   } catch {
     return true; // Redis unreachable: do not lock a paying customer out
   }

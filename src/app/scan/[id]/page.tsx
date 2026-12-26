@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache";
 import { getScanRecord, getProductAggregate, getRecentRecords, type ScanRecord } from "@/lib/redis";
 import { recordToVerdictData, recordHeadline, VERDICT_COLOR, VERDICT_LABEL } from "@/lib/scan-record-view";
 import SharedVerdict from "@/components/SharedVerdict";
+import WorthIt from "@/components/WorthIt";
 import ViewBeacon from "@/components/ViewBeacon";
 import { conversionNote } from "@/lib/verdict-copy";
 
@@ -74,8 +75,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const headline = recordHeadline(record);
   const description =
     record.verdict === "FAIR"
-      ? `Verified scan: this product lists at $${record.wholesalePrice.toFixed(2)} against a $${record.retailPrice.toFixed(2)} asking price. Scan any product at BustedLab.`
-      : `Verified scan: the same product lists at $${record.wholesalePrice.toFixed(2)}. The asking price was $${record.retailPrice.toFixed(2)}. Gap of $${record.savings.toFixed(2)}.`;
+      ? `Scan record: the matched product lists at $${record.wholesalePrice.toFixed(2)} against a $${record.retailPrice.toFixed(2)} asking price. Scan any product at BustedLab.`
+      : `Scan record: the matched product lists at $${record.wholesalePrice.toFixed(2)}. The asking price was $${record.retailPrice.toFixed(2)}. Gap of $${record.savings.toFixed(2)}.`;
 
   return {
     title: headline,
@@ -183,6 +184,8 @@ export default async function ScanPage({ params }: Props) {
         <SharedVerdict data={recordToVerdictData(record)} />
         {/* The top of the share loop's funnel: a shared verdict was opened. */}
         <ViewBeacon event="shared_viewed" />
+
+        <WorthIt id={record.id} asking={record.retailPrice} listed={record.wholesalePrice} />
 
         {/* The next step for someone who arrived on a shared card: their own
             scan, straight under the card they came for. */}

@@ -46,6 +46,8 @@ import { SOURCES, isTrafficSource, type TrafficSource } from "@/lib/source";
  *   share_tapped, paywall_shown, email_captured, checkout_clicked
  *   shared_viewed       a shared verdict page (/scan/[id]) rendered in a
  *                       browser: the top of the share loop's funnel
+ *   vote_cast           "Would you pay it?" answered on a shared scan page,
+ *                       counted by the server once per visitor and scan
  *   film_played, film_finished   the introduction film on the landing page,
  *                       each at most once per page load
  *
@@ -76,6 +78,7 @@ export const EVENTS = [
   "email_captured",
   "checkout_clicked",
   "shared_viewed",
+  "vote_cast",
   "film_played",
   "film_finished",
 ] as const;

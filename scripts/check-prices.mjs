@@ -214,6 +214,7 @@ const listed = (text, extracted) => attempt(() => engine.listedPrice(text, extra
 check("\"29,99 €\" with 29.99 extracted is 29.99", listed("29,99 €", 29.99) === 29.99);
 check("\"$1,299.00\" with 1299 extracted is 1299", listed("$1,299.00", 1299) === 1299);
 check("\"1.299,00 €\" with nothing extracted is 1299", listed("1.299,00 €", undefined) === 1299);
+check("\"199 kr\" and \"Rs 1,299\" are not 199 and 1,299 dollars", listed("199 kr", 199) === 0 && listed("Rs 1,299", 1299) === 0);
 check("a number with no text is taken as given", listed(undefined, 12.5) === 12.5);
 check("text and number that disagree (\"2 for $10\", 10) are no price", listed("2 for $10", 10) === 0);
 check("\"55,00 €\" read by a provider as 5500 is no price", listed("55,00 €", 5500) === 0);

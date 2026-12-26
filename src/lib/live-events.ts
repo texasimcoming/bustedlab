@@ -163,7 +163,9 @@ export function evidenceOf(steps: Step[], totalMs: number, sign: Sign): ScanEvid
         sites.add(siteOf(c));
       }
     }
-    if (step.step === "settled" && (step.confidence === "exact" || step.confidence === "likely")) winner = idOf(step as Traced);
+    // The listing the answer ended on, not merely one that was confirmed on
+    // the way: a dearer copy's logo is no reason to believe this one.
+    if (step.step === "identified" && (step.confidence === "exact" || step.confidence === "likely")) winner = idOf(step as Traced);
   }
   if (judged.size === 0) return null;
   const out = [...judged.values()].map(c => ({ c, j: judgementOf(c) })).filter(x => x.j.verdict !== "same");

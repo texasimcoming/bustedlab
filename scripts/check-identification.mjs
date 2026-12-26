@@ -1103,6 +1103,18 @@ const SCENARIO_OWN_LISTING = {
   expect: { titleIncludes: "Levitating Water Drop Clock", price: 24.5, confidence: "exact", mode: "VERDICT", verdict: "HIGH_MARKUP", retail: 99.99 },
 };
 
+// The same, from an ad that shows the shop's name and no address, with the
+// shop's own page on sale. It used to be a bust: the shop against itself.
+const SCENARIO_OWN_BY_NAME = {
+  ...SCENARIO_OWN_LISTING,
+  name: "A shop known only by its name is not its own source either",
+  vision: { ...GADGET_VISION, visibleUrl: "", storeName: "@clockhouse.official" },
+  lens: [{ ...SCENARIO_OWN_LISTING.lens[0], price: { extracted_value: 39.99 } }, ...SCENARIO_OWN_LISTING.lens.slice(1, 6)],
+  serpapiLens: [],
+  shopping: () => [{ title: "Anti Gravity Water Clock", source: "Clockhouse US", link: "https://www.google.com/search?ibp=oshop&q=clock", imageUrl: "https://img.test/own", price: "$35.00" }],
+  expect: { titleIncludes: "Anti Gravity Water Clock", price: 39.99, confidence: "exact", mode: "FINDER", verdict: "UNVERIFIED", engineIncludes: "own_listing" },
+};
+
 // Nobody else sells it: the product is identified, the price is the seller's
 // own, there is no verdict, and the card says why.
 const SCENARIO_ONLY_SELLER = {
@@ -1144,6 +1156,16 @@ const SCENARIO_STORE_LABEL_ONE = {
   verdicts: { ...SCENARIO_STORE_LABEL.verdicts, "https://img.test/label-b": "similar" },
   serpapiLens: [],
   expect: { titleIncludes: "amp", price: 14, confidence: "unverified", mode: "FINDER", verdict: "UNVERIFIED" },
+  expectResult: undefined,
+};
+
+// Nor is one shop that turns up twice.
+const SCENARIO_STORE_LABEL_SAME_SHOP = {
+  ...SCENARIO_STORE_LABEL,
+  name: "One shop on two addresses is one seller",
+  lens: SCENARIO_STORE_LABEL.lens.map((l, i) => (i === 1 || i === 2 ? { ...l, source: "AliExpress", link: `https://www.aliexpress.${i === 1 ? "com" : "us"}/item/1.html` } : l)),
+  serpapiLens: [],
+  expect: { titleIncludes: "amp", price: 11, confidence: "unverified", mode: "FINDER", verdict: "UNVERIFIED" },
   expectResult: undefined,
 };
 
@@ -1193,6 +1215,21 @@ const SCENARIO_PRICE_FROM_ESCALATION = {
   expect: { titleIncludes: "Water Drop Clock USB", price: 21, confidence: "exact", mode: "VERDICT", verdict: "HIGH_MARKUP" },
 };
 
+// The commonest form of it: SerpApi knows the very same listing, with its price.
+const SCENARIO_PRICE_SAME_LISTING = {
+  ...SCENARIO_PRICE_FROM_ESCALATION,
+  name: "The same listing with a price is an answer, not a repeat",
+  serpapiLens: [{ title: "Water Drop Clock", source: "eBay", link: "https://www.ebay.test/itm/1", thumbnail: "https://img.test/unpriced", price: { value: "$21.00", extracted_value: 21, currency: "$" } }],
+  expect: { titleIncludes: "Water Drop Clock", price: 21, confidence: "exact", mode: "VERDICT", verdict: "HIGH_MARKUP" },
+};
+
+// An asking price in a currency the reader does not know is not dollars.
+const SCENARIO_UNKNOWN_CURRENCY = {
+  ...SCENARIO_OWN_LISTING,
+  name: "A price in an unknown currency is no verdict",
+  vision: { ...GADGET_VISION, visiblePrice: 999, currency: "Rs" },
+  expect: { titleIncludes: "Levitating Water Drop Clock", price: 24.5, confidence: "exact", mode: "FINDER", verdict: "UNVERIFIED" },
+};
 
 // ════════════════════════════════════════════════════════════════
 process.env.ANTHROPIC_API_KEY = "test-key";
@@ -1293,8 +1330,8 @@ const SCENARIOS = [
   SCENARIO_LOOKALIKE, SCENARIO_REUSED_PHOTO, SCENARIO_PRICED_FROM_PAGE, SCENARIO_PRICE_SEARCH_DOWN,
   SCENARIO_TIER_PAGE_PRICE, SCENARIO_LIKELY_PRICE, SCENARIO_RETAILER_POOLS, SCENARIO_GLASSES_NO_SWEEP,
   SCENARIO_ESCALATION, SCENARIO_ESCALATION_HELD, SCENARIO_ESCALATION_UNKNOWN, SCENARIO_ESCALATION_DEGRADED, SCENARIO_BRAND_AND_PART, SCENARIO_ARTICLE_EXACT,
-  SCENARIO_OWN_LISTING, SCENARIO_ONLY_SELLER, SCENARIO_STORE_LABEL, SCENARIO_STORE_LABEL_ONE, SCENARIO_REAL_BRAND,
-  SCENARIO_EURO, SCENARIO_PRICE_FROM_ESCALATION,
+  SCENARIO_OWN_LISTING, SCENARIO_OWN_BY_NAME, SCENARIO_ONLY_SELLER, SCENARIO_STORE_LABEL, SCENARIO_STORE_LABEL_ONE, SCENARIO_STORE_LABEL_SAME_SHOP, SCENARIO_REAL_BRAND,
+  SCENARIO_EURO, SCENARIO_PRICE_FROM_ESCALATION, SCENARIO_PRICE_SAME_LISTING, SCENARIO_UNKNOWN_CURRENCY,
 ];
 
 for (const scenario of SCENARIOS) {

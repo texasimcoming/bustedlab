@@ -187,6 +187,12 @@ section("WHAT EACH STEP BECOMES");
   const twice = [1, 2].map(() => ({ step: "gate", candidates: [listing(1, { match: "different" }), listing(2, { match: "different", why: "verification unavailable" })] }));
   const totals = evidenceOf(twice, 4000, sign);
   check("a listing looked at twice counts once, and one nobody could judge not at all", totals.compared === 1 && totals.ruledOut === 1, JSON.stringify(totals));
+  const branded = evidenceOf([
+    { step: "gate", candidates: [listing(1, { match: "exact", tie: "photo" }), listing(2, { match: "exact", tie: "logo" })] },
+    { step: "settled", confidence: "exact", ...listing(2) },
+    { step: "identified", confidence: "exact", link: listing(1).link, image: listing(1).image },
+  ], 4000, sign);
+  check("the tie shown is the shown listing's own, not another confirmed one's", branded.tie === "Same product photo", JSON.stringify(branded));
   check("nothing judged, no evidence", evidenceOf([{ step: "lens", candidates: 9, top: [] }], 4000, sign) === null);
 }
 
@@ -196,6 +202,22 @@ section("THE SELLER BEING JUDGED IS NOT ITS OWN SOURCE");
   check("a store address is a seller, subdomains included", s?.domain === "clockshop.co.uk" && seller.isSellersOwn({ title: "Clock", productUrl: "https://eu.clockshop.co.uk/x", source: "" }, s), JSON.stringify(s));
   check("a name that only starts the same is not", !seller.isSellersOwn({ title: "Clock", productUrl: "https://clockshop.co.uk.evil.example/x", source: "" }, s));
   check("a marketplace or a social app is not a seller", seller.sellerFrom("https://www.amazon.com/dp/1") === null && seller.sellerFrom("https://www.tiktok.com/@x") === null);
+  const own = (address, name, source, url = "https://www.google.com/search?x") => seller.isSellersOwn({ title: "", source, productUrl: url }, seller.sellerFrom(address, undefined, name));
+  const missed = [
+    ["getflowlife.com", "", "Flowlife"], ["flowlife.com", "", "Flowlife US"], ["flowlife.com", "", "FlowLife Official Store"], ["shopnuvira.com", "", "Nuvira"],
+    ["nuvira.nl", "", "Nuvira", "https://nuvira.com/p/1"], ["nuvira.com", "", "", "https://nuvira.myshopify.com/products/1"], ["nuvira.com", "", "eBay - nuvira"],
+    ["", "Nuvira", "Nuvira"], ["", "@nuvira.official", "", "https://www.nuvira.com/p/1"], ["www.instagram.com", "Nuvira Shop", "nuvira.com"],
+  ].filter(c => !own(...c));
+  check("one shop is recognised however it is written", missed.length === 0, JSON.stringify(missed));
+  const taken = [
+    ["nuvira.com", "", "Walmart", "https://www.walmart.com/ip/1"], ["", "Amazon.com", "Amazon", "https://www.amazon.com/dp/1"], ["", "TikTok Shop", "TikTok"],
+    ["", "", ""], ["homestore.com", "", "Home Depot", "https://www.homedepot.com/p/1"], ["nuvira.com", "", "eBay - gadgetking", "https://www.ebay.com/itm/1"],
+  ].filter(c => own(...c));
+  check("and a stranger is not taken for it", taken.length === 0, JSON.stringify(taken));
+  const key = (source, productUrl) => seller.sellerKey({ title: "", source, productUrl });
+  check("one shop counts as one seller", key("AliExpress", "https://www.aliexpress.com/item/1") === key("", "https://www.aliexpress.us/item/1")
+    && key("Gadgets", "https://gadgets.com/p") === key("Gadgets", "https://www.google.com/x") && key("Amazon.com - Seller", "https://www.google.com/x") === key("", "https://www.amazon.com/dp/1")
+    && key("", "https://www.google.com/x") === "");
   check("euros search the store's own country, else Germany; pounds the UK; a bare dollar the US",
     seller.marketFor("EUR", "https://shop.nl/x") === "nl" && seller.marketFor("EUR", "https://shop.com/x") === "de" && seller.marketFor("GBP") === "gb" && seller.marketFor("USD") === "us");
 }

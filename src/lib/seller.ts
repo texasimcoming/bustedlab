@@ -25,8 +25,10 @@
  * Zero imports, like match-guards.ts, so the offline checks run this file.
  */
 export interface Seller {
-  /** The store's registrable domain, "sharperimage.com". */
+  /** The store's registrable domain, "sharperimage.com"; "" when the picture shows a name and no address. */
   domain: string;
+  /** What the store is called, reduced to its core (storeCore): from its address, and from the name in the picture. */
+  names: string[];
   /** The page itself, when the scan was of a link. */
   page?: string;
 }
@@ -67,14 +69,44 @@ export function registrableDomain(value: string): string {
 const nameOf = (domain: string): string => domain.split(".")[0] || "";
 const squash = (text: string): string => String(text || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
+// Words a store wears around its name. "getflowlife.com", "Flowlife US" and
+// "FlowLife Official Store" are one shop.
+const STORE_WORDS = new Set([
+  "official", "store", "shop", "shopping", "marketplace", "online", "the", "get", "try", "buy", "my", "hq", "inc", "llc", "ltd", "gmbh", "co",
+  "us", "usa", "uk", "eu", "ca", "au", "nl", "de", "fr", "es", "it", "be", "ie",
+]);
+
 /**
- * The store a photo or a link is from, or null when there is none to name:
- * no address in the picture, or a marketplace's.
+ * A store's name with everything around it taken off, so two ways of writing
+ * one store compare equal. Deliberately generous: taking a stranger for the
+ * seller costs a verdict, and taking the seller for a stranger accuses a
+ * shop with its own price.
  */
-export function sellerFrom(address: string | null | undefined, page?: string): Seller | null {
-  const domain = registrableDomain(address || "");
-  if (!domain || (NOT_ONE_SELLER.has(nameOf(domain)) && !/\.myshopify\.com$/.test(domain))) return null;
-  return { domain, ...(page ? { page } : {}) };
+export function storeCore(name: string): string {
+  const text = String(name || "").trim().replace(/^@/, "");
+  const domain = /\s/.test(text) ? "" : registrableDomain(text);
+  const words = (domain ? nameOf(domain) : text).toLowerCase().replace(/['\u2019]/g, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const kept = words.filter(w => !STORE_WORDS.has(w));
+  let core = (kept.length ? kept : words).join("");
+  // The same words run together, as an address or a handle writes them.
+  for (const edge of [/^(?:official|shop|get|try|buy|the|my)/, /(?:official|store|shop|online|usa|us|uk|eu|hq)$/]) {
+    const bare = core.replace(edge, "");
+    if (bare.length >= 4) core = bare;
+  }
+  return core;
+}
+
+/**
+ * The store a photo or a link is from, or null when there is none to name.
+ * An ad often shows a shop's name and no address, so the name counts too.
+ * A marketplace or a social app is never the seller, by either.
+ */
+export function sellerFrom(address: string | null | undefined, page?: string, storeName?: string): Seller | null {
+  const found = registrableDomain(address || "");
+  const domain = found && (/\.myshopify\.com$/.test(found) || !NOT_ONE_SELLER.has(nameOf(found))) ? found : "";
+  const names = [...new Set([domain, storeName || ""].map(storeCore))].filter(n => n.length >= 2 && !NOT_ONE_SELLER.has(n));
+  if (!domain && names.length === 0) return null;
+  return { domain, names, ...(page ? { page } : {}) };
 }
 
 const onGoogle = (domain: string): boolean => /^google\./.test(domain);
@@ -83,12 +115,13 @@ const onGoogle = (domain: string): boolean => /^google\./.test(domain);
 export function isSellersOwn(listing: SoldBy, seller: Seller | null | undefined): boolean {
   if (!seller) return false;
   const domain = registrableDomain(listing.productUrl);
-  if (domain && !onGoogle(domain)) return domain === seller.domain;
-  // A Google Shopping row links to Google and names its seller in words:
-  // "Sharper Image", or "sharperimage.com".
-  const name = squash(nameOf(seller.domain));
-  const source = squash(listing.source || "");
-  return name.length >= 4 && (source === name || source === squash(seller.domain));
+  const site = domain && !onGoogle(domain) ? domain : "";
+  if (site && site === seller.domain) return true;
+  // The same store under another ending ("nuvira.nl" and "nuvira.com"), on
+  // Shopify's own domain, or named in words: a Google Shopping row links to
+  // Google and says "Sharper Image", "sharperimage.com" or "eBay - nuvira".
+  const written = [site, ...String(listing.source || "").split(/\s+[-\u2013|]\s+/)].map(storeCore);
+  return written.some(name => name !== "" && seller.names.includes(name));
 }
 
 /** Independent listings needed before a name's absence from them says anything. */
@@ -105,7 +138,7 @@ export function isStoreLabel(
   carriesBrand: (brand: string, listing: { title: string; source?: string; link?: string }) => boolean
 ): boolean {
   const wanted = squash(brand || "");
-  if (!seller || wanted.length < 3) return false;
+  if (!seller?.domain || wanted.length < 3) return false;
   const store = squash(nameOf(seller.domain));
   if (!(store === wanted || (wanted.length >= 4 && store.includes(wanted)) || (store.length >= 4 && wanted.includes(store)))) return false;
   const independent = listings.filter(l => !isSellersOwn(l, seller));
@@ -113,10 +146,14 @@ export function isStoreLabel(
   return !independent.some(l => carriesBrand(brand!, { title: l.title, source: l.source, link: l.productUrl }));
 }
 
-/** The seller of a listing as one word to count by: its site, or its name on a marketplace or Google. */
+/**
+ * The seller of a listing as one word to count by, or "" when it has none.
+ * One shop is one seller however it turns up: "aliexpress.com" and
+ * "aliexpress.us", or a shop's own page and its Google Shopping row.
+ */
 export function sellerKey(listing: SoldBy): string {
   const domain = registrableDomain(listing.productUrl);
-  return domain && !onGoogle(domain) ? domain : squash(listing.source || "");
+  return storeCore(domain && !onGoogle(domain) ? domain : String(listing.source || "").split(/\s+[-\u2013|]\s+/)[0]);
 }
 
 // ── The market a price belongs to ──

@@ -74,7 +74,7 @@ for (const verdict of ["HIGH_MARKUP", "OVERPRICED", "FAIR"]) {
     verdictLines.add(copy.buildMessage({ verdict, retailPrice: 50, wholesalePrice: 5, markup: 900, savings: cents / 100, productTitle: "x" }));
   }
 }
-const asserts = [...verdictLines].filter(l => /actually costs|ships from|warehouse|buy at|sell at/i.test(l));
+const asserts = [...verdictLines].filter(l => /actually costs|what it costs|above cost|everyone else|twice|ships from|warehouse|buy at|sell at/i.test(l));
 check("all 60 verdict lines reached", verdictLines.size === 60, String(verdictLines.size));
 check("none says what the item actually costs, where it ships from, or what the seller buys it at",
       asserts.length === 0, asserts.join(" | "));
@@ -82,13 +82,16 @@ check("the listed-at line reads as written",
       [...verdictLines].some(l => /^Listed at \$5\.00, sold to you at \$50\.00\. The \$\d+\.\d{2} in the middle is the entire company\.$/.test(l)),
       [...verdictLines].find(l => l.startsWith("Listed at")) ?? "missing");
 
+check("only a wholesaler's price is called wholesale", copy.sourceLabel("Alibaba.com") === "Wholesale from" && copy.sourceLabel("AliExpress") === "Wholesale from"
+  && ["eBay", "Walmart", "Purely Relaxation", "", undefined].every(p => copy.sourceLabel(p) === "Sells for"));
+
 // ════════════════════════════════════════════════════════════════
 section("THE SHARE CAPTION");
 
 const busted = copy.shareCaption({ mode: "VERDICT", savings: 64.88, markup: 2079, wholesalePrice: 3.12, hasPermalink: true });
 check("does not call the result verified", !/verif/i.test(busted), busted);
 check("leads with the dollar gap, then the markup", busted.startsWith("$64.88 above market") && busted.includes("2079% markup"), busted);
-check("introduces the permanent link when there is one", busted.endsWith("Receipts:"), busted);
+check("ends in a question and introduces the permanent link when there is one", busted.endsWith("Worth it, or a rip-off? Receipts and the vote:"), busted);
 const noLink = copy.shareCaption({ mode: "VERDICT", savings: 64.88, markup: 2079, wholesalePrice: 3.12, hasPermalink: false });
 check("and does not promise receipts when there is no permanent record", !noLink.includes("Receipts"), noLink);
 const finder = copy.shareCaption({ mode: "FINDER", savings: 0, markup: 0, wholesalePrice: 11.49, hasPermalink: true });

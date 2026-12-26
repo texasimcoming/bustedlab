@@ -90,6 +90,6 @@ export const CLASSIFICATION_RULES = [
   {
     label: "NO CONFIRMED MATCH",
     tone: "muted" as const,
-    rule: "Nothing verified. No number is shown, because no number was earned.",
+    rule: "Nothing found, no number shown. If all we find is a lookalike, we show its price and call it a lookalike.",
   },
 ];

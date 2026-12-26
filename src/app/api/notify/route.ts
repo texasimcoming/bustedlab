@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addNotifyEntry, claimOrder, countInWindow } from "@/lib/redis";
+import { addNotifyEntry, countInWindow } from "@/lib/redis";
 import { recordEvent } from "@/lib/analytics";
 
 /**
@@ -62,10 +62,10 @@ function looksLikeEmail(value: string): boolean {
 }
 
 async function withinRate(key: string): Promise<boolean> {
-  // One submission per address per minute, reusing the same single-use claim
-  // the magic-link sender uses.
+  // One submission per address per minute. The key is hashed and gone a
+  // minute later, so an address taken off the list leaves nothing behind.
   try {
-    return await claimOrder(`notify-rate:${key}:${Math.floor(Date.now() / 60000)}`);
+    return (await countInWindow("notify-mail", key, 60)) <= 1;
   } catch {
     return true;
   }

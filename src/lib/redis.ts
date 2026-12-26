@@ -55,6 +55,8 @@ export const keys = {
 
   // ── The permanent record. See the SCAN LEDGER section below. ──
   scanRecord: (id: string) => `scan:rec:${id}`,
+  votes: (id: string) => `scan:vote:${id}`,
+  voted: (id: string, voter: string) => `scan:voted:${id}:${hashIdentifier(voter)}`,
   recordIndex: () => `scan:ledger`,
   bustedIndex: () => `scan:ledger:busted`,
   markupIndex: () => `scan:ledger:markup`,
@@ -717,6 +719,22 @@ async function bumpProductAggregate(record: ScanRecord): Promise<void> {
   } catch {
     /* aggregate is a nice-to-have; the record itself already landed */
   }
+}
+
+// ── "WOULD YOU PAY IT?" ──
+// The vote on a shared scan. Two integers per scan and nothing about who
+// cast them; the voter's hash is kept a day, only so one tap is one vote.
+export const VOTE_SIDES = ["worth", "ripoff"] as const;
+export type VoteSide = (typeof VOTE_SIDES)[number];
+export interface VoteCount { worth: number; ripoff: number }
+
+/** Counts a vote once per voter and scan, and returns the count either way. */
+export async function castVote(id: string, side: VoteSide, voter: string): Promise<VoteCount & { counted: boolean }> {
+  const redis = getRedis();
+  const counted = (await redis.set(keys.voted(id, voter), side, { nx: true, ex: 60 * 60 * 24 })) === "OK";
+  if (counted) await redis.hincrby(keys.votes(id), side, 1);
+  const count = await redis.hgetall<Record<string, number>>(keys.votes(id));
+  return { worth: Number(count?.worth) || 0, ripoff: Number(count?.ripoff) || 0, counted };
 }
 
 export async function getScanRecord(id: string): Promise<ScanRecord | null> {

@@ -256,7 +256,7 @@ export async function firstAnswer<T>(
   // each one after Serper had already answered "no results" for the same
   // query, so it cost every such scan 12 seconds and bought nothing.
   { onEmpty = "next" }: { onEmpty?: "next" | "stop" } = {}
-): Promise<{ value: T | null; index: number }> {
+): Promise<{ value: T | null; index: number; answered: boolean }> {
   const store = traces.getStore()?.failures;
   const start = store?.length ?? 0;
   let answered = false;
@@ -274,12 +274,12 @@ export async function firstAnswer<T>(
     if (!failed) answered = true;
     if (value) {
       settle();
-      return { value, index: i };
+      return { value, index: i, answered: true };
     }
     if (!failed && onEmpty === "stop") break;
   }
   settle();
-  return { value: null, index: -1 };
+  return { value: null, index: -1, answered };
 }
 
 /** Both at once, for the common case. */

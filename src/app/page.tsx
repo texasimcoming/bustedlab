@@ -206,6 +206,16 @@ export default function Home() {
   const [scanFinished, setScanFinished] = useState(false);
   const authMessage = pageMessage ?? arrivalMessage;
   const [showLoginForm, setShowLoginForm] = useState(false);
+  // The form opens at the top of the page and is asked for from anywhere on
+  // it, so it brings itself to the visitor.
+  const loginFieldRef = useRef<HTMLInputElement>(null);
+  const openLogin = () => {
+    setShowLoginForm(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      loginFieldRef.current?.scrollIntoView({ block: "center" });
+      loginFieldRef.current?.focus({ preventScroll: true });
+    }));
+  };
   const [loginEmail, setLoginEmail] = useState("");
   const [loginSent, setLoginSent] = useState(false);
   const [checkoutAvailable, setCheckoutAvailable] = useState(true);
@@ -672,7 +682,7 @@ export default function Home() {
   const intentPanel = (
     <div className="intent-panel">
       <p className="intent-rule">
-        PRICE VISIBLE = ACCURATE VERDICT.<br className="warning-break" /> NO PRICE = NO READING.
+        PRICE IN THE SHOT = A VERDICT.<br className="warning-break" /> NO PRICE = THE CHEAPEST MATCH.
       </p>
       <p id="intent-label" className="intent-q">
         What do you want to know about this product?
@@ -680,7 +690,7 @@ export default function Home() {
       <div role="group" aria-labelledby="intent-label" className="intent-options">
         {([
           ["verdict", "Am I overcharged?", "Get the full verdict card", "Needs the price visible"],
-          ["finder", "Where is it cheapest?", "Just the cheapest link", "No verdict, no price shown"],
+          ["finder", "Where is it cheapest?", "Just the cheapest link", "No verdict, just the price and link"],
         ] as const).map(([key, title, sub, note]) => {
           const on = userIntent === key;
           return (
@@ -700,7 +710,7 @@ export default function Home() {
   );
 
   if (state === "scanning") return <ScanningScreen preview={preview} events={liveEvents} finished={scanFinished} />;
-  if (state === "results" && result) return <ResultsPage result={result} onReset={handleReset} isPaid={userStatus.isPaid} onUpgrade={handleCheckout} onUpgradeIntent={warmCheckout} />;
+  if (state === "results" && result) return <ResultsPage result={result} onReset={handleReset} isPaid={userStatus.isPaid} onUpgrade={handleCheckout} onUpgradeIntent={warmCheckout} checkoutAvailable={checkoutAvailable} />;
 
   return (
     <main
@@ -720,7 +730,7 @@ export default function Home() {
           freeTierPaused={freeTierPaused}
           onClose={() => setShowPaywall(false)}
           onCheckout={handleCheckout}
-          onLogin={() => { setShowPaywall(false); setShowLoginForm(true); }}
+          onLogin={() => { setShowPaywall(false); openLogin(); }}
           checkoutAvailable={checkoutAvailable}
           provider={checkoutProvider}
         />
@@ -767,7 +777,7 @@ export default function Home() {
           {userStatus.isPaid ? (
             <span className="pill-unlimited">Unlimited</span>
           ) : (
-            <button onClick={() => setShowLoginForm(true)} className="btn-ghost" style={{ borderRadius: "10px", padding: "10px 14px", fontSize: "13px", fontWeight: 550 }}>Sign in</button>
+            <button onClick={openLogin} className="btn-ghost" style={{ borderRadius: "10px", padding: "10px 14px", fontSize: "13px", fontWeight: 550 }}>Sign in</button>
           )}
         </div>
       </nav>
@@ -786,7 +796,7 @@ export default function Home() {
             <h2 style={{ fontSize: "17px", fontWeight: 700, letterSpacing: "-0.01em", marginBottom: "6px" }}>Already paid?</h2>
             <p style={{ color: "var(--text-2)", fontSize: "13.5px", marginBottom: "14px" }}>Enter your email. A sign-in link arrives instantly.</p>
             <form onSubmit={handleLoginSubmit} style={{ display: "flex", gap: "8px" }}>
-              <input type="email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} placeholder="your@email.com" required
+              <input ref={loginFieldRef} type="email" aria-label="Your email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} placeholder="your@email.com" required
                 className="field" style={{ flex: 1, minWidth: 0, padding: "11px 14px", fontSize: "14px" }} />
               <button type="submit" className="btn-primary" style={{ borderRadius: "12px", padding: "11px 20px", fontSize: "14px" }}>Send</button>
             </form>
@@ -1053,7 +1063,7 @@ export default function Home() {
           ))}
         </div>
         <p style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "12px", lineHeight: "1.6", maxWidth: "560px", marginLeft: "auto", marginRight: "auto" }}>
-          All markup data represents editorial analysis of publicly available wholesale listings for similar products. Results are market intelligence, not verified facts about specific products.
+          All markup data represents editorial analysis of publicly available listings for similar products. Results are market intelligence, not verified facts about specific products.
         </p>
       </footer>
     </main>

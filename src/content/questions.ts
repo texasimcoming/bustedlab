@@ -6,7 +6,7 @@ export interface Question { q: string; a: string; link?: { href: string; label: 
 
 export const QUESTIONS: Question[] = [
   { q: "What do I need to scan something?", a: "A screenshot, a photo or a product link. Keep the asking price in the shot if you want a verdict." },
-  { q: "What if it cannot find the product?", a: "It says so. No number is shown, because no number was earned." },
+  { q: "What if it cannot find the product?", a: "It says so. No number is shown, because no number was earned. If all it finds is a lookalike, you get that price, labelled as a lookalike." },
   { q: "How unlimited is unlimited?", a: "Scan as much as you like. There is a fair-use ceiling of 500 scans a day, and nothing ever renews.", link: { href: "/terms", label: "Terms" } },
   { q: "What happens to my photo?", a: "It is used to find the product, and our temporary copy is deleted once the search is done. It is never put in our database.", link: { href: "/privacy", label: "Privacy" } },
 ];

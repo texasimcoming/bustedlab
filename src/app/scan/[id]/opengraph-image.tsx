@@ -72,7 +72,7 @@ export default async function ScanOgImage({ params }: Props) {
         <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
           <div style={{ width: 10, height: 10, borderRadius: 5, background: "#10d9a0", display: "flex" }} />
           <div style={{ fontSize: 19, letterSpacing: 6, color: "rgba(201,184,255,0.6)", display: "flex" }}>
-            BUSTEDLAB VERIFIED SCAN
+            BUSTEDLAB SCAN RECORD
           </div>
         </div>
 

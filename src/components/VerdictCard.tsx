@@ -27,7 +27,7 @@
 
 import { useEffect, useState } from "react";
 import { playVerdictTone } from "@/lib/sound";
-import { buildFinderMessage, buildMessage, evidenceNote, formatOriginalPrice, plateLabel } from "@/lib/verdict-copy";
+import { buildFinderMessage, buildMessage, evidenceNote, formatOriginalPrice, plateLabel, sourceLabel } from "@/lib/verdict-copy";
 
 export type VerdictType = "HIGH_MARKUP" | "OVERPRICED" | "FAIR" | "UNVERIFIED";
 export type CardMode = "VERDICT" | "FINDER" | "UNRESOLVED";
@@ -647,7 +647,7 @@ export default function VerdictCard({ data, animate = true, compact = false, car
 
               <div style={{ background: "rgba(16,217,160,0.06)", border: "1px solid rgba(16,217,160,0.18)", borderRadius: compact ? "10px" : "12px", padding: compact ? "11px 13px" : "13px 15px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                 <div style={{ fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px", color: "rgba(245,243,255,0.7)", textTransform: "uppercase", letterSpacing: compact ? "0.4px" : "1.2px", marginBottom: compact ? "4px" : "6px", fontWeight: "500" }}>
-                  {isVerdict ? "Wholesale from" : "Closest listing"}
+                  {isVerdict ? sourceLabel(data.platform) : "Closest listing"}
                 </div>
                 <div style={{
                   fontFamily: "var(--font-display), sans-serif", fontSize: compact ? "21px" : "26px", fontWeight: "750", color: "#2ee6b0", letterSpacing: "-0.03em", lineHeight: "1.2", fontVariantNumeric: "tabular-nums",

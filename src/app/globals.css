@@ -549,6 +549,37 @@ img[src^="data:image/gif"][width="1"][height="1"] { display: inline; }
 .tower-rest{color:#ff7a86;margin-top:0.18em}
 .tower-note{font-size:12.5px;font-weight:450;letter-spacing:0;line-height:1.4;color:var(--text-3);margin-top:12px}
 
+/* Between a phone and a desk the picture would climb behind the words and end
+   in two hard edges: it takes the height left under them, and fades out. */
+@media (min-width:600px) and (max-width:899px){
+  .tower-beat,.tower-beat>p:first-child{font-size:38px}
+  .tower-picture{left:50%;right:auto;height:calc(100svh - var(--bar-space) - max(6svh,34px) - 185px);transform:translateX(-50%);-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 16%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+}
+
+/* ═══ WOULD YOU PAY IT? ═══ WorthIt.tsx, on a shared scan. */
+.worth{position:relative;z-index:1;margin-top:16px;padding:22px 20px 20px;border-radius:20px;text-align:center}
+.worth h2{font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.4;color:var(--text-2);text-wrap:balance}
+.worth h2 span{display:block;margin-top:4px;font-size:27px;font-weight:750;letter-spacing:-0.035em;line-height:1.15;color:var(--text)}
+.worth-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.worth-sides button{min-height:56px;border-radius:14px;font:650 16.5px/1 var(--font-sans),sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:transform 0.15s ease,background 0.18s ease,opacity 0.18s ease}
+.worth-yes{color:#2ee6b0;background:rgba(16,217,160,0.08);border:1px solid rgba(16,217,160,0.34)}
+.worth-no{color:#ff7a86;background:rgba(255,77,94,0.08);border:1px solid rgba(255,77,94,0.38)}
+.worth-yes:hover{background:rgba(16,217,160,0.15)}
+.worth-no:hover{background:rgba(255,77,94,0.16)}
+.worth-sides button:active{transform:scale(0.98)}
+.worth-sides button:disabled{cursor:default;opacity:0.4}
+.worth-sides button[aria-pressed="true"]{opacity:1}
+.worth-split{display:flex;gap:3px;height:14px;margin-top:20px}
+.worth-split i,.worth-split b{flex-basis:0;border-radius:4px;animation:worthIn 0.7s var(--ease-lock) both}
+.worth-split i{background:#2ee6b0}
+.worth-split b{background:#ff4d5e}
+@keyframes worthIn{from{flex-grow:50}}
+.worth-count{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;font-weight:600;color:var(--text-3)}
+.worth-count span:first-child{color:#2ee6b0}
+.worth-count span:last-child{color:#ff7a86}
+.worth-send{width:100%;min-height:50px;margin-top:16px;border-radius:14px;font-size:14.5px;font-weight:600}
+.worth-failed{margin-top:12px;font-size:13px;color:#fbbf24}
+
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border-mid);border-bottom:1px solid var(--border-mid)}
 .stat{padding:26px 6px 24px;text-align:center}
 .stat + .stat{border-left:1px solid var(--border)}

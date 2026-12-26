@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import BrandHomeLink from "@/components/BrandHomeLink";
 
 export const metadata: Metadata = {
-  title: "DMCA Policy - BustedLab",
+  title: "DMCA Policy",
+  alternates: { canonical: "/dmca" },
   description: "BustedLab DMCA copyright policy and takedown process.",
 };
 

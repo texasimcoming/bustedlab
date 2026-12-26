@@ -599,6 +599,16 @@ export interface RetailOriginal {
 }
 
 /**
+ * The currency an asking price was written in. None written means dollars,
+ * the market this engine searches; one written that is not known ("kr",
+ * "Rs") is "", and a price in it is not observed rather than taken for
+ * dollars.
+ */
+function statedCurrency(raw: string): string {
+  return normalizeCurrency(raw) || (String(raw || "").trim() ? "" : "USD");
+}
+
+/**
  * An observed asking price in USD. A price whose currency has no rate today
  * is not converted by guesswork: it is treated as not observed, which keeps
  * the scan from printing a markup it cannot compute (no verdict, the
@@ -608,7 +618,8 @@ async function observedPriceInUsd(
   amount: number,
   currency: string
 ): Promise<{ usd: number; original?: RetailOriginal } | null> {
-  const code = normalizeCurrency(currency) || "USD";
+  const code = statedCurrency(currency);
+  if (!code) return null;
   if (code === "USD") return { usd: amount };
   const converted = await toUsd(amount, code);
   if (!converted) {
@@ -760,6 +771,9 @@ export function listedPrice(text: unknown, extracted: unknown, currencyHint?: un
   if (!written) amount = theirs;
   else if (read.amount === null || theirs === null) amount = read.amount;
   else amount = Math.abs(read.amount - theirs) <= Math.max(0.01, theirs * 0.01) ? read.amount : null;
+  // "199 kr": a currency is written and it is not one the reader knows. Taken
+  // for dollars it would be a wrong price; dropped, it only costs one.
+  if (written && !read.currency && /[\p{L}\p{Sc}]/u.test(String(text))) amount = null;
   return { amount: amount && amount > 0 ? amount : 0, currency: read.currency };
 }
 
@@ -976,7 +990,8 @@ function cleanExtraction(read: VisionExtraction): VisionExtraction {
     productName: String(read.productName || ""),
     brand: String(read.brand || ""),
     visiblePrice: price > 0 ? price : null,
-    currency: normalizeCurrency(read.currency),
+    // One nobody knows ("kr") is kept as written, so it is not taken for dollars: see statedCurrency.
+    currency: normalizeCurrency(read.currency) || String(read.currency || "").trim().slice(0, 12),
     quantity: String(read.quantity || ""),
     storeName: String(read.storeName || ""),
     visibleUrl: String(read.visibleUrl || ""),
@@ -1734,36 +1749,41 @@ async function searchShoppingWithFallbacks(
   // copy. A pricing search timing out is not a reason to tell someone their
   // scan could not be completed, which is what it used to do.
   severity: Severity = "identity",
-  options: { market?: string; seller?: Seller | null } = {}
+  options: { market?: string; seller?: Seller | null; budget?: Budget } = {}
 ): Promise<{ match: ShoppingMatch; engineUsed: string } | null> {
   // The asking price's own market first (marketFor in seller.ts): a price in
   // the same currency is the only one a verdict can be made on. The US index
-  // is asked when that market has nothing.
+  // is asked when that market has nothing. When it could not be asked at all
+  // the providers are down, and every query again in the US would time out too.
   if (options.market && options.market !== "us") {
-    const local = await searchOneMarket(queries, severity, options.market, options.seller);
-    if (local) return local;
+    const local = await searchOneMarket(queries, severity, options.market, options);
+    if (local.found || !local.answered) return local.found;
   }
-  return searchOneMarket(queries, severity, "us", options.seller);
+  return (await searchOneMarket(queries, severity, "us", options)).found;
 }
 
 async function searchOneMarket(
-  queries: string[], severity: Severity, market: string, seller?: Seller | null
-): Promise<{ match: ShoppingMatch; engineUsed: string } | null> {
+  queries: string[], severity: Severity, market: string, { seller, budget }: { seller?: Seller | null; budget?: Budget }
+): Promise<{ found: { match: ShoppingMatch; engineUsed: string } | null; answered: boolean }> {
   const seen = new Set<string>();
+  let anyAnswer = false;
   for (const raw of queries) {
     const q = (raw || "").trim();
     if (!q || q.length < 3 || seen.has(q.toLowerCase())) continue;
+    // Another wording is worth trying only while there is time to judge what it finds.
+    if (seen.size > 0 && budget && !budget.allows(PRICING_SEARCH_COST_MS)) break;
     seen.add(q.toLowerCase());
 
-    const { value: match, index } = await firstAnswer("shopping", [
+    const { value: match, index, answered } = await firstAnswer("shopping", [
       { configured: !!process.env.SERPER_API_KEY, run: () => searchShoppingViaSerper(q, severity, market) },
       { configured: () => serpApiAllowed(), run: () => searchShoppingViaSerpApi(q, severity, market) },
     ], { onEmpty: "stop" });
+    anyAnswer ||= answered;
     // The seller's own listings are not a price to compare the seller with.
     const others = match && seller ? buildShoppingMatch(match.candidates.filter(c => !isSellersOwn(c, seller))) : match;
-    if (others) return { match: others, engineUsed: `${index === 0 ? "serper" : "serpapi"}${market === "us" ? "" : `_${market}`}` };
+    if (others) return { found: { match: others, engineUsed: `${index === 0 ? "serper" : "serpapi"}${market === "us" ? "" : `_${market}`}` }, answered: true };
   }
-  return null;
+  return { found: null, answered: anyAnswer };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -2287,7 +2307,10 @@ async function judgeCandidates(
       const entry: Checked = { candidate, result: results[j], judge };
       checked.push(entry);
       if (!options.sale || results[j]?.match !== "exact") return;
-      if (!isSellersOwn(candidate, options.sale.seller)) options.sale.exactSellers.add(sellerKey(candidate));
+      if (!isSellersOwn(candidate, options.sale.seller)) {
+        const key = sellerKey(candidate);
+        if (key) options.sale.exactSellers.add(key);
+      }
       else if (!options.sale.own || (options.sale.own.candidate.price <= 0 && candidate.price > 0)) options.sale.own = entry;
     });
     traceStep("gate", {
@@ -2349,6 +2372,11 @@ function traceCandidate(c: ShoppingCandidate): Record<string, unknown> {
     rank: c.rank, title: c.title.slice(0, 120), source: c.source.slice(0, 60), price: c.price,
     link: c.productUrl.slice(0, 200), image: c.imageUrl.slice(0, TRACE_IMAGE_MAX),
   };
+}
+
+/** The listing an answer ended on, written the way traceCandidate writes it, so the two can be matched. */
+function listingOf(match: ShoppingMatch | null): Record<string, unknown> {
+  return match ? { link: match.productUrl.slice(0, 200), image: match.imageUrl.slice(0, TRACE_IMAGE_MAX) } : {};
 }
 
 /**
@@ -2603,11 +2631,13 @@ async function escalateLens(
   } finally {
     await discardLensUpload(url);
   }
-  // Only listings the first set did not already judge, ranked after it.
+  // Only listings the first set did not already judge, ranked after it. When
+  // it is a price that is missing, a known listing that now states one is
+  // the best answer there is.
   const key = (c: ShoppingCandidate) => normalizeListingUrl(c.productUrl) || c.imageUrl;
   const seen = new Set((first?.pool.candidates || []).map(key));
   const offset = first?.pool.candidates.length ?? 0;
-  const fresh = (second?.candidates || []).filter(c => !seen.has(key(c)) && (!forPrice || c.price > 0)).map((c, i) => ({ ...c, rank: offset + i }));
+  const fresh = (second?.candidates || []).filter(c => (forPrice ? c.price > 0 : !seen.has(key(c)))).map((c, i) => ({ ...c, rank: offset + i }));
   const added = buildShoppingMatch(fresh);
   if (fresh.length) traceStep("escalated", { candidates: fresh.length, sites: siteCount(fresh), top: fresh.slice(0, 12).map(traceCandidate) });
   if (!added) {
@@ -2725,7 +2755,7 @@ async function priceVerifiedIdentity(
   if (hinted.length >= 3) queries.push(hinted);
 
   liveStep("pricing_search");
-  const found = await searchShoppingWithFallbacks(queries, "advisory", { market: gate.sale?.market, seller: gate.sale?.seller });
+  const found = await searchShoppingWithFallbacks(queries, "advisory", { market: gate.sale?.market, seller: gate.sale?.seller, budget: gate.budget });
   if (!found || found.match.lowestPrice <= 0) return null;
 
   // Identity is already settled; this pool exists only to attach a price to
@@ -2812,6 +2842,13 @@ async function reuseIdentification(
   if (!hit) return null;
   // Another shopper's cheapest source can be the very store in this photo.
   if (isSellersOwn(hit.entry, gate.sale?.seller)) return null;
+  // Its price may be another market's. A pound listing kept from a British
+  // shopper's scan cannot carry an American one's verdict (SAME-MARKET
+  // VERDICTS), so this photo finds its own source.
+  if (gate.sale?.currency && !sameMarket(gate.sale.currency, hit.entry.priceCurrency)) return null;
+  // A label set aside needs two other sellers counted, which only the full
+  // gate does.
+  if (gate.sale?.label) return null;
 
   const confirmation = await verifyVisualMatchBatch(
     reference, [{ imageUrl: hit.entry.imageUrl, title: hit.entry.title, source: hit.entry.source }], REUSE_CONFIRM_MODEL
@@ -3219,7 +3256,12 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   const vision = await extractFromImage(modelPhoto.data, modelPhoto.mimeType, spendMode, intent);
   // No read at all, on a scan that needs one: the result is already decided
   // (could not be completed), so nothing else is worth paying for.
-  if (hasFailed("extraction", "critical")) return getUnresolvedResult();
+  // The search is let finish, so its temporary copy of the photo is gone
+  // before the answer is.
+  if (hasFailed("extraction", "critical")) {
+    await lensSearch.catch(() => null);
+    return getUnresolvedResult();
+  }
   // What the vision pass read off the photo. Used to ORDER candidates for
   // the identification gate and to build fallback queries — never to
   // filter a candidate out. See rankForVerification.
@@ -3236,11 +3278,11 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   // seller's own page, in which case the whole verification chain stays
   // consistent with the image that actually established the identity.
   let reference = modelPhoto;
-  // Who is selling it, from the address in the picture (seller.ts).
+  // Who is selling it, from the address and the name in the picture (seller.ts).
   const address = isRedirectOnlyUrl(vision.visibleUrl || "") ? "" : (vision.visibleUrl || (/\.[a-z]{2,}$/i.test(vision.storeName || "") ? vision.storeName : ""));
-  const askingRead = vision.visiblePrice && vision.visiblePrice > 0 ? (normalizeCurrency(vision.currency) || "USD") : "";
+  const askingRead = vision.visiblePrice && vision.visiblePrice > 0 ? statedCurrency(vision.currency) : "";
   const sale: Sale = {
-    seller: sellerFrom(address), currency: askingRead, market: marketFor(askingRead, address), own: null, label: "", exactSellers: new Set(),
+    seller: sellerFrom(address, undefined, vision.storeName), currency: askingRead, market: marketFor(askingRead, address), own: null, label: "", exactSellers: new Set(),
   };
   const gate: GateOptions = { hints, budget, mode: spendMode, sale };
 
@@ -3344,7 +3386,8 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
 
       if (!shopping && discoveredPage.searchQuery) {
         const found = await searchShoppingWithFallbacks(
-          [discoveredPage.searchQuery, discoveredPage.title, simplifyQuery(discoveredPage.searchQuery)]
+          [discoveredPage.searchQuery, discoveredPage.title, simplifyQuery(discoveredPage.searchQuery)],
+          "identity", { market: sale.market, seller: sale.seller, budget }
         );
         if (found) {
           shopping = found.match;
@@ -3379,7 +3422,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   //    Not when the store is the seller itself: its own listing is no source.
   if (!identified() && vision.storeName && !sale.seller && (!shopping || budget.allows(VERIFY_WAVE_COST_MS))) {
     const storeQuery = `${vision.storeName} ${vision.brand} ${vision.productName} ${vision.quantity}`.trim();
-    const found = await searchShoppingWithFallbacks([storeQuery, `${vision.brand} ${vision.productName} ${vision.quantity}`.trim()], textSeverity, { market: sale.market });
+    const found = await searchShoppingWithFallbacks([storeQuery, `${vision.brand} ${vision.productName} ${vision.quantity}`.trim()], textSeverity, { market: sale.market, budget });
     traceStep("store_search", { query: storeQuery.slice(0, 120), found: found?.match.candidates.length ?? 0 });
     if (found) adopt(found.match, await verifyCandidates(found.match, reference, gate), `store_${found.engineUsed}`);
   }
@@ -3389,7 +3432,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
     const base = vision.brand ? `${vision.brand} ${vision.productName}` : (vision.productName || "");
     const genericQuery = `${base} ${vision.quantity}`.trim();
     if (base) {
-      const found = await searchShoppingWithFallbacks([genericQuery, base, vision.productName], textSeverity, { market: sale.market, seller: sale.seller });
+      const found = await searchShoppingWithFallbacks([genericQuery, base, vision.productName], textSeverity, { market: sale.market, seller: sale.seller, budget });
       traceStep("generic_search", { query: genericQuery.slice(0, 120), found: found?.match.candidates.length ?? 0 });
       if (found) adopt(found.match, await verifyCandidates(found.match, reference, gate), `generic_${found.engineUsed}`);
     }
@@ -3514,7 +3557,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
 
     const [unbrandedFound, retailerFound] = await Promise.all([
       canRebrand
-        ? searchShoppingWithFallbacks([unbrandedQuery, vision.productName], "advisory", { market: sale.market, seller: sale.seller })
+        ? searchShoppingWithFallbacks([unbrandedQuery, vision.productName], "advisory", { market: sale.market, seller: sale.seller, budget })
         : Promise.resolve(null),
       retailerQuery.length >= 3
         ? searchAllDirectRetailers(retailerQuery)
@@ -3572,7 +3615,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   //    produced in this situation. Only reachable now that unpriced
   //    candidates survive to the gate at all. ──
   const hasSourcePrice = !!shopping && shopping.lowestPrice > 0;
-  traceStep("identified", { engineUsed, confidence, title: shopping?.title.slice(0, 120) || null, priced: hasSourcePrice });
+  traceStep("identified", { engineUsed, confidence, title: shopping?.title.slice(0, 120) || null, priced: hasSourcePrice, ...listingOf(shopping) });
   if (shopping && !hasSourcePrice) return getUnresolvedResult();
 
   // ── Publish the identification for the next person to scan this product.
@@ -3662,8 +3705,8 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   // SAME-MARKET VERDICTS: the asking price's currency against the currency
   // the source listing stated its own price in.
   const askingCurrency = !retailPriceWasObserved ? null
-    : vision.visiblePrice && vision.visiblePrice > 0 ? (normalizeCurrency(vision.currency) || "USD")
-    : (normalizeCurrency(discoveredPage?.currency || "") || "USD");
+    : vision.visiblePrice && vision.visiblePrice > 0 ? statedCurrency(vision.currency)
+    : statedCurrency(discoveredPage?.currency || "");
   const crossMarket = retailPriceWasObserved && hasSourcePrice && !sameMarket(askingCurrency, shopping?.priceCurrency);
   if (retailPriceWasObserved && hasSourcePrice) {
     traceStep("market", { asking: askingCurrency, source: shopping?.priceCurrency ?? null, same: !crossMarket });
@@ -3782,7 +3825,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // listings with, as a brand read off a photo is. With no stated brand,
     // the brand rules have nothing to compare and do not apply.
     const hints: IdentityHints = { productName: pageData.title, ...(pageData.brand ? { brand: pageData.brand } : {}) };
-    const askingRead = pageData.price && pageData.price > 0 ? (normalizeCurrency(pageData.currency || "") || "USD") : "";
+    const askingRead = pageData.price && pageData.price > 0 ? statedCurrency(pageData.currency || "") : "";
     const sale: Sale = {
       seller: sellerFrom(parsed.hostname, url), currency: askingRead, market: marketFor(askingRead, parsed.hostname), own: null, label: "", exactSellers: new Set(),
     };
@@ -3815,7 +3858,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // niche product.
     if (!shopping) {
       const found = await searchShoppingWithFallbacks(
-        [baseQuery, pageData.title, simplifyQuery(baseQuery)], "identity", { market: sale.market, seller: sale.seller }
+        [baseQuery, pageData.title, simplifyQuery(baseQuery)], "identity", { market: sale.market, seller: sale.seller, budget }
       );
       if (found) {
         shopping = found.match;
@@ -3848,8 +3891,10 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
       // What the page SAYS, searched as text, when its picture found no other
       // seller: the photo path has always had this step, and a link that
       // Lens could not match used to end here.
-      if (confidence === "unverified" && budget.allows(VERIFY_WAVE_COST_MS)) {
-        const found = await searchShoppingWithFallbacks([baseQuery, pageData.title], "advisory", { market: sale.market, seller: sale.seller });
+      // Only when a picture search made the first pool: otherwise this very
+      // search already did, and its listings have been judged.
+      if (confidence === "unverified" && engineUsed.startsWith("url_lens") && budget.allows(VERIFY_WAVE_COST_MS)) {
+        const found = await searchShoppingWithFallbacks([baseQuery, pageData.title], "advisory", { market: sale.market, seller: sale.seller, budget });
         if (found) {
           const byName = await verifyCandidates(found.match, pageReference!, gate);
           if (byName.confidence !== "unverified") {
@@ -3946,7 +3991,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     }
 
     const wholesalePrice = shopping.lowestPrice;
-    traceStep("identified", { engineUsed, confidence, title: shopping.title.slice(0, 120), priced: wholesalePrice > 0 });
+    traceStep("identified", { engineUsed, confidence, title: shopping.title.slice(0, 120), priced: wholesalePrice > 0, ...listingOf(shopping) });
     // Only bail on truly invalid data (no usable price at all). Whether the
     // pricing actually supports a "you're overpaying" claim is decided
     // below by VERDICT-vs-FINDER, not by refusing to return a result.
