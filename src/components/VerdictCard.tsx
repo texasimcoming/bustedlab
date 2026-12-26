@@ -215,7 +215,7 @@ export default function VerdictCard({ data, animate = true, compact = false, fin
                     <div>{apart}</div>
                   </div>
                 )}
-                <div style={{ fontSize: compact ? "15px" : "17px", fontWeight: 500, lineHeight: "1.42", marginTop: compact ? "8px" : "10px", ...show(0.5) }}>
+                <div style={{ fontSize: compact ? "15px" : "17px", fontWeight: 500, lineHeight: "1.42", textWrap: "balance", marginTop: compact ? "8px" : "10px", ...show(0.5) }}>
                   {isVerdict ? buildMessage(data) : buildFinderMessage(data)}
                 </div>
 
@@ -225,7 +225,7 @@ export default function VerdictCard({ data, animate = true, compact = false, fin
                     {plateLabel(data.mode, data.matchConfidence)}
                   </div>
                 </div>
-                <div style={{ fontSize: "11px", fontWeight: 500, lineHeight: "1.45", marginTop: "7px", ...show(0.55) }}>
+                <div style={{ fontSize: "11px", fontWeight: 500, lineHeight: "1.45", textWrap: "pretty", marginTop: "7px", ...show(0.55) }}>
                   {evidenceNote(data.mode, data.matchConfidence)}
                 </div>
               </>

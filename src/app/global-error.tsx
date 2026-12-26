@@ -44,7 +44,7 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
           }}>
             <span style={{ fontSize: "40px", fontWeight: 900, color: "#ffffff" }}>ERR</span>
           </div>
-          <div style={{ fontSize: "15px", fontWeight: 650, color: "#cfc0ff", marginBottom: "12px" }}>Signal lost</div>
+          <div style={{ fontSize: "15px", fontWeight: 650, color: "#cfc0ff", marginBottom: "12px" }}>A short interruption</div>
           <h1 style={{ fontSize: "32px", fontWeight: 760, lineHeight: 1.15, margin: "0 0 12px", textWrap: "balance" }}>Something broke on our side</h1>
           <p style={{ color: "rgba(245,243,255,0.72)", fontSize: "15px", lineHeight: 1.6, margin: "0 0 24px" }}>
             Not you, and nothing you did is lost. Try again in a moment.

@@ -746,9 +746,14 @@ export async function castVote(id: string, side: VoteSide, voter: string): Promi
   return { worth: Number(count?.worth) || 0, ripoff: Number(count?.ripoff) || 0, counted };
 }
 
+export async function readScanRecord(id: string): Promise<ScanRecord | null> {
+  return parseJson<ScanRecord>(await getRedis().get(keys.scanRecord(id)));
+}
+
+/** The same, with a database that did not answer read as "not there". A page must not do that: see src/lib/scan-record.ts. */
 export async function getScanRecord(id: string): Promise<ScanRecord | null> {
   try {
-    return parseJson<ScanRecord>(await getRedis().get(keys.scanRecord(id)));
+    return await readScanRecord(id);
   } catch {
     return null;
   }

@@ -50,6 +50,8 @@ def frame(i,avail=None):
         if s=='s12': ex=ss(-.1,.45,t)
         if s=='s10': ex=ss(-.1,.35,t)*(1-ss(4.95,5.24,t))
         o=look(p,s,t,i,sun,ex)
+        if s=='s8' and t>3.4:                                 # a slow push, so she leaves the frame with the camera instead of resting on its edge
+            k=1+.062*ss(3.4,5.15,t); o=cv2.warpAffine(o,np.float32([[k,0,905*(1-k)],[0,k,0]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
         if s=='s5' and t>4.2: o=o+(ss(4.25,4.5,t)**2*.85)*np.array([1.,.55,.62])
         if s=='s7' and t<.3: o=o+(1-ss(0,.3,t))**2*.6*np.array([1.,.55,.62])
         # the horizon of the last shot is the line through the mark: it holds, unbroken, across the cut

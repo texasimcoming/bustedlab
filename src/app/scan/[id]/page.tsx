@@ -4,7 +4,8 @@ import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import { unstable_cache } from "next/cache";
-import { getScanRecord, getProductAggregate, getRecentRecords, type ScanRecord } from "@/lib/redis";
+import { getProductAggregate, getRecentRecords, type ScanRecord } from "@/lib/redis";
+import { loadScanRecord } from "@/lib/scan-record";
 import { recordToVerdictData, recordHeadline, VERDICT_COLOR, VERDICT_LABEL } from "@/lib/scan-record-view";
 import SharedVerdict from "@/components/SharedVerdict";
 import WorthIt from "@/components/WorthIt";
@@ -43,15 +44,9 @@ export const dynamicParams = true;
 // per-impression bill and a per-impression latency. The page renders per
 // request (it carries a CSP nonce), so the data is cached explicitly.
 //
-// One hour on the record (immutable, so the number is arbitrary and could be
-// far longer) and five minutes on the recent-findings rail, which is shared
-// across every scan page and therefore the single hottest read on the site.
-const cachedRecord = unstable_cache(
-  async (id: string) => getScanRecord(id),
-  ["scan-record"],
-  { revalidate: 3600, tags: ["scan-record"] }
-);
-
+// The record itself is read through src/lib/scan-record.ts. Five minutes on the
+// recent-findings rail, which is shared across every scan page and therefore the
+// single hottest read on the site.
 const cachedAggregate = unstable_cache(
   async (productKey: string) => getProductAggregate(productKey),
   ["scan-aggregate"],
@@ -68,7 +63,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const record = await cachedRecord(id);
+  const record = await loadScanRecord(id);
 
   if (!record) {
     return { title: "Scan not found", robots: { index: false, follow: false } };
@@ -77,8 +72,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const headline = recordHeadline(record);
   const description =
     record.verdict === "FAIR"
-      ? `Scan record: the matched product lists at $${record.wholesalePrice.toFixed(2)} against a $${record.retailPrice.toFixed(2)} asking price. Scan any product at BustedLab.`
-      : `Scan record: the matched product lists at $${record.wholesalePrice.toFixed(2)}. The asking price was $${record.retailPrice.toFixed(2)}. Gap of $${record.savings.toFixed(2)}.`;
+      ? `They ask $${record.retailPrice.toFixed(2)}. The same product sells for $${record.wholesalePrice.toFixed(2)} elsewhere. A fair price, and we checked.`
+      : `They ask $${record.retailPrice.toFixed(2)}. The same product sells for $${record.wholesalePrice.toFixed(2)} elsewhere. That is $${record.savings.toFixed(2)} more.`;
 
   return {
     title: headline,
@@ -122,7 +117,7 @@ function RelatedRow({ record }: { record: ScanRecord }) {
 
 export default async function ScanPage({ params }: Props) {
   const { id } = await params;
-  const record = await cachedRecord(id);
+  const record = await loadScanRecord(id);
   if (!record) notFound();
 
   const [aggregate, recent] = await Promise.all([
@@ -146,7 +141,9 @@ export default async function ScanPage({ params }: Props) {
         <Link href="/" className="btn-primary nav-scan">Scan a product</Link>
       </SiteNav>
 
-      <div style={{ maxWidth: "520px", margin: "0 auto", padding: "28px 20px 72px", position: "relative", zIndex: 2 }}>
+      {/* The result page's own frame: one column on a phone, the card beside what it means on a computer. */}
+      <div className="res rec" data-wide="">
+        <div className="res-card">
         <div className="label" style={{ marginBottom: "20px" }}>
           Someone scanned this
         </div>
@@ -157,6 +154,8 @@ export default async function ScanPage({ params }: Props) {
             The asking price was typed in by the person who scanned it.
           </p>
         )}
+        </div>
+        <div className="res-rest">
         {/* The top of the share loop's funnel: a shared verdict was opened. */}
         <ViewBeacon event="shared_viewed" />
 
@@ -256,6 +255,7 @@ export default async function ScanPage({ params }: Props) {
           statements about any specific product or brand.{" "}
           <Link href="/terms" style={{ color: "var(--accent-bright)", textDecoration: "underline" }}>Terms</Link>
         </p>
+        </div>
       </div>
       <SiteFooter />
     </main>

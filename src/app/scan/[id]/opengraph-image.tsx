@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { unstable_cache } from "next/cache";
-import { getScanRecord } from "@/lib/redis";
+import { loadScanRecord } from "@/lib/scan-record";
 import ScanPreview from "@/components/ScanPreview";
 
 /**
@@ -18,14 +17,9 @@ import ScanPreview from "@/components/ScanPreview";
  * Generated once per scan and cached, so a card that goes viral renders here
  * once rather than once per impression.
  */
-// Same read-through cache as the page. A link preview is fetched by every
-// platform the card is posted to, several times each, and none of those
-// fetches should reach Redis.
-const cachedRecord = unstable_cache(
-  async (id: string) => getScanRecord(id),
-  ["scan-record-og"],
-  { revalidate: 3600 }
-);
+// Read through the same cache as the page (src/lib/scan-record.ts): a link
+// preview is fetched by every platform the card is posted to, several times
+// each, and none of those fetches should reach Redis.
 
 // The site's own typeface (Archivo, SIL Open Font License, see assets/).
 // Without it next/og draws every weight in its one built-in regular.
@@ -42,7 +36,7 @@ type Props = { params: Promise<{ id: string }> };
 export default async function ScanOgImage({ params }: Props) {
   // Next 16: params reaches image generators as a Promise.
   const { id } = await params;
-  const [record, text, display] = await Promise.all([cachedRecord(id), textFace(), displayFace()]);
+  const [record, text, display] = await Promise.all([loadScanRecord(id).catch(() => null), textFace(), displayFace()]);
 
   return new ImageResponse(
     record ? <ScanPreview record={record} /> : (
@@ -60,6 +54,10 @@ export default async function ScanOgImage({ params }: Props) {
     ),
     {
       ...size,
+      // A scan never changes, so the network keeps its picture for a day
+      // instead of drawing it for every visitor. The stand-in is never kept:
+      // the scan may only have been out of reach for a second.
+      headers: { "cache-control": record ? "public, max-age=3600, s-maxage=86400" : "no-store" },
       fonts: [
         { name: "Archivo", data: text, weight: 400, style: "normal" },
         { name: "Archivo Display", data: display, weight: 400, style: "normal" },

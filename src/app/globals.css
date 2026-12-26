@@ -695,7 +695,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
 .foot-groups a{display:inline-flex;align-items:center;min-height:44px;font-size:15.5px;color:var(--text);text-decoration:none}
 .foot-groups a:hover{color:#bba6ff}
 .foot-note{margin-top:40px;max-width:62ch;font-size:13px;line-height:1.55;color:var(--text-3);text-wrap:pretty}
-@media (min-width:900px){ .site-footer{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px 88px;padding-top:88px} .foot-groups{margin:0} .foot-note{margin:0} }
+@media (min-width:900px){ .site-footer{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px 88px;padding-top:88px} .foot-line{font-size:clamp(34px,3.9vw,46px)} .foot-groups{margin:0} .foot-note{margin:0} }
 
 @media (min-width: 600px) and (max-width: 1099px) {
   .hero-grid { max-width: 680px; }
@@ -1009,6 +1009,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
    One column on a phone. With room for two, the card stays in view on the
    left while everything it means scrolls past on the right. */
 .res{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:16px 20px 60px}
+.res.rec{padding-top:28px;padding-bottom:72px}
 .res-actions{display:flex;gap:8px;margin-bottom:16px;position:relative;z-index:1}
 .res-rest>*+*{margin-top:16px}
 .res-rest>:is(.offers,.record-link,.ev){margin-bottom:0}
@@ -1017,10 +1018,11 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
 @media (max-width:479px){ .nav-result .sound-word{display:none} .nav-result{gap:14px} }
 @media (max-width:359px){ .site-nav:has(.nav-result) .brand-wordmark{display:none} .res-actions .btn-ghost{padding-left:12px!important;padding-right:12px!important} }
 @media (min-width:1000px){
-  .res[data-wide]{max-width:min(var(--wide),1120px);display:grid;grid-template-columns:480px minmax(0,1fr);gap:clamp(40px,5vw,72px);align-items:start;padding:36px 0 100px}
+  .res[data-wide]{max-width:min(var(--wide),1176px);display:grid;grid-template-columns:480px minmax(0,1fr);gap:clamp(40px,5vw,72px);align-items:start;padding:36px 0 100px}
   .res[data-wide] .res-card{position:sticky;top:84px}
   .res[data-wide] .res-rest>.offers:first-child{margin-top:8px}
 }
+@media (min-width:1000px){ .res.rec{padding:44px 0 100px} .rec .res-rest{padding-top:36px} .rec .res-rest>:first-child{margin-top:0!important} }
 @media (min-width:1000px) and (max-width:1175px){ .res[data-wide]{margin:0 var(--gutter)} }
 @media (min-width:1000px) and (max-height:859px){ .res[data-wide] .res-card{position:static} }
 
