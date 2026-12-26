@@ -1,0 +1,8 @@
+import { chromium } from 'playwright'; import fs from 'fs';
+const S='/tmp/claude-0/s/678273789145/scratchpad/film/tex/', f=fs.readFileSync(S+'Geist-600.ttf').toString('base64');
+const b=await chromium.launch(), p=await b.newPage({viewport:{width:1000,height:130},deviceScaleFactor:2});
+for (const [n,t,w] of [['0','1:47',5],['1','1:48',5]]) { await p.setContent(`<style>@font-face{font-family:G;src:url(data:font/ttf;base64,${f})}*{margin:0}body{font-family:G;color:#fff;width:1000px;height:130px;position:relative;background:transparent}.t{position:absolute;left:92px;width:190px;text-align:center;top:39px;font-size:44px;line-height:52px;letter-spacing:-.01em}svg{position:absolute;top:44px}</style><div class="t">${t}</div>
+<svg style="left:716px" width="50" height="42" viewBox="0 0 50 42" fill="#fff"><rect x="0" y="26" width="9" height="12" rx="3"/><rect x="13" y="19" width="9" height="19" rx="3"/><rect x="26" y="11" width="9" height="27" rx="3"/><rect x="39" y="3" width="9" height="35" rx="3" opacity=".35"/></svg>
+<svg style="left:777px" width="48" height="42" viewBox="0 0 48 42" fill="none" stroke="#fff" stroke-width="6.500"><path d="M4 15.500a29 29 0 0 1 40 0"/><path d="M11.500 24a18 18 0 0 1 25 0"/><path d="M24 38l-6.500-7a9.500 9.500 0 0 1 13 0z" fill="#fff" stroke="none"/></svg>
+<svg style="left:838px" width="78" height="42" viewBox="0 0 78 42"><rect x="2" y="4" width="64" height="33" rx="10.500" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><path d="M70 15v11c3-1 5-3 5-5.500s-2-4.500-5-5.500z" fill="#fff" opacity=".5"/><rect x="7" y="9" width="13" height="23" rx="4" fill="#ff4a42"/></svg>`); await p.evaluate(()=>document.fonts.ready); await p.screenshot({path:S+`status${n}.png`,omitBackground:true}); }
+await b.close();

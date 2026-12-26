@@ -5,7 +5,7 @@ FR=os.environ.get('FR',f'{S}/frames'); VOD=json.load(open('audio/vo.json')) if o
 HOR=283; OH=1080; TOP=(OH-H)//2; BASE=1024; SUBSIZE=42
 ENDS=dict(L23=1.42)   # the rest of this line is the title
 C=[("It's late. You're scrolling. And then you find it.",'L21'),('Everyone has it. Only three left.','L22'),('And a quiet voice asks:','L23'),('Everything you buy has two prices.','L01'),('The one you are shown.','L02'),('So we built a machine to find the second one.','L04'),('Show it what you are about to buy. A screenshot, or a link.','L05'),('It identifies what it sees.','L06'),
-   ('It searches the market.','L07'),('It doubts every match.','L08'),('And it would rather stay silent than be wrong.','L09'),('This is what they ask.','L10'),('And this is what it sells for at the source.','L11'),('The gap is over $18.','L15'),('The machine costs $4.99. Once.','L16'),('Now look at everything else you buy.','L19')]
+   ('It searches the market.','L07'),('It doubts every match.','L08'),('And it would rather stay silent than be wrong.','L09'),('This is what they ask.','L10'),('And this is what it sells for at the source.','L11'),('The gap is over $18.','L15'),('The machine costs $4.99. Once.','L16'),('Now look at everything else you buy.','L19'),('They hope you never do.','L20')]
 _f=ImageFont.truetype(f'{S}/tex/Geist-500.ttf',SUBSIZE*2); _s={}
 def submask(txt):
     if txt not in _s:

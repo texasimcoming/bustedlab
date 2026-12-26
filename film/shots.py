@@ -456,15 +456,90 @@ def plate(name,w,h,r,y0,y1,m,bev=0):
     P=rrect(w,h,r); q=c.splines.new('POLY'); q.points.add(len(P)-1); q.use_cyclic_u=True
     for i,p in enumerate(P): q.points[i].co=(*p,0,1)
     o=bpy.data.objects.new(name,c); c.materials.append(m); o.rotation_euler=(math.pi/2,0,0); o.location=(0,(y0+y1)/2,0); return link(o)
+# ---------- a phone as they are made now: satin titanium, even borders, the camera pill, the bars that never leave the screen ----------
+PW,PH=1.55,3.27; SW,SH=PW-.085,PH-.085; SY=1/(SW*1902/852)              # one page of screen, at its true proportions
+def smartphone(screen,status):
+    fr,nt,p=mat('titanium',color=(.42,.405,.39),metal=1,rough=.30,aniso=.35); N=nt.nodes; L=nt.links; tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0])
+    def mt(op,a,b=None):
+        q=N.new('ShaderNodeMath'); q.operation=op; q.inputs[0].default_value=a if isinstance(a,(int,float)) else 0
+        if not isinstance(a,(int,float)): L.new(a,q.inputs[0])
+        if b is not None:
+            if isinstance(b,(int,float)): q.inputs[1].default_value=b
+            else: L.new(b,q.inputs[1])
+        return q.outputs[0]
+    by=mt('LESS_THAN',mt('ABSOLUTE',mt('SUBTRACT',mt('ABSOLUTE',sx.outputs[1]),PH/2-.33)),.0085); ln=N.new('ShaderNodeMix'); ln.data_type='RGBA'; L.new(by,ln.inputs[0]); ln.inputs[6].default_value=(.42,.405,.39,1); ln.inputs[7].default_value=(.13,.125,.12,1); L.new(ln.outputs[2],p.inputs['Base Color']); L.new(mt('SUBTRACT',1,by),p.inputs['Metallic'])
+    gn=N.new('ShaderNodeTexNoise'); gn.inputs['Scale'].default_value=260; bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.035; bu.inputs['Distance'].default_value=.002; L.new(tc.outputs['Object'],gn.inputs['Vector']); L.new(gn.outputs[0],bu.inputs['Height']); L.new(bu.outputs[0],p.inputs['Normal'])
+    gl,_,_=mat('bezel',color=(.0025,.0025,.003),rough=.04,coat=1,coat_rough=.015); pm,_,_=mat('pill',color=(.0008,.0008,.001),rough=.10,spec=.25)
+    O=[plate('body',PW,PH,.292,-.088,.088,fr,.042),plate('face',PW-.026,PH-.026,.279,-.0945,-.05,gl,.006),plate('scr',SW,SH,.250,-.0958,-.0948,screen),plate('pill',.425,.122,.0605,-.0967,-.0952,pm)]; zt=SH/2-.052-.061; O[3].location.z=zt
+    lm,_,_=mat('lens',color=(.006,.008,.022),rough=.03,coat=1,coat_rough=.01); l1=plate('lens',.058,.058,.0289,-.0972,-.0960,lm); l1.location.x=.145; l1.location.z=zt; O.append(l1)
+    for x,z,h in ((1,.40,.50),(-1,.84,.15),(-1,.50,.29),(-1,.13,.29)): q=plate('btn',.05,h,.024,-.036,.036,fr,.010); q.location=(x*(PW/2-.010),0,z); O.append(q)
+    m=bpy.data.materials.new('bars'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes; L=nt.links; tc=N.new('ShaderNodeTexCoord'); im=N.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(f'{S}/tex/{status}'); im.extension='CLIP'; L.new(tc.outputs['UV'],im.inputs[0]); e=N.new('ShaderNodeEmission'); e.inputs[1].default_value=1.25; L.new(im.outputs[0],e.inputs[0]); tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); L.new(im.outputs[1],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(e.outputs[0],mx.inputs[2]); o=N.new('ShaderNodeOutputMaterial'); L.new(mx.outputs[0],o.inputs[0])
+    h=SW*.13; z0=zt-h/2-.004; me=bpy.data.meshes.new('bars'); me.from_pydata([(-SW/2,-.0964,z0),(SW/2,-.0964,z0),(SW/2,-.0964,z0+h),(-SW/2,-.0964,z0+h)],[],[(0,1,2,3)]); uv=me.uv_layers.new(); [setattr(uv.data[i],'uv',c) for i,c in enumerate(((0,0),(1,0),(1,1),(0,1)))]; me.materials.append(m); bo=bpy.data.objects.new('bars',me); link(bo); O.append(bo)
+    hm,_=emis('home',(.92,.92,.95),1.0,False); hb=plate('home',.50,.0185,.0092,-.0966,-.0960,hm); hb.location.z=-SH/2+.034; O.append(hb); return O
+# ---------- a real right hand (WebXR generic hand, MIT), its pose solved in hand.py ----------
+def righthand(root):
+    from mathutils import Matrix,Vector
+    Z=np.load(f'{S}/tex/hand.npz'); bpy.ops.import_scene.gltf(filepath=f'{S}/models/hand_right.glb'); [bpy.data.objects.remove(o,do_unlink=True) for o in list(bpy.data.objects) if o.name.startswith('Ico')]
+    A=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]; M=[o for o in bpy.data.objects if o.name.startswith('r_hand')][0]; V=np.array([v.co for v in M.data.vertices]); G=[g.name for g in M.vertex_groups]
+    D={k:Matrix(v.tolist()) for k,v in zip(Z['fk'],Z['fv'])}; TN=['thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx-distal','thumb-tip']; B=A.data.bones
+    def setb(name,Dp,Dc,f=None):                       # Dp, Dc: how the parent and the bone moved from rest
+        b=A.pose.bones[name]; b.rotation_mode='QUATERNION'; rp=B[name].parent.matrix_local if B[name].parent else Matrix(); Dp=Dp if B[name].parent else Matrix(); rel=rp.inverted()@B[name].matrix_local; bs=rel.inverted()@(Dp@rp).inverted()@Dc@B[name].matrix_local; b.location=bs.to_translation(); q=bs.to_quaternion()
+        if f is not None and f>-1 and q.dot(b.rotation_quaternion)<0: q.negate()
+        b.rotation_quaternion=q
+        if f is not None: b.keyframe_insert('location',frame=f); b.keyframe_insert('rotation_quaternion',frame=f)
+    I=Matrix()
+    for fn in ('index-finger','middle-finger','ring-finger','pinky-finger'):
+        pv=I
+        for j in ('phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'): setb(f'{fn}-{j}',pv,D[f'{fn}-{j}']); pv=D[f'{fn}-{j}']
+    for i,T in enumerate(Z['TD']):
+        pv=I
+        for j,k in enumerate(TN): c=Matrix(T[min(j,2)].tolist()); setb(k,pv,c,i-1); pv=c
+    # where every nail and every crease is, measured on the hand at rest
+    nl=np.full((len(V),3),(-9.,0,-1)); ck=np.full((len(V),3),(9.,0,0)); W=np.zeros((len(V),len(G)))
+    for v in M.data.vertices:
+        for g in v.groups: W[v.index,g.group]=g.weight
+    dom=W.argmax(1); LEN={'thumb':(1.42,.64),'index-finger':(1.10,.50),'middle-finger':(1.15,.52),'ring-finger':(1.10,.49),'pinky-finger':(.90,.41)}
+    for k,(ln,hw) in LEN.items():
+        d0,a,c,n=Z['n_'+k]; I_=np.array([G[g].startswith(k) for g in dom]); T=np.array(B[k+'-tip'].head_local if k!='thumb' else B['thumb-tip'].head_local); r=V-T; e=(r@a)[I_].max(); near=I_&(((V-d0)@a)>-.022); mid=((V-T)@c)[near&(((V-d0)@a)>.004)]; cc=(mid.max()+mid.min())/2
+        nl[near]=np.c_[((r@a-e)*100)[near]/ln,((r@c-cc)*100)[near]/hw,((V-d0)@n*100)[near]]; ck[near]=np.c_[((V-d0)@a*100)[near],((V-d0)@n*100)[near],np.ones(near.sum())]
+    for nme,arr in (('nl',nl),('ck',ck),('rp',V*100)): at=M.data.attributes.new(nme,'FLOAT_VECTOR','POINT'); at.data.foreach_set('vector',arr.astype('f4').ravel())
+    sk,nt,p=mat('skin',color=(.55,.32,.23),rough=.46); N=nt.nodes; L=nt.links; p.inputs['Subsurface Weight'].default_value=.35; p.inputs['Subsurface Radius'].default_value=(1,.35,.2); p.inputs['Subsurface Scale'].default_value=.06
+    def sock(x,s):
+        if isinstance(x,(int,float)): s.default_value=x
+        else: L.new(x,s)
+    def mt(op,a,b=0,c=None,cl=False):
+        q=N.new('ShaderNodeMath'); q.operation=op; q.use_clamp=cl; sock(a,q.inputs[0]); sock(b,q.inputs[1]); c is not None and sock(c,q.inputs[2]); return q.outputs[0]
+    def at(n): q=N.new('ShaderNodeAttribute'); q.attribute_name=n; return q
+    def sep(o): q=N.new('ShaderNodeSeparateXYZ'); L.new(o,q.inputs[0]); return q.outputs
+    def rng(x,a,b,c,d): q=N.new('ShaderNodeMapRange'); q.interpolation_type='SMOOTHSTEP'; L.new(x,q.inputs[0]); [setattr(q.inputs[i+1],'default_value',v) for i,v in enumerate((a,b,c,d))]; return q.outputs[0]
+    def mix(f,a,b):
+        q=N.new('ShaderNodeMix'); q.data_type='RGBA'; sock(f,q.inputs[0]); [L.new(v,q.inputs[i]) if not isinstance(v,tuple) else setattr(q.inputs[i],'default_value',(*v,1)) for i,v in ((6,a),(7,b))]; return q.outputs[2]
+    U=sep(at('nl').outputs['Vector']); C=sep(at('ck').outputs['Vector']); rp=at('rp').outputs['Vector']
+    uu=mt('MULTIPLY',mt('ADD',U[0],.54),2.05); r=mt('ADD',mt('POWER',mt('ABSOLUTE',uu),2.9),mt('POWER',mt('ABSOLUTE',U[1]),2.9)); up=rng(U[2],.05,.25,0,1); nail=mt('MULTIPLY',rng(r,.90,1.02,1,0),up); fold=mt('MULTIPLY',mt('MULTIPLY',rng(r,.80,1.05,0,1),rng(r,1.2,2.2,1,0)),up); free=mt('MULTIPLY',nail,rng(U[0],-.175,-.125,0,1)); lun=mt('MULTIPLY',nail,rng(U[0],-.93,-.80,1,0))
+    def nz(s,det=5): q=N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=s; q.inputs['Detail'].default_value=det; L.new(rp,q.inputs['Vector']); return q.outputs[0]
+    base=mix(rng(nz(.9),.35,.68,0,1),(.50,.275,.195),(.63,.385,.285)); base=mix(mt('MULTIPLY',rng(nz(5.5),.45,.75,0,1),.35),base,(.52,.22,.17)); joint=mt('MULTIPLY',rng(mt('ABSOLUTE',C[0]),.1,.9,1,0),rng(C[1],.0,.5,0,1)); base=mix(mt('MULTIPLY',joint,.45),base,(.44,.19,.14)); base=mix(mt('MULTIPLY',rng(U[0],-.5,0,0,1),.35),base,(.66,.27,.22))
+    col=mix(nail,base,(.72,.44,.37)); col=mix(mt('MULTIPLY',lun,.5),col,(.80,.62,.56)); col=mix(mt('MULTIPLY',free,.75),col,(.80,.70,.62)); col=mix(mt('MULTIPLY',fold,.35),col,(.40,.16,.12)); L.new(col,p.inputs['Base Color']); L.new(mt('ADD',mt('MULTIPLY',nail,-.20),mt('ADD',.42,mt('MULTIPLY',nz(9),.12))),p.inputs['Roughness'])
+    vo=N.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=15; L.new(rp,vo.inputs['Vector']); cells=mt('MULTIPLY',rng(vo.outputs['Distance'],0,.09,0,1),.0011)
+    wv=mt('SINE',mt('ADD',mt('MULTIPLY',C[0],23),mt('MULTIPLY',nz(1.7),9))); cre=mt('MULTIPLY',mt('MULTIPLY',joint,mt('POWER',mt('MULTIPLY_ADD',wv,.5,.5),4)),-.012)
+    hgt=mt('ADD',mt('ADD',mt('MULTIPLY',mt('ADD',cells,mt('ADD',cre,mt('MULTIPLY',nz(3.2),.006))),mt('SUBTRACT',1,nail)),mt('MULTIPLY',nail,.009)),mt('MULTIPLY',fold,.016)); bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.9; bu.inputs['Distance'].default_value=1; L.new(hgt,bu.inputs['Height']); L.new(bu.outputs[0],p.inputs['Normal'])
+    M.data.materials.clear(); M.data.materials.append(sk); s=M.modifiers.new('s','SUBSURF'); s.levels=s.render_levels=3; [setattr(m,'use_deform_preserve_volume',True) for m in M.modifiers if m.type=='ARMATURE']
+    for q in M.data.polygons: q.use_smooth=True
+    h=bpy.data.objects.new('hand',None); link(h); h.parent=root; h.matrix_local=Matrix(Z['G'].tolist()); A.parent=h
+    # the sleeve of a hoodie
+    g=Z['G']; w=lambda x:g[:3,:3]@np.array(x)+g[:3,3]; w0=w(B['wrist'].head_local); fw=w(B['middle-finger-metacarpal'].head_local)-w0; fw/=np.linalg.norm(fw); pn=g[:3,:3]@np.array([1.,0,0]); pn/=np.linalg.norm(pn); sd=np.cross(fw,pn); nu,nv=150,120; vs=[]; rg=np.random.default_rng(8); ph=rg.uniform(0,6.3,(9,2))
+    for i in range(nu):
+        s_=-.02+3.4*(i/(nu-1))**1.25; c=w0-fw*(s_-.12)+np.array([.10,.05,-.16])*max(s_-.3,0)**1.6; cf=1-ss(.42,.60,s_)
+        for j in range(nv):
+            a_=2*math.pi*j/nv; wr=sum(math.sin(s_*(3.1+1.7*k)+a_*(1+k%3)+ph[k,0])*math.sin(a_*(1+k%2)+ph[k,1])/(1.6+.5*k) for k in range(9)); q=.70+.20*ss(.40,.85,s_)+.10*min(s_,2)+(.055*wr*(1-cf))+cf*.010*math.sin(a_*56)-.05*(1-ss(0,.06,s_)); vs.append(tuple(c+sd*math.cos(a_)*q+pn*math.sin(a_)*q*.80))
+    f_=[(i*nv+j,i*nv+(j+1)%nv,(i+1)*nv+(j+1)%nv,(i+1)*nv+j) for i in range(nu-1) for j in range(nv)]; cm,nt2,pp=mat('hoodie',color=(.032,.032,.040),rough=.95); pp.inputs['Sheen Weight'].default_value=.55; pp.inputs['Sheen Roughness'].default_value=.45; z=nt2.nodes.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=60; tc=nt2.nodes.new('ShaderNodeTexCoord'); nt2.links.new(tc.outputs['Object'],z.inputs['Vector']); b2=nt2.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=.5; b2.inputs['Distance'].default_value=.012; nt2.links.new(z.outputs[0],b2.inputs['Height']); nt2.links.new(b2.outputs[0],pp.inputs['Normal'])
+    sl=meshobj('sleeve',vs,f_,cm,True); so=sl.modifiers.new('t','SOLIDIFY'); so.thickness=.05; sl.parent=root; return M
 @shot(126,20)
 def s10(n):
-    sc=reset(); root=bpy.data.objects.new('phone',None); link(root); W_,H_=1.55,3.30
-    fr,nt,p=mat('frame',color=(.23,.225,.24),metal=1,rough=.22,aniso=.5); gl,_,_=mat('bezel',color=(.004,.004,.006),rough=.05,coat=1,coat_rough=.02)
-    a=plate('body',W_,H_,.27,-.085,.085,fr,.035); b=plate('face',W_-.05,H_-.05,.25,-.096,-.06,gl,.008)
+    sc=reset(); root=bpy.data.objects.new('phone',None); link(root)
     m=bpy.data.materials.new('screen'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes; L=nt.links
-    sw,sh=W_-.13,H_-.13; tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/sw,1/sh,1); mp.inputs['Location'].default_value=(.5,.5,0); L.new(tc.outputs['Object'],mp.inputs[0])
+    tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/SW,SY,1); mp.inputs['Location'].default_value=(.5,.5,0); L.new(tc.outputs['Object'],mp.inputs[0])
     def im(f): i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f'{S}/tex/{f}'); i.extension='EXTEND'; L.new(mp.outputs[0],i.inputs[0]); return i
-    A,B=im('screenA.png'),im('screenB.png'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(mp.outputs[0],sp.inputs[0]); v=N.new('ShaderNodeValue')
+    A,B=im('screenF.png'),im('screenB.png'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(mp.outputs[0],sp.inputs[0]); v=N.new('ShaderNodeValue')
     gt=N.new('ShaderNodeMath'); gt.operation='GREATER_THAN'; L.new(sp.outputs[1],gt.inputs[0]); L.new(v.outputs[0],gt.inputs[1])
     mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(gt.outputs[0],mx.inputs[0]); L.new(A.outputs[0],mx.inputs[6]); L.new(B.outputs[0],mx.inputs[7])
     su=N.new('ShaderNodeMath'); su.operation='SUBTRACT'; L.new(sp.outputs[1],su.inputs[0]); L.new(v.outputs[0],su.inputs[1]); ab=N.new('ShaderNodeMath'); ab.operation='ABSOLUTE'; L.new(su.outputs[0],ab.inputs[0]); lt=N.new('ShaderNodeMath'); lt.operation='LESS_THAN'; lt.inputs[1].default_value=.0032; L.new(ab.outputs[0],lt.inputs[0])
@@ -472,9 +547,7 @@ def s10(n):
     P=N.new('ShaderNodeBsdfPrincipled'); P.inputs['Base Color'].default_value=(.004,.004,.006,1); P.inputs['Coat Weight'].default_value=1; P.inputs['Coat Roughness'].default_value=.02; L.new(m2.outputs[2],P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value=1.25; P.inputs['Specular IOR Level'].default_value=.2; P.inputs['Coat Weight'].default_value=.55
     nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=2.4; nz.inputs['Detail'].default_value=7; nz.inputs['Distortion'].default_value=1.6; L.new(tc.outputs['Object'],nz.inputs['Vector']); rr=N.new('ShaderNodeMapRange'); rr.inputs['From Min'].default_value=.45; rr.inputs['From Max'].default_value=.75; rr.inputs['To Min'].default_value=.015; rr.inputs['To Max'].default_value=.06; L.new(nz.outputs[0],rr.inputs['Value']); L.new(rr.outputs[0],P.inputs['Coat Roughness'])
     o=N.new('ShaderNodeOutputMaterial'); L.new(P.outputs[0],o.inputs[0])
-    s_=plate('scr',sw,sh,.20,-.0975,-.0965,m)
-    parts=[a,b,s_]
-    isl=plate('btn',.05,.42,.024,-.03,.03,fr,.01); isl.location=(W_/2+.004,0,.55); parts.append(isl)
+    parts=smartphone(m,'status1.png')
     for q in parts: q.parent=root
     key(v.outputs[0],'default_value',lambda t:1.02-1.06*ss(.9,2.3,t),n)
     root.location=(1.45,0,.12); key(root,'rotation_euler',lambda t:(-.07+.02*math.sin(t*.9),.02,-.85+.72*eout(t/4.6,2.4)),n); key(root,'location',lambda t:(1.45,0,.12+.03*math.sin(t*1.1)),n)
@@ -486,47 +559,15 @@ def s10(n):
 # ---------- the moment everyone knows: late, in bed, a thumb over the button ----------
 FL=(.55,1.0,1.42,1.82,2.28)                                             # the flicks of the thumb that move the feed
 def feedpos(t): return sum(1-(1-clamp((t-f)/(.34 if i<4 else .62)))**3.2 for i,f in enumerate(FL))
-def thumbmesh():
-    from skimage.measure import marching_cubes
-    d=.013; X,Y,Z=np.meshgrid(np.arange(-2.5,.12,d),np.arange(-.42,.42,d),np.arange(-.46,.46,d),indexing='ij')
-    def cap(a,b,ra,rb,sy=.88):
-        a=np.array(a);b=np.array(b);ab=b-a; h=np.clip(((X-a[0])*ab[0]+(Y-a[1])*ab[1]+(Z-a[2])*ab[2])/(ab@ab),0,1); h2=h*h*(3-2*h); return np.sqrt((X-a[0]-h*ab[0])**2+((Y-a[1]-h*ab[1])/sy)**2+(Z-a[2]-h*ab[2])**2)-(ra+(rb-ra)*h2)
-    un=lambda a,b,k:(lambda h:b*(1-h)+a*h-k*h*(1-h))(np.clip(.5+.5*(b-a)/k,0,1))
-    f=un(cap((-.22,.05,0),(-.40,.035,0),.186,.212,.80),cap((-.40,.035,0),(-.80,-.035,0),.212,.186,.84),.05); f=un(f,cap((-.80,-.035,0),(-.92,-.045,0),.205,.205,.92),.06); f=un(f,cap((-.92,-.045,0),(-1.55,.04,-.02),.196,.232,.92),.08); f=un(f,cap((-1.55,.04,-.02),(-2.6,.25,-.10),.232,.42,.9),.12)
-    f=f+.006*np.exp(-((Y+.2)/.10)**2)*sum(np.exp(-((X+q)/.012)**2) for q in(.79,.84,.885,.93))+.0011*np.sin(Z*95+6*np.sin(X*9))*np.sin(X*70)
-    # the bed of the nail, and the soft fold round it
-    u=(X+.235)/.185; v=Z/.150; nail=np.clip(1-(np.abs(u)**2.8+np.abs(v)**2.8),0,1)*(Y<-.03); f=f+.012*np.clip(nail*5,0,1)-.008*np.exp(-((np.abs(u)**2.8+np.abs(v)**2.8-1.15)/.22)**2)*(Y<-.03)
-    V,F,_,_=marching_cubes(f,0,spacing=(d,)*3); V+=np.array([-2.5,-.42,-.46]); skin,_,p=mat('skin',color=(.56,.33,.24),rough=.47,coat=.10,coat_rough=.35); p.inputs['Subsurface Weight'].default_value=.45; p.inputs['Subsurface Radius'].default_value=(1,.32,.18); p.inputs['Subsurface Scale'].default_value=.07
-    a=meshobj('thumb',V,F[:,::-1],skin,True)
-    nv=[];nf=[];N1,N2=34,26
-    for i in range(N1):
-        for j in range(N2):
-            uu=-1+2*i/(N1-1); vv=-1+2*j/(N2-1); w=(1-abs(uu)**5)**.2 if abs(uu)<1 else 0; zz=vv*.147*max(w,.25); xx=-.235+uu*.190; r=.186+(.212-.186)*clamp((-.22-xx)/.18); nv.append((xx,.045-.80*math.sqrt(max(r*r-zz*zz,0))-.006-.012*(uu>0)*uu,zz))
-    for i in range(N1-1):
-        for j in range(N2-1): b=i*N2+j; nf.append((b,b+1,b+N2+1,b+N2))
-    nm,_,_=mat('nail',color=(.80,.47,.38),rough=.30,coat=.35,coat_rough=.15); b_=meshobj('nail',nv,nf,nm,True); b_.parent=a; return a
 @shot(271,9)
 def s0(n):
-    sc=reset(); root=bpy.data.objects.new('phone',None); link(root); W_,H_=1.55,3.30; PX=1.30
-    fr,_,_=mat('frame',color=(.23,.225,.24),metal=1,rough=.22,aniso=.5); gl,_,_=mat('bezel',color=(.004,.004,.006),rough=.05,coat=1,coat_rough=.02)
-    a=plate('body',W_,H_,.27,-.085,.085,fr,.035); b=plate('face',W_-.05,H_-.05,.25,-.096,-.06,gl,.008); sw,sh=W_-.13,H_-.13
-    m=bpy.data.materials.new('screen'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes; L=nt.links; tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); NP=6; mp.inputs['Scale'].default_value=(1/sw,1/sh/NP,1); L.new(tc.outputs['Object'],mp.inputs[0])
+    sc=reset(); root=bpy.data.objects.new('phone',None); link(root); PX=1.30
+    m=bpy.data.materials.new('screen'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes; L=nt.links; tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); NP=6; mp.inputs['Scale'].default_value=(1/SW,SY/NP,1); L.new(tc.outputs['Object'],mp.inputs[0])
     i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f'{S}/tex/feed.png'); i.extension='EXTEND'; L.new(mp.outputs[0],i.inputs[0]); mp.inputs['Location'].default_value=(.5,0,0)
     for f in range(-1,n+2): mp.inputs['Location'].default_value[1]=1-(.5+feedpos(f/FPS))/NP; mp.inputs['Location'].keyframe_insert('default_value',index=1,frame=f)
     P=N.new('ShaderNodeBsdfPrincipled'); P.inputs['Base Color'].default_value=(.004,.004,.006,1); P.inputs['Roughness'].default_value=.12; P.inputs['Coat Weight'].default_value=.5; P.inputs['Coat Roughness'].default_value=.05; L.new(i.outputs[0],P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value=1.5; o=N.new('ShaderNodeOutputMaterial'); L.new(P.outputs[0],o.inputs[0])
-    s_=plate('scr',sw,sh,.20,-.0975,-.0965,m); isl=plate('btn',.05,.42,.024,-.03,.03,fr,.01); isl.location=(W_/2+.004,0,.55)
-    th=thumbmesh(); hold=ss
-    for q in (a,b,s_,isl,th): q.parent=root
-    BUY=(.28,-1.20)
-    def tip(t):                                  # swipe, swipe, swipe, stop. Then towards the button, and not quite
-        x,z,y=.34,-.62,-.36
-        for k,f in enumerate(FL):
-            up=ss(f-.02,f+.13,t)*(1-ss(f+.17,f+.38,t)); x+=.10*up; z+=.78*up; y+=.10*ss(f-.10,f-.01,t)*(1-ss(f+.10,f+.20,t))
-        e=ss(3.5,5.2,t); x=lerp(x,BUY[0],e); z=lerp(z,BUY[1],e); y=lerp(y,-.30,ss(5.0,6.6,t)); r=ss(7.2,7.9,t); y=lerp(y,-.50,r); z+=.10*r; q=ss(5.4,6.2,t); return x+.006*q*math.sin(t*23),y+.010*q*math.sin(t*17+1),z+.005*q*math.sin(t*29)
-    R0=(1.62,-1.98)
-    def pose(t): x,y,z=tip(t); ang=math.atan2(z-R0[1],x-R0[0]); return (x,y-.097+.0,z),(0,-ang,.16)
-    th.rotation_mode='ZYX'
-    for f in range(-1,n+2): p,r=pose(f/FPS); th.location=p; th.rotation_euler=(0,r[1],0); th.keyframe_insert('location',frame=f); th.keyframe_insert('rotation_euler',frame=f)
+    for q in smartphone(m,'status0.png'): q.parent=root
+    righthand(root)
     key(root,'location',lambda t:(PX+.012*math.sin(t*1.7),0,.10+.018*math.sin(t*1.25+.5)+.016*sum(ss(f,f+.1,t)*(1-ss(f+.1,f+.35,t)) for f in FL)),n); key(root,'rotation_euler',lambda t:(-.10+.010*math.sin(t*1.1),.012*math.sin(t*1.5),-.16+.012*math.sin(t*.9)),n)
     # the room: a duvet in the light of the screen, an LED strip, a string of warm bulbs, the city outside
     gx,gy=np.meshgrid(np.linspace(-11,13,260),np.linspace(-3.5,14,190),indexing='ij'); rng=np.random.default_rng(3); h=np.zeros_like(gx)
@@ -536,7 +577,7 @@ def s0(n):
     wm,_=emis('bulb',(1,.55,.20),26); r_=random.Random(5)
     for k in range(30): x=-24+k*1.75; z=5.2-1.6*abs(math.sin(k*.52))+r_.uniform(-.2,.2); lathe('b',[(.0,-.13),(.10,-.09),(.13,0),(.10,.09),(.0,.13)],wm,10,closed=False).location=(x,27.5,z)
     k=area('k',(-4.2,-3.2,4.5),(PX,0,-1),(1.2,4),260,(.62,.50,1)); area('r',(5.2,3.4,1.8),(PX,0,-.4),(.6,5),330,(.52,.22,1)); area('w',(-3.2,4.5,1.5),(PX,0,0),(.8,4),120,(1,.55,.30))
-    TZ=.10+1.585-.4285*3.17
+    TZ=.10+(.5-.4285)/SY
     def cam(t):
         e=ss(-.4,8.6,t); g=clamp((t-9.92)/1.32)**2.7; loc=[lerp(.62,.52,e)+.02*math.sin(t*.8),lerp(-7.3,-5.35,e),lerp(.45,.02,e)+.015*math.sin(t*1.3)]; look=[lerp(.40,.28,e),0,lerp(.02,-.28,e)]
         tgt=(PX-.02,-.13,TZ); loc=[lerp(l,q,g) for l,q in zip(loc,(tgt[0],-.52,tgt[2]))]; gl_=ss(0,.35,g); look=[lerp(l,q,gl_) for l,q in zip(look,tgt)]
