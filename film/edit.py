@@ -73,7 +73,7 @@ def frame(i,avail=None):
         o=word(o,'Real scan, 26 December 2026',b*.9,D,size=25,fn='Archivo-500',track=0,anchor='l',x=x,y=580); o=word(o,'Prices before shipping',b*.9,D,size=25,fn='Archivo-500',track=0,anchor='l',x=x,y=612)
     if s=='s10':
         t0=VO['L12']-START['s10']; a=ss(t0,t0+.4,t); b=ss(t0+.95,t0+1.4,t); z=1-ss(4.95,5.24,t)
-        o=word(o,'The real price.',a*z,size=132,fn='Archivo-disp',track=-.006,anchor='l',x=170,y=400,blur=6*(1-a)); o=word(o,'Before you pay.',b*z,(.72,.62,1.),size=132,fn='Archivo-disp',track=-.006,anchor='l',x=170,y=530,blur=6*(1-b))
+        o=word(o,'The real price.',a*z,size=118,fn='Archivo-disp',track=-.006,anchor='l',x=132,y=400,blur=6*(1-a)); o=word(o,'Before you pay.',b*z,(.72,.62,1.),size=118,fn='Archivo-disp',track=-.006,anchor='l',x=132,y=518,blur=6*(1-b))
     if s=='s11':
         D=(.66,.64,.74); out=1-ss(6.5,6.8,t); a=ss(.35,.7,t)*out; b=ss(.60,.95,t)*out; e=ss(.85,1.2,t)*out      # where the number comes from
         o=word(o,'$59.99 less $34.00',e*.9,D,size=30,fn='Archivo-500',track=0,anchor='l',x=152,y=236)
