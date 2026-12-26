@@ -65,6 +65,8 @@ export type SpendMode = "full" | "degraded";
 const PRICING: Record<string, { input: number; output: number; cacheRead: number }> = {
   "claude-opus-5-5": { input: 4.0, output: 20.0, cacheRead: 0.05 },
   "claude-sonnet-5-5": { input: 2.0, output: 10.0, cacheRead: 0.05 },
+  "claude-opus-5-6": { input: 4.0, output: 20.0, cacheRead: 0.05 },
+  "claude-sonnet-5-6": { input: 2.0, output: 10.0, cacheRead: 0.05 },
   // Measured by the evaluation route. Prompts over 100,000 tokens cost five
   // times more on Haiku 5.5; no call here comes near that.
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.1 },

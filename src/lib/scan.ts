@@ -178,7 +178,7 @@ import { calculateVerdict } from "@/lib/verdict";
 // module so scripts/eval-gate.mjs can measure the REAL prompt against real
 // photographs rather than a copy of it.
 import { buildBatchPrompt, coerceVerdict, salvageVerdictObjects } from "@/lib/gate-prompt";
-import { guardMatch, type GuardName, type GuardRead } from "@/lib/match-guards";
+import { guardMatch, type GuardName, type GuardRead, carriesBrand } from "@/lib/match-guards";
 import { proxyImagePath } from "@/lib/image-proxy";
 import {
   currentSpendMode, priceUsage, recordModelSpend, reportModelFailure,
@@ -191,9 +191,13 @@ import {
 import { buildClaudeRequest, readClaudeReply, parseReplyJson, parseEffort, type Effort } from "@/lib/model-rules";
 import {
   runTraced, decideFailure, hasFailed, firstAnswer, reportProviderFailure, recordProviderFailure, logProviderFailure, errorBody,
-  recordModelCall, searchFetch, traceStep, noteSearchCredits,
-  type FailureLayer, type ScanFailure, type Severity, type ScanTrace,
+  recordModelCall, searchFetch, traceStep, liveStep, noteSearchCredits,
+  type FailureLayer, type ScanFailure, type Severity, type ScanTrace, type TraceStep,
 } from "@/lib/scan-trace";
+import {
+  isSellersOwn, isStoreLabel, LABEL_MIN_SELLERS, marketFor, sellerFrom, sellerKey, type Seller,
+} from "@/lib/seller";
+import { UNJUDGED, evidenceOf, TRACE_IMAGE_MAX, type ScanEvidence } from "@/lib/live-events";
 import { normalizeCurrency, parsePrice, toUsd } from "@/lib/fx";
 import { capForModel, scaleImage, CANDIDATE_IMAGE_LONG_EDGE } from "@/lib/image-cap";
 import { fetchPublic } from "@/lib/net-guard";
@@ -577,6 +581,8 @@ export interface ScanResult {
     // the wrong currency.
     retailOriginal?: RetailOriginal;
   };
+  /** What was searched, compared and ruled out to reach this answer. */
+  evidence?: ScanEvidence;
   // Present only when the scan could NOT be completed because a provider
   // failed (see scan-trace.ts). The route answers it as "try again", never as
   // "no match", and never charges a free scan for it.
@@ -1076,7 +1082,7 @@ async function verifyVisualMatchBatch(
   layer: FailureLayer = "gate",
   effort: Effort | null = gateEffort()
 ): Promise<BatchOutcome> {
-  const unavailable = (): VerificationResult => ({ match: "different", reasoning: "verification unavailable", tie: "none" });
+  const unavailable = (): VerificationResult => ({ match: "different", reasoning: UNJUDGED, tie: "none" });
   const results: VerificationResult[] = candidates.map(unavailable);
   let judged = 0;
   if (candidates.length === 0) return { results, ok: false };
@@ -1488,13 +1494,13 @@ function simplifyQuery(text: string, maxWords = 4): string {
 // ════════════════════════════════════════════════════════════════
 // LAYER 4 + 5: Shopping text search (store-targeted, then generic)
 // ════════════════════════════════════════════════════════════════
-async function searchShoppingViaSerper(query: string, severity: Severity = "identity"): Promise<ShoppingMatch | null> {
+async function searchShoppingViaSerper(query: string, severity: Severity = "identity", market = "us"): Promise<ShoppingMatch | null> {
   if (!process.env.SERPER_API_KEY) return null;
   try {
     const res = await searchFetch("shopping", "serper", "shopping", "https://google.serper.dev/shopping", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-API-KEY": process.env.SERPER_API_KEY },
-      body: JSON.stringify({ q: query, gl: "us", hl: "en", num: 10 }),
+      body: JSON.stringify({ q: query, gl: market, hl: "en", num: 10 }),
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return searchFailed("shopping", "serper", res, null, severity);
@@ -1531,12 +1537,12 @@ async function searchShoppingViaSerper(query: string, severity: Severity = "iden
   }
 }
 
-async function searchShoppingViaSerpApi(query: string, severity: Severity = "identity"): Promise<ShoppingMatch | null> {
+async function searchShoppingViaSerpApi(query: string, severity: Severity = "identity", market = "us"): Promise<ShoppingMatch | null> {
   if (!process.env.SERPAPI_KEY) return null;
   try {
     const params = new URLSearchParams({
       engine: "google_shopping", q: query, api_key: process.env.SERPAPI_KEY,
-      num: "10", gl: "us", hl: "en",
+      num: "10", gl: market, hl: "en",
     });
     const res = await searchFetch("shopping", "serpapi", "google_shopping", `https://serpapi.com/search.json?${params}`, { signal: AbortSignal.timeout(12000) });
     if (!res.ok) return searchFailed("shopping", "serpapi", res, null, severity);
@@ -1727,7 +1733,21 @@ async function searchShoppingWithFallbacks(
   // once it is identified and the search only looks for a price or a cheaper
   // copy. A pricing search timing out is not a reason to tell someone their
   // scan could not be completed, which is what it used to do.
-  severity: Severity = "identity"
+  severity: Severity = "identity",
+  options: { market?: string; seller?: Seller | null } = {}
+): Promise<{ match: ShoppingMatch; engineUsed: string } | null> {
+  // The asking price's own market first (marketFor in seller.ts): a price in
+  // the same currency is the only one a verdict can be made on. The US index
+  // is asked when that market has nothing.
+  if (options.market && options.market !== "us") {
+    const local = await searchOneMarket(queries, severity, options.market, options.seller);
+    if (local) return local;
+  }
+  return searchOneMarket(queries, severity, "us", options.seller);
+}
+
+async function searchOneMarket(
+  queries: string[], severity: Severity, market: string, seller?: Seller | null
 ): Promise<{ match: ShoppingMatch; engineUsed: string } | null> {
   const seen = new Set<string>();
   for (const raw of queries) {
@@ -1736,10 +1756,12 @@ async function searchShoppingWithFallbacks(
     seen.add(q.toLowerCase());
 
     const { value: match, index } = await firstAnswer("shopping", [
-      { configured: !!process.env.SERPER_API_KEY, run: () => searchShoppingViaSerper(q, severity) },
-      { configured: () => serpApiAllowed(), run: () => searchShoppingViaSerpApi(q, severity) },
+      { configured: !!process.env.SERPER_API_KEY, run: () => searchShoppingViaSerper(q, severity, market) },
+      { configured: () => serpApiAllowed(), run: () => searchShoppingViaSerpApi(q, severity, market) },
     ], { onEmpty: "stop" });
-    if (match) return { match, engineUsed: index === 0 ? "serper" : "serpapi" };
+    // The seller's own listings are not a price to compare the seller with.
+    const others = match && seller ? buildShoppingMatch(match.candidates.filter(c => !isSellersOwn(c, seller))) : match;
+    if (others) return { match: others, engineUsed: `${index === 0 ? "serper" : "serpapi"}${market === "us" ? "" : `_${market}`}` };
   }
   return null;
 }
@@ -2125,6 +2147,22 @@ interface GateOptions {
   mode?: SpendMode;
   /** What this gate pass is deciding, for the evaluation trace. */
   purpose?: string;
+  /** Who is asking the price, and what is learned about them on the way. See seller.ts. */
+  sale?: Sale;
+}
+
+interface Sale {
+  seller: Seller | null;
+  /** The asking price's currency, "" when none was read. */
+  currency: string;
+  /** Google country for text searches (marketFor). */
+  market: string;
+  /** The seller's own listing the gate confirmed: proof of identity, never a source. */
+  own: Checked | null;
+  /** The store's label, once it was set aside (isStoreLabel); "" otherwise. */
+  label: string;
+  /** Sellers other than this one the gate said "exact" to. */
+  exactSellers: Set<string>;
 }
 
 /**
@@ -2211,7 +2249,7 @@ async function judgeCandidates(
   const timeAllows = () => !options.budget || options.budget.allows(VERIFY_WAVE_COST_MS);
   const checked: Checked[] = [];
   const judgeSlice = async (urls: GateCandidate[]): Promise<{ outcome: BatchOutcome; judge: string }> => {
-    let last: BatchOutcome = { results: urls.map(() => ({ match: "different", reasoning: "verification unavailable" })), ok: false };
+    let last: BatchOutcome = { results: urls.map(() => ({ match: "different", reasoning: UNJUDGED })), ok: false };
     // Once every model in the chain has failed on this scan, the next batch
     // would only repeat the same failing calls and spend the clock doing it.
     // The failure is already recorded; this batch is simply not judged.
@@ -2241,10 +2279,17 @@ async function judgeCandidates(
   };
   for (let i = 0; i < candidates.length; i += VERIFY_BATCH_MAX) {
     const slice = candidates.slice(i, i + VERIFY_BATCH_MAX);
+    liveStep("comparing", { candidates: slice.map(traceCandidate) });
     const { outcome, judge } = await judgeSlice(slice.map(c => ({ imageUrl: c.imageUrl, title: c.title, source: c.source })));
     // Every answer passes the match guards before anything acts on it.
     const results = slice.map((candidate, j) => guardResult(outcome.results[j], candidate, options.hints));
-    slice.forEach((candidate, j) => checked.push({ candidate, result: results[j], judge }));
+    slice.forEach((candidate, j) => {
+      const entry: Checked = { candidate, result: results[j], judge };
+      checked.push(entry);
+      if (!options.sale || results[j]?.match !== "exact") return;
+      if (!isSellersOwn(candidate, options.sale.seller)) options.sale.exactSellers.add(sellerKey(candidate));
+      else if (!options.sale.own || (options.sale.own.candidate.price <= 0 && candidate.price > 0)) options.sale.own = entry;
+    });
     traceStep("gate", {
       purpose: options.purpose || "identify",
       judge: judge || null,
@@ -2286,11 +2331,23 @@ function guardResult(
   return guard ? { ...result, match, gateMatch: result.match, guard } : result;
 }
 
+/** How many different sites a set of listings is on. */
+function siteCount(candidates: ShoppingCandidate[] | undefined): number {
+  return new Set((candidates || []).map(c => {
+    try {
+      const host = new URL(c.productUrl).hostname.replace(/^www\./, "");
+      return isGoogleDomain(c.productUrl) ? c.source.toLowerCase() : host;
+    } catch {
+      return c.source.toLowerCase();
+    }
+  }).filter(Boolean)).size;
+}
+
 /** A candidate as the evaluation trace shows it: enough to judge it, and to replay it. */
 function traceCandidate(c: ShoppingCandidate): Record<string, unknown> {
   return {
     rank: c.rank, title: c.title.slice(0, 120), source: c.source.slice(0, 60), price: c.price,
-    link: c.productUrl.slice(0, 200), image: c.imageUrl.slice(0, 300),
+    link: c.productUrl.slice(0, 200), image: c.imageUrl.slice(0, TRACE_IMAGE_MAX),
   };
 }
 
@@ -2330,9 +2387,14 @@ function settleVerdictOf(checked: Checked[], ordered: ShoppingCandidate[], optio
   const pick = (tier: VerificationResult["match"], rule: "cheapest" | "best-ranked"): Checked | null => {
     // `checked` is in ranked order, so index 0 of a tier is its best-ranked
     // member.
-    const inTier = checked.filter(c => c.result.match === tier);
+    // The seller's own listings are never the source: see seller.ts.
+    const inTier = checked.filter(c => c.result.match === tier && !isSellersOwn(c.candidate, options.sale?.seller));
     if (inTier.length === 0) return null;
-    const priced = inTier.filter(c => c.candidate.price > 0);
+    const allPriced = inTier.filter(c => c.candidate.price > 0);
+    // Among confirmed listings, one priced in the asking price's own
+    // currency comes first: it is the only kind a verdict can be made on.
+    const local = options.sale?.currency ? allPriced.filter(c => sameMarket(options.sale!.currency, statedCurrencyOf(c.candidate))) : [];
+    const priced = rule === "cheapest" && local.length > 0 ? local : allPriced;
     return rule === "best-ranked" || priced.length === 0
       ? (priced[0] || inTier[0])
       : priced.reduce((best, c) => (c.candidate.price < best.candidate.price ? c : best), priced[0]);
@@ -2352,7 +2414,9 @@ function settleVerdictOf(checked: Checked[], ordered: ShoppingCandidate[], optio
   // failed Opus 5.5 is a full-strength gate, by the owner's decision.
   const settle = (picked: Checked, confidence: "exact" | "likely"): Verified => {
     const { candidate } = picked;
-    const tier = checked.filter(c => c.result.match === picked.result.match && c.candidate !== candidate).map(c => c.candidate);
+    const tier = checked
+      .filter(c => c.result.match === picked.result.match && c.candidate !== candidate && !isSellersOwn(c.candidate, options.sale?.seller))
+      .map(c => c.candidate);
     if (options.mode !== "degraded") return { best: candidate, confidence, tier };
     if (brandConsistent(candidate, options.hints)) return { best: candidate, confidence: "likely" };
     return { best: candidate, confidence: "unverified" };
@@ -2373,7 +2437,8 @@ function settleVerdictOf(checked: Checked[], ordered: ShoppingCandidate[], optio
   // invent a number for it.
   const lookalike = pick("similar", "best-ranked");
   if (lookalike && lookalike.candidate.price > 0) return { best: lookalike.candidate, confidence: "unverified" };
-  return { best: ordered.find(c => c.price > 0) || ordered[0], confidence: "unverified" };
+  const others = ordered.filter(c => !isSellersOwn(c, options.sale?.seller));
+  return { best: others.find(c => c.price > 0) || others[0] || ordered[0], confidence: "unverified" };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -2463,7 +2528,10 @@ async function judgePool(
   // confirmed, spending it would only be hunting for a cheaper copy of
   // something the direct-retailer layer downstream already hunts for.
   const secondWave = ordered.slice(VERIFY_WAVE_ONE);
-  const confirmed = checked.some(c => c.result.match === "exact");
+  // With a store's label set aside, one is not enough: see capForLabel.
+  const confirmed = options.sale?.label
+    ? options.sale.exactSellers.size >= LABEL_MIN_SELLERS
+    : checked.some(c => c.result.match === "exact" && !isSellersOwn(c.candidate, options.sale?.seller));
   if (!confirmed && secondWave.length > 0 && (!options.budget || options.budget.allows(VERIFY_WAVE_COST_MS))) {
     checked.push(...(await judgeCandidates(secondWave, reference, options)));
   }
@@ -2511,7 +2579,9 @@ async function escalateLens(
   first: JudgedPool | null,
   reference: { data: string; mimeType: string },
   gate: GateOptions,
-  budget: Budget
+  budget: Budget,
+  // Only listings with a price: the product is known, and nothing has priced it.
+  forPrice = false
 ): Promise<{ pool: ShoppingMatch; verified: Verified; fromEscalation: boolean } | null> {
   // `skip` is what /api/stats counts the skip under (see scanCostFacts in
   // analytics.ts); `reason` is for a person reading the trace.
@@ -2527,6 +2597,7 @@ async function escalateLens(
   const url = await uploadForLensSearch(image.data, image.mimeType);
   if (!url) return skip("upload", "the photo could not be uploaded for Lens");
   let second: ShoppingMatch | null = null;
+  liveStep("escalating");
   try {
     second = await searchLensViaSerpApi(url, "advisory");
   } finally {
@@ -2536,8 +2607,9 @@ async function escalateLens(
   const key = (c: ShoppingCandidate) => normalizeListingUrl(c.productUrl) || c.imageUrl;
   const seen = new Set((first?.pool.candidates || []).map(key));
   const offset = first?.pool.candidates.length ?? 0;
-  const fresh = (second?.candidates || []).filter(c => !seen.has(key(c))).map((c, i) => ({ ...c, rank: offset + i }));
+  const fresh = (second?.candidates || []).filter(c => !seen.has(key(c)) && (!forPrice || c.price > 0)).map((c, i) => ({ ...c, rank: offset + i }));
   const added = buildShoppingMatch(fresh);
+  if (fresh.length) traceStep("escalated", { candidates: fresh.length, sites: siteCount(fresh), top: fresh.slice(0, 12).map(traceCandidate) });
   if (!added) {
     traceStep("escalation", { to: "serpapi", ran: true, candidates: second?.candidates.length ?? 0, fresh: 0, confidence: "unverified" });
     return null;
@@ -2551,7 +2623,7 @@ async function escalateLens(
   const verified = settlePool(merged, gate);
   const fromEscalation = fresh.includes(verified.best);
   traceStep("escalation", {
-    to: "serpapi", ran: true, candidates: second?.candidates.length ?? 0, fresh: fresh.length,
+    to: "serpapi", ran: true, ...(forPrice ? { forPrice } : {}), candidates: second?.candidates.length ?? 0, fresh: fresh.length,
     judged: judged.checked.length, confidence: verified.confidence, fromEscalation,
   });
   return { pool: merged.pool, verified, fromEscalation };
@@ -2652,7 +2724,8 @@ async function priceVerifiedIdentity(
   const hinted = `${gate.hints?.brand || ""} ${gate.hints?.productName || ""}`.trim();
   if (hinted.length >= 3) queries.push(hinted);
 
-  const found = await searchShoppingWithFallbacks(queries, "advisory");
+  liveStep("pricing_search");
+  const found = await searchShoppingWithFallbacks(queries, "advisory", { market: gate.sale?.market, seller: gate.sale?.seller });
   if (!found || found.match.lowestPrice <= 0) return null;
 
   // Identity is already settled; this pool exists only to attach a price to
@@ -2737,6 +2810,8 @@ async function reuseIdentification(
     return brandWords.every(w => titleWords.has(w));
   });
   if (!hit) return null;
+  // Another shopper's cheapest source can be the very store in this photo.
+  if (isSellersOwn(hit.entry, gate.sale?.seller)) return null;
 
   const confirmation = await verifyVisualMatchBatch(
     reference, [{ imageUrl: hit.entry.imageUrl, title: hit.entry.title, source: hit.entry.source }], REUSE_CONFIRM_MODEL
@@ -3031,6 +3106,8 @@ async function extractPageProductData(html: string, priceSeverity: Severity = "i
 /** For the operator evaluation path: receives the scan's full trace when it settles. */
 export interface ScanHooks {
   onTrace?: (trace: ScanTrace) => void;
+  /** Each step as it happens, for the live scan screen. */
+  onStep?: (step: TraceStep) => void;
 }
 
 export async function scanProduct(
@@ -3049,7 +3126,7 @@ export async function scanProduct(
 async function settleScan(run: () => Promise<ScanResult>, hooks: ScanHooks = {}): Promise<ScanResult> {
   let traced: Awaited<ReturnType<typeof runTraced<ScanResult>>>;
   try {
-    traced = await runTraced(run);
+    traced = await runTraced(run, hooks.onStep);
   } catch (err) {
     logProviderFailure({ layer: "engine", provider: "engine", status: 0, kind: "exception", detail: String((err as Error)?.stack || err) });
     return { ...getUnresolvedResult(), failure: { reason: "engine", layers: ["engine"] } };
@@ -3058,7 +3135,60 @@ async function settleScan(run: () => Promise<ScanResult>, hooks: ScanHooks = {})
   hooks.onTrace?.(traced.trace);
   const verified = result.found && result.mode !== "UNRESOLVED" && result.matchConfidence !== "unverified";
   const failure = decideFailure(failures, verified);
-  return failure ? { ...getUnresolvedResult(), failure } : result;
+  if (failure) return { ...getUnresolvedResult(), failure };
+  const evidence = evidenceOf(traced.trace.steps, Date.now() - traced.trace.startedAt, proxyImage);
+  return evidence ? { ...result, evidence } : result;
+}
+
+/** The one line under the card that says what the numbers cannot. */
+export const ONLY_SELLER_NOTE = "The only listing we could confirm is this seller's own. No one else we checked sells this exact item.";
+
+function noteFor(sale: Sale, gapImplausible: boolean, onlyTheSeller: boolean, confidence: string): { priceNote?: string } {
+  if (gapImplausible) return { priceNote: IMPLAUSIBLE_GAP_NOTE };
+  if (onlyTheSeller) return { priceNote: ONLY_SELLER_NOTE };
+  if (sale.label && confidence !== "unverified") {
+    return { priceNote: `Sold here as ${sale.label}. We found the same item without that name at ${sale.exactSellers.size} other sellers.` };
+  }
+  return {};
+}
+
+/**
+ * Drops the brand hint when it is only the seller's own label
+ * (isStoreLabel), so the brand veto cannot hide the factory item behind it.
+ * What is left is an unbranded product, which the guards hold to "exact".
+ */
+function setLabelAside(gate: GateOptions, listings: ShoppingCandidate[]): void {
+  const brand = gate.hints?.brand || "";
+  if (!gate.sale || !isStoreLabel(brand, gate.sale.seller, listings, carriesBrand)) return;
+  gate.sale.label = brand;
+  gate.hints = { ...gate.hints, brand: "" };
+  traceStep("store_label", { brand, seller: gate.sale.seller?.domain, listings: listings.length });
+}
+
+/**
+ * With a label set aside, one look-alike photo is not enough: at least
+ * LABEL_MIN_SELLERS different sellers must have the same item, and even then
+ * the answer is a visual match, never an exact one.
+ */
+function capForLabel(sale: Sale, confidence: "exact" | "likely" | "unverified"): "exact" | "likely" | "unverified" {
+  if (!sale.label || confidence === "unverified") return confidence;
+  return sale.exactSellers.size >= LABEL_MIN_SELLERS ? "likely" : "unverified";
+}
+
+/**
+ * Whether a later layer's answer replaces the one in place: shouldReplace(),
+ * plus two things price alone cannot say. Anyone else verified is a better
+ * source than the seller's own listing; and a price in the asking price's
+ * own currency is not given up for a cheaper one that is not.
+ */
+function betterSource(
+  sale: Sale, incumbent: ShoppingMatch, confidence: "exact" | "likely" | "unverified", challenger: Verified, incumbentIsSeller: boolean
+): boolean {
+  if (challenger.confidence === "unverified" || challenger.best.price <= 0) return false;
+  if (incumbentIsSeller) return true;
+  const local = (currency: string | null | undefined) => sameMarket(sale.currency, currency);
+  if (sale.currency && incumbent.lowestPrice > 0 && local(incumbent.priceCurrency) && !local(statedCurrencyOf(challenger.best))) return false;
+  return shouldReplace(confidence, incumbent.lowestPrice, challenger.confidence, challenger.best.price);
 }
 
 async function scanImage(imageBase64: string, mimeType: string, country?: string, intent?: "verdict" | "finder"): Promise<ScanResult> {
@@ -3072,10 +3202,23 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   // What the models see: the photo capped at 1568px (see image-cap.ts).
   // Lens still gets the original upload below.
   const modelPhoto = await capForModel({ data: imageBase64, mimeType });
+  // The first read and the Lens search need nothing from each other, so they
+  // run side by side: about two seconds off every scan.
+  const lensSearch = (async () => {
+    const url = await uploadForLensSearch(imageBase64, mimeType);
+    if (!url) return null;
+    try {
+      return await searchLens(url);
+    } finally {
+      // The temporary public copy exists only for the duration of the call.
+      await discardLensUpload(url);
+    }
+  })();
+  // Nothing awaits it if the read fails first; its own failures are recorded inside.
+  lensSearch.catch(() => null);
   const vision = await extractFromImage(modelPhoto.data, modelPhoto.mimeType, spendMode, intent);
   // No read at all, on a scan that needs one: the result is already decided
-  // (could not be completed), so nothing else is worth paying for. During a
-  // model outage this keeps a failing scan from spending a Lens search.
+  // (could not be completed), so nothing else is worth paying for.
   if (hasFailed("extraction", "critical")) return getUnresolvedResult();
   // What the vision pass read off the photo. Used to ORDER candidates for
   // the identification gate and to build fallback queries — never to
@@ -3093,26 +3236,30 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   // seller's own page, in which case the whole verification chain stays
   // consistent with the image that actually established the identity.
   let reference = modelPhoto;
-  const gate: GateOptions = { hints, budget, mode: spendMode };
+  // Who is selling it, from the address in the picture (seller.ts).
+  const address = isRedirectOnlyUrl(vision.visibleUrl || "") ? "" : (vision.visibleUrl || (/\.[a-z]{2,}$/i.test(vision.storeName || "") ? vision.storeName : ""));
+  const askingRead = vision.visiblePrice && vision.visiblePrice > 0 ? (normalizeCurrency(vision.currency) || "USD") : "";
+  const sale: Sale = {
+    seller: sellerFrom(address), currency: askingRead, market: marketFor(askingRead, address), own: null, label: "", exactSellers: new Set(),
+  };
+  const gate: GateOptions = { hints, budget, mode: spendMode, sale };
 
-  // ── Try Lens first: match on pixels, not words ──
-  const lensImageUrl = await uploadForLensSearch(imageBase64, mimeType);
+  // ── Lens first: match on pixels, not words ──
   // Whether Serper's Lens answered this scan (with matches or with none),
   // which is what makes the SerpApi escalation below worth asking.
   let serperAnswered = false;
-  if (lensImageUrl) {
-    const lens = await searchLens(lensImageUrl);
+  const lens = await lensSearch;
+  if (lens) {
     shopping = lens.match;
     serperAnswered = lens.engine === "serper" || (lens.engine === "" && !!process.env.SERPER_API_KEY && !hasFailed("lens"));
     if (shopping) engineUsed = `lens_${lens.engine}`;
-    // The temporary public copy exists only for the duration of the Lens
-    // call. It goes as soon as that call is done.
-    await discardLensUpload(lensImageUrl);
     traceStep("lens", {
-      engine: lens.engine || null, candidates: shopping?.candidates.length ?? 0,
+      engine: lens.engine || null, candidates: shopping?.candidates.length ?? 0, sites: siteCount(shopping?.candidates),
       top: (shopping?.candidates || []).slice(0, 12).map(traceCandidate),
     });
   }
+
+  setLabelAside(gate, shopping?.candidates || []);
 
   // ── Has someone already identified this product? ──
   //    Checked before the gate runs, because a hit replaces the entire gate
@@ -3150,7 +3297,9 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   // ── Escalation: Serper's Lens could not verify anything, so SerpApi's
   //    Lens (with Google's exact-image matches) is asked once, while it is
   //    above its reserve. See ESCALATION. ──
+  let escalatedAlready = false;
   if (serperAnswered && !servedFromIdentityCache && confidence === "unverified") {
+    escalatedAlready = true;
     const escalated = await escalateLens({ data: imageBase64, mimeType }, lensJudged, reference, gate, budget);
     if (escalated && (escalated.verified.confidence !== "unverified" || !shopping)) {
       shopping = applyVerifiedCandidate(escalated.pool, escalated.verified);
@@ -3227,9 +3376,10 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   };
 
   //    Store-name-targeted first, when the photo shows a store. ──
-  if (!identified() && vision.storeName && (!shopping || budget.allows(VERIFY_WAVE_COST_MS))) {
+  //    Not when the store is the seller itself: its own listing is no source.
+  if (!identified() && vision.storeName && !sale.seller && (!shopping || budget.allows(VERIFY_WAVE_COST_MS))) {
     const storeQuery = `${vision.storeName} ${vision.brand} ${vision.productName} ${vision.quantity}`.trim();
-    const found = await searchShoppingWithFallbacks([storeQuery, `${vision.brand} ${vision.productName} ${vision.quantity}`.trim()], textSeverity);
+    const found = await searchShoppingWithFallbacks([storeQuery, `${vision.brand} ${vision.productName} ${vision.quantity}`.trim()], textSeverity, { market: sale.market });
     traceStep("store_search", { query: storeQuery.slice(0, 120), found: found?.match.candidates.length ?? 0 });
     if (found) adopt(found.match, await verifyCandidates(found.match, reference, gate), `store_${found.engineUsed}`);
   }
@@ -3239,10 +3389,22 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
     const base = vision.brand ? `${vision.brand} ${vision.productName}` : (vision.productName || "");
     const genericQuery = `${base} ${vision.quantity}`.trim();
     if (base) {
-      const found = await searchShoppingWithFallbacks([genericQuery, base, vision.productName], textSeverity);
+      const found = await searchShoppingWithFallbacks([genericQuery, base, vision.productName], textSeverity, { market: sale.market, seller: sale.seller });
       traceStep("generic_search", { query: genericQuery.slice(0, 120), found: found?.match.candidates.length ?? 0 });
       if (found) adopt(found.match, await verifyCandidates(found.match, reference, gate), `generic_${found.engineUsed}`);
     }
+  }
+
+  // ── Only the seller's own listing could be confirmed. It says what the
+  //    product is, so it is searched for by that name below; if no one else
+  //    turns out to sell it, the answer says exactly that. ──
+  let onlyTheSeller = false;
+  if (!identified() && sale.own && shopping) {
+    shopping = applyVerifiedCandidate(shopping, { best: sale.own.candidate, confidence: "exact" });
+    confidence = "exact";
+    identifiedTier = [];
+    onlyTheSeller = true;
+    engineUsed = `${engineUsed}+own_listing`;
   }
 
   // ── The identified listing's own page. Lens often finds the right listing
@@ -3261,7 +3423,8 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
       ...identifiedTier,
     ].filter(c => c.productUrl && !seen.has(c.productUrl) && seen.add(c.productUrl) && isListingCandidate(c)).slice(0, 3);
     const prices = await Promise.all(tries.map(c => priceFromListingPage(c.productUrl)));
-    const hit = tries.findIndex((_, i) => prices[i]);
+    const local = sale.currency ? tries.findIndex((_, i) => !!prices[i] && sameMarket(sale.currency, prices[i]!.currency)) : -1;
+    const hit = local >= 0 ? local : tries.findIndex((_, i) => prices[i]);
     traceStep("page_price", {
       tried: tries.map((c, i) => ({ url: c.productUrl.slice(0, 160), found: !!prices[i], amount: prices[i]?.amount ?? null, currency: prices[i]?.currency ?? null })),
     });
@@ -3290,6 +3453,21 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
       shopping = priced.match;
       confidence = priced.confidence;
       engineUsed = `${engineUsed}+priced_${priced.engineUsed}`;
+      onlyTheSeller = false;
+    }
+  }
+
+  // ── Still no price for a confirmed product: SerpApi's Lens publishes
+  //    prices where Serper's does not, so it is asked once, for the priced
+  //    listings only. Run 13 lost a confirmed scalp massager to this. ──
+  if (shopping && confidence !== "unverified" && shopping.lowestPrice <= 0 && serperAnswered && !escalatedAlready && !servedFromIdentityCache) {
+    escalatedAlready = true;
+    const escalated = await escalateLens({ data: imageBase64, mimeType }, lensJudged, reference, gate, budget, true);
+    if (escalated && escalated.verified.confidence !== "unverified" && escalated.verified.best.price > 0) {
+      shopping = applyVerifiedCandidate(escalated.pool, escalated.verified);
+      confidence = escalated.verified.confidence;
+      engineUsed = `${engineUsed}+priced_serpapi_lens`;
+      onlyTheSeller = false;
     }
   }
 
@@ -3336,7 +3514,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
 
     const [unbrandedFound, retailerFound] = await Promise.all([
       canRebrand
-        ? searchShoppingWithFallbacks([unbrandedQuery, vision.productName], "advisory")
+        ? searchShoppingWithFallbacks([unbrandedQuery, vision.productName], "advisory", { market: sale.market, seller: sale.seller })
         : Promise.resolve(null),
       retailerQuery.length >= 3
         ? searchAllDirectRetailers(retailerQuery)
@@ -3358,18 +3536,29 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
         [unbrandedPool, retailerPool], reference, { ...gate, window: VERIFY_WINDOW_PRICING, purpose: "rebrand+retailer" }
       );
       if (unbrandedFound && unbrandedPool && unbrandedVerified &&
-          shouldReplace(confidence, shopping.lowestPrice, unbrandedVerified.confidence, unbrandedVerified.best.price)) {
+          betterSource(sale, shopping, confidence, unbrandedVerified, onlyTheSeller)) {
         shopping = applyVerifiedCandidate(unbrandedPool, unbrandedVerified);
         engineUsed = `unbranded_${unbrandedFound.engineUsed}`;
+        onlyTheSeller = false;
         confidence = unbrandedVerified.confidence;
       }
       if (retailerFound && retailerPool && retailerVerified &&
-          shouldReplace(confidence, shopping.lowestPrice, retailerVerified.confidence, retailerVerified.best.price)) {
+          betterSource(sale, shopping, confidence, retailerVerified, onlyTheSeller)) {
         shopping = applyVerifiedCandidate(retailerPool, retailerVerified);
         engineUsed = `direct_${retailerVerified.best.source.toLowerCase()}`;
+        onlyTheSeller = false;
         confidence = retailerVerified.confidence;
       }
     }
+  }
+
+  confidence = capForLabel(sale, confidence);
+
+  // The seller's own listing costs what the seller is asking, whether or not
+  // the page could be read.
+  if (shopping && onlyTheSeller && shopping.lowestPrice <= 0 && vision.visiblePrice && vision.visiblePrice > 0) {
+    const asked = await observedPriceInUsd(vision.visiblePrice, vision.currency);
+    if (asked && asked.usd > 0) shopping = { ...shopping, lowestPrice: asked.usd, highestPrice: Math.max(shopping.highestPrice, asked.usd), priceCurrency: askingRead };
   }
 
   // ── Identified, but unpriceable.
@@ -3393,7 +3582,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   //    confirmed, priced identification is worth storing, and never one the
   //    cache itself supplied: refreshing an entry on every hit would let an
   //    hour-old price live forever. ──
-  if (shopping && !servedFromIdentityCache && confidence === "exact" && hasSourcePrice) {
+  if (shopping && !servedFromIdentityCache && !onlyTheSeller && confidence === "exact" && hasSourcePrice) {
     await storeIdentity(fingerprint, {
       title: shopping.title,
       price: shopping.lowestPrice,
@@ -3489,7 +3678,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   // applying when something else already failed.
   const mode: ScanResult["mode"] =
     intent === "finder" ? (engineHadRealMatch ? "FINDER" : "UNRESOLVED")
-    : engineHadRealMatch && confidence !== "unverified" && pricingSupportsVerdict && retailPriceWasObserved && !crossMarket && !gapImplausible ? "VERDICT"
+    : engineHadRealMatch && confidence !== "unverified" && !onlyTheSeller && pricingSupportsVerdict && retailPriceWasObserved && !crossMarket && !gapImplausible ? "VERDICT"
     : engineHadRealMatch ? "FINDER"
     : "UNRESOLVED";
 
@@ -3513,7 +3702,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
     matchConfidence: confidence,
     category: vision.category || "other",
     shippingNote: regionalNote(resolvedUrl, requesterCountry, crossMarket),
-    ...(gapImplausible ? { priceNote: IMPLAUSIBLE_GAP_NOTE } : {}),
+    ...noteFor(sale, gapImplausible, onlyTheSeller, confidence),
     sourceProduct: {
       title: cleanTitle(shopping?.title || discoveredPage?.title || vision.productName) || "Similar product found",
       price: parseFloat(wholesalePrice.toFixed(2)),
@@ -3573,6 +3762,8 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
       ? await extractPageProductData(html, intent === "finder" ? "identity" : "critical")
       : { title: "", price: null, currency: "USD", imageUrl: "", description: "", searchQuery: "" };
 
+    liveStep("page", { title: pageData.title, image: pageData.imageUrl, price: pageData.price, currency: pageData.currency });
+
     let baseQuery = pageData.searchQuery || pageData.title;
     if (!baseQuery) {
       const pathParts = parsed.pathname.split("/").filter(Boolean);
@@ -3591,7 +3782,12 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // listings with, as a brand read off a photo is. With no stated brand,
     // the brand rules have nothing to compare and do not apply.
     const hints: IdentityHints = { productName: pageData.title, ...(pageData.brand ? { brand: pageData.brand } : {}) };
-    const gate: GateOptions = { hints, budget, mode: spendMode };
+    const askingRead = pageData.price && pageData.price > 0 ? (normalizeCurrency(pageData.currency || "") || "USD") : "";
+    const sale: Sale = {
+      seller: sellerFrom(parsed.hostname, url), currency: askingRead, market: marketFor(askingRead, parsed.hostname), own: null, label: "", exactSellers: new Set(),
+    };
+    const gate: GateOptions = { hints, budget, mode: spendMode, sale };
+    let onlyTheSeller = false;
 
     // ── Step 2: search, Lens-first if we have a real photo ──
     let shopping: ShoppingMatch | null = null;
@@ -3604,6 +3800,10 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
         const lens = await searchLens(lensImageUrl);
         shopping = lens.match;
         if (shopping) engineUsed = `url_lens_${lens.engine}`;
+        traceStep("lens", {
+          engine: lens.engine || null, candidates: shopping?.candidates.length ?? 0, sites: siteCount(shopping?.candidates),
+          top: (shopping?.candidates || []).slice(0, 12).map(traceCandidate),
+        });
         await discardLensUpload(lensImageUrl);
       }
     }
@@ -3615,7 +3815,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // niche product.
     if (!shopping) {
       const found = await searchShoppingWithFallbacks(
-        [baseQuery, pageData.title, simplifyQuery(baseQuery)]
+        [baseQuery, pageData.title, simplifyQuery(baseQuery)], "identity", { market: sale.market, seller: sale.seller }
       );
       if (found) {
         shopping = found.match;
@@ -3624,6 +3824,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     }
 
     if (!shopping) return getUnresolvedResult();
+    setLabelAside(gate, shopping.candidates);
 
     // ── Step 3: visual verification — only possible with a real photo.
     //    Without one, confidence honestly stays "unverified" (FINDER). ──
@@ -3644,6 +3845,27 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
         }
       }
 
+      // What the page SAYS, searched as text, when its picture found no other
+      // seller: the photo path has always had this step, and a link that
+      // Lens could not match used to end here.
+      if (confidence === "unverified" && budget.allows(VERIFY_WAVE_COST_MS)) {
+        const found = await searchShoppingWithFallbacks([baseQuery, pageData.title], "advisory", { market: sale.market, seller: sale.seller });
+        if (found) {
+          const byName = await verifyCandidates(found.match, pageReference!, gate);
+          if (byName.confidence !== "unverified") {
+            shopping = applyVerifiedCandidate(found.match, byName);
+            confidence = byName.confidence;
+            engineUsed = `url_named_${found.engineUsed}`;
+          }
+        }
+      }
+      if (confidence === "unverified" && sale.own) {
+        shopping = applyVerifiedCandidate(shopping, { best: sale.own.candidate, confidence: "exact" });
+        confidence = "exact";
+        onlyTheSeller = true;
+        engineUsed = `${engineUsed}+own_listing`;
+      }
+
       // Identify, then price — same second step as the image pipeline. A
       // Lens match confirmed against this page's own product photo can
       // easily be a record with no published price; the confirmed name is
@@ -3654,6 +3876,16 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
           shopping = priced.match;
           confidence = priced.confidence;
           engineUsed = `${engineUsed}+priced_${priced.engineUsed}`;
+          onlyTheSeller = false;
+        }
+      }
+      // The confirmed listing's own page, when no search priced it.
+      if (confidence !== "unverified" && shopping.lowestPrice <= 0 && budget.allows(PAGE_PRICE_COST_MS)) {
+        const own = await priceFromListingPage(shopping.productUrl);
+        traceStep("page_price", { tried: [{ url: shopping.productUrl.slice(0, 160), found: !!own, amount: own?.amount ?? null, currency: own?.currency ?? null }] });
+        if (own) {
+          shopping = { ...shopping, lowestPrice: own.usd, highestPrice: Math.max(shopping.highestPrice, own.usd), priceCurrency: own.currency };
+          engineUsed = `${engineUsed}+priced_page`;
         }
       }
     }
@@ -3678,13 +3910,20 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
           );
           // Same rule as the image pipeline: a cheaper challenger never
           // evicts a better-identified incumbent.
-          if (shouldReplace(confidence, shopping.lowestPrice, retailerVerified.confidence, retailerVerified.best.price)) {
+          if (betterSource(sale, shopping, confidence, retailerVerified, onlyTheSeller)) {
+            onlyTheSeller = false;
             shopping = applyVerifiedCandidate(retailerFound.match, retailerVerified);
             engineUsed = `url_direct_${retailerVerified.best.source.toLowerCase()}`;
             confidence = retailerVerified.confidence;
           }
         }
       }
+    }
+
+    confidence = capForLabel(sale, confidence);
+    if (onlyTheSeller && shopping.lowestPrice <= 0 && pageData.price && pageData.price > 0) {
+      const asked = await observedPriceInUsd(pageData.price, pageData.currency);
+      if (asked && asked.usd > 0) shopping = { ...shopping, lowestPrice: asked.usd, highestPrice: Math.max(shopping.highestPrice, asked.usd), priceCurrency: askingRead };
     }
 
     // ── Step 4: retail price. A price read directly off the real page is
@@ -3707,6 +3946,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     }
 
     const wholesalePrice = shopping.lowestPrice;
+    traceStep("identified", { engineUsed, confidence, title: shopping.title.slice(0, 120), priced: wholesalePrice > 0 });
     // Only bail on truly invalid data (no usable price at all). Whether the
     // pricing actually supports a "you're overpaying" claim is decided
     // below by VERDICT-vs-FINDER, not by refusing to return a result.
@@ -3731,7 +3971,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // cheapest price" request always suppresses the verdict framing.
     const mode: ScanResult["mode"] =
       intent === "finder" ? "FINDER"
-      : confidence !== "unverified" && pricingSupportsVerdict && retailPriceWasObserved && !crossMarket && !gapImplausible ? "VERDICT" : "FINDER";
+      : confidence !== "unverified" && !onlyTheSeller && pricingSupportsVerdict && retailPriceWasObserved && !crossMarket && !gapImplausible ? "VERDICT" : "FINDER";
     const linkResolution = await resolveMerchantLink(shopping.productUrl, shopping.productId);
     const resolvedUrl = linkResolution.url;
     const linkIsDirect = linkResolution.isDirect;
@@ -3744,7 +3984,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
       matchConfidence: confidence,
       category: inferCategory(pageData.title, pageData.description, shopping.title),
       shippingNote: regionalNote(resolvedUrl, requesterCountry, crossMarket),
-      ...(gapImplausible ? { priceNote: IMPLAUSIBLE_GAP_NOTE } : {}),
+      ...noteFor(sale, gapImplausible, onlyTheSeller, confidence),
       sourceProduct: {
         title: cleanTitle(pageData.title || shopping.title),
         price: parseFloat(wholesalePrice.toFixed(2)),

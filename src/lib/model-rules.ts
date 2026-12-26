@@ -68,6 +68,13 @@ export const MAX_TOKENS_CEILING = 16_000;
 export const MODEL_RULES: Record<string, ModelRule> = {
   "claude-opus-5-5": { effort: "low", efforts: EFFORTS },
   "claude-sonnet-5-5": { effort: "low", efforts: EFFORTS },
+  // The successors to the two above, at the same prices, in the table so the
+  // evaluation can measure them before either takes over a role. Same request
+  // surface as Opus 5.5 (no sampling, thinking always on, no prefill, no
+  // forced tool use, efforts low to max, default medium). Opus 5.6 needs
+  // 30-day data retention. Migration guides checked 2026-12-26.
+  "claude-opus-5-6": { effort: "low", efforts: EFFORTS },
+  "claude-sonnet-5-6": { effort: "low", efforts: EFFORTS },
   // In the table so the evaluation route (/api/eval) can measure it under the
   // same request shape. Same surface as the two above (no sampling, thinking
   // always on and not disableable, no prefill, efforts low to max, default

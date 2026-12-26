@@ -52,6 +52,10 @@ const DOCUMENTED = {
   "claude-sonnet-5":   { sampling: "rejected",         thinking: ["adaptive", "disabled"],     effort: true, thinksByDefault: true },
   "claude-opus-5-5":   { sampling: "rejected",         thinking: ["adaptive"],                 effort: true, thinksByDefault: true },
   "claude-sonnet-5-5": { sampling: "rejected",         thinking: ["adaptive", "between_tools"], effort: true, thinksByDefault: true, betweenToolsMaxEffort: "high" },
+  // Opus 5.6 and Sonnet 5.6 migration guides, checked 2026-12-26: "disabled",
+  // "between_tools" and budgets are a 400 on both.
+  "claude-opus-5-6":   { sampling: "rejected",         thinking: ["adaptive"],                 effort: true, thinksByDefault: true },
+  "claude-sonnet-5-6": { sampling: "rejected",         thinking: ["adaptive"],                 effort: true, thinksByDefault: true },
   "claude-fable-5":    { sampling: "rejected",         thinking: ["adaptive"],                 effort: true, thinksByDefault: true },
   "claude-fable-5-1":  { sampling: "rejected",         thinking: ["adaptive"],                 effort: true, thinksByDefault: true },
   // Haiku 5.5 migration guide, checked 2026-10-09: non-default sampling,

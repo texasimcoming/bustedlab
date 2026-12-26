@@ -26,6 +26,8 @@ import IntroFilm from "@/components/IntroFilm";
 import PriceTower from "@/components/PriceTower";
 import SoundToggle from "@/components/SoundToggle";
 import Leaderboards from "@/components/Leaderboards";
+import { fetchLive } from "@/lib/live-client";
+import type { LiveEvent, ScanEvidence } from "@/lib/live-events";
 import type { CardMode, MatchConfidence, VerdictType } from "@/components/VerdictCard";
 import { QUESTIONS } from "@/content/questions";
 import { armAudio } from "@/lib/sound";
@@ -39,6 +41,7 @@ type AppState = "landing" | "scanning" | "results";
 // location instead of hand-duplicating this again next time it changes.
 interface ScanResult {
   found: boolean;
+  evidence?: ScanEvidence;
   scanId?: string | null;
   mode: CardMode;
   matchConfidence: MatchConfidence;
@@ -199,6 +202,8 @@ export default function Home() {
   // button rather than in the banner at the top: after a scan the page is
   // scrolled to the button, and a phone never shows the banner from there.
   const [scanNotice, setScanNotice] = useState<string | null>(null);
+  const [liveEvents, setLiveEvents] = useState<LiveEvent[]>([]);
+  const [scanFinished, setScanFinished] = useState(false);
   const authMessage = pageMessage ?? arrivalMessage;
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
@@ -480,7 +485,11 @@ export default function Home() {
 
     track("scan_started");
     setScanNotice(null);
+    setLiveEvents([]);
+    setScanFinished(false);
     setState("scanning");
+    let watched = false;
+    const onLive = (event: LiveEvent) => { watched = true; setLiveEvents(prev => [...prev, event]); };
 
     // A request with no ceiling leaves the scanning screen running forever if
     // the connection drops or the function dies without answering. The scan
@@ -492,15 +501,15 @@ export default function Home() {
     try {
       let res: Response;
       if (type === "url") {
-        res = await fetch("/api/scan", {
+        res = await fetchLive("/api/scan", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: urlInput, intent: userIntent }),
           signal: controller.signal,
-        });
+        }, onLive);
       } else {
         const fd = new FormData(); fd.append("image", uploadedFile!); fd.append("intent", userIntent);
-        res = await fetch("/api/scan", { method: "POST", body: fd, signal: controller.signal });
+        res = await fetchLive("/api/scan", { method: "POST", body: fd, signal: controller.signal }, onLive);
       }
       if (res.status === 429) {
         setState("landing");
@@ -555,6 +564,12 @@ export default function Home() {
         return;
       }
       const data = await res.json();
+      // The photo and its match meet for a moment before the card lands. Only
+      // when there was something to watch: a cached answer opens at once.
+      if (watched && data.found) {
+        setScanFinished(true);
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      }
       setResult(data); setState("results");
       if (!userStatus.isPaid) setUserStatus(prev => ({ ...prev, remaining: Math.max(0, prev.remaining - 1) }));
     } catch (err) {
@@ -684,7 +699,7 @@ export default function Home() {
     <div role="alert" className="scan-notice">{scanNotice}</div>
   );
 
-  if (state === "scanning") return <ScanningScreen preview={preview} />;
+  if (state === "scanning") return <ScanningScreen preview={preview} events={liveEvents} finished={scanFinished} />;
   if (state === "results" && result) return <ResultsPage result={result} onReset={handleReset} isPaid={userStatus.isPaid} onUpgrade={handleCheckout} onUpgradeIntent={warmCheckout} />;
 
   return (

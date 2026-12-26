@@ -109,4 +109,17 @@ for (const [label, line] of [["conversion note", mad], ["could-not-complete mess
   check(`no em dash in the ${label}`, !/\u2014/.test(line), line);
 }
 
+{
+  // A pop-up that says "our test scan" has to be one: the numbers are the
+  // ones the engine returned in the run it names.
+  const { REAL_FINDS } = await importSrc("content/real-finds.ts");
+  const { readFileSync } = await import("node:fs");
+  const invented = REAL_FINDS.filter(f => {
+    const run = JSON.parse(readFileSync(new URL(`../evals/results/run-${f.run}.json`, import.meta.url), "utf8"));
+    return !run.scans.some(s => s.json?.mode === "VERDICT" && s.json.matchConfidence === "exact" &&
+      s.json.analysis.retailEstimate === f.asked && s.json.sourceProduct.price === f.found);
+  });
+  check("every real find is a verdict in the run it names", REAL_FINDS.length > 0 && invented.length === 0, invented.map(f => f.name).join(", "));
+}
+
 finish("content");

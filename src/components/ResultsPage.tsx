@@ -3,6 +3,8 @@
 import { useRef, useState, useEffect } from "react";
 import VerdictCard, { VerdictData, VerdictType, CardMode, MatchConfidence } from "@/components/VerdictCard";
 import SoundToggle from "@/components/SoundToggle";
+import EvidencePanel from "@/components/EvidencePanel";
+import type { ScanEvidence } from "@/lib/live-events";
 import { track } from "@/lib/track";
 import { conversionNote, shareCaption } from "@/lib/verdict-copy";
 
@@ -10,6 +12,8 @@ interface ScanResult {
   found: boolean;
   shippingNote?: string;
   priceNote?: string;
+  /** What was searched, compared and ruled out. Missing on answers cached before it was recorded. */
+  evidence?: ScanEvidence;
   /** Present once the verdict has a permanent record in the ledger. */
   scanId?: string | null;
   /** What a "wrong product" report is filed against: the ledger id, or a reference for this answer. */
@@ -361,6 +365,7 @@ export default function ResultsPage({
             <button onClick={onReset} className="btn-primary" style={{ width: "100%", padding: "16px", borderRadius: "14px", fontSize: "16px" }}>
               Try another scan
             </button>
+            {result.evidence && <div style={{ textAlign: "left", marginTop: "20px" }}><EvidencePanel evidence={result.evidence} matched={false} /></div>}
           </div>
         ) : (
           <>
@@ -446,6 +451,8 @@ export default function ResultsPage({
                 )}
               </>
             )}
+
+            {result.evidence && <EvidencePanel evidence={result.evidence} matched={result.matchConfidence !== "unverified"} />}
 
             {!isPaid && (
               <div className="offer-card" style={{ padding: "24px 20px 22px", borderRadius: "18px", marginTop: "8px" }}>

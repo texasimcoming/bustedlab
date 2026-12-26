@@ -1,6 +1,6 @@
 # BustedLab: project memory
 
-As of 2 October 2026, updated 9 October 2026. These are the owner's facts and decisions. Do not add claims here that the owner has not made.
+As of 2 October 2026, updated 26 December 2026. These are the owner's facts and decisions. Do not add claims here that the owner has not made.
 
 ## What it is
 
@@ -51,6 +51,10 @@ Never change or remove these. If a change would touch one, flag it and ask.
 - Link scans take the brand the page's own product data states (schema.org brand or product:brand, never "Generic" or "Unbranded"), and the match guards compare listings with it as with a brand read off a photo.
 - Search: Serper is primary, SerpApi is the backup.
 - Escalation policy: the cheapest provider first, the better one when the cheap one cannot verify. Serper's Lens answers first; when nothing it found survives the gate and the match guards, SerpApi's Lens is asked once, only while SerpApi is above its reserve with a known balance, never on a degraded day. See ESCALATION in `src/lib/scan.ts`.
+- The seller being judged is never its own source (`src/lib/seller.ts`). Listings on the asking store's own site are set aside; if they are all there is, the scan returns a finder card that says so, never a verdict. Run 13 found this in 3 of 6 scans.
+- A store's own label on a factory product: when the brand read is the store's own name and none of at least 10 independent listings carries it, the label is set aside, at least two other sellers must match exactly, and the answer is capped at VISUAL MATCH with a note.
+- Text searches go to the asking price's own market first (pounds to the UK, euros to the store's country or Germany), then the US, so more scans end in a same-currency verdict.
+- The scan screen shows only real work: the route streams the engine's own steps (`src/lib/live-events.ts`, `src/lib/live-client.ts`), chosen field by field. No model name, cost, query or free-text reason leaves the server. The last line is the same answer a plain request gets. `npm run check:live-scan` proves it.
 - Match guards (`src/lib/match-guards.ts`) hold every gate answer in code. "Exact" and "likely" are refused when:
   - a brand read off the photo is missing from the listing;
   - no brand was read and the answer is "likely" (only "exact" counts then);
@@ -79,6 +83,12 @@ Never change or remove these. If a change would touch one, flag it and ask.
 - **Sovrn Commerce and Skimlinks** auto-convert outbound links, and each reviews the site first.
   - Sovrn: install, generate clicks, then about 5 business days. Independent sources say new or small sites are often declined.
   - Skimlinks reportedly keeps about 25% and pays on long terms (secondary sources).
+
+- **Runs 12 and 13 (26 Dec 2026):** six real small-store pages on the engine then live, about $0.19 of Claude: 5 right products, 1 miss (a scalp massager confirmed but with no price found), 0 wrong products, 7.7 to 28.1 seconds. Two busts: a humidifier asked at $149.95 and found at $48.88 (207%), a neck relaxer $50.49 against $17.99 (181%). The miss and the self-sourced answers are fixed offline; the fixes are not yet measured live.
+- **Market, December 2026** (figures from search extracts; open the page before publishing any number):
+  - US social commerce passes $100B in 2026 ([eMarketer](https://emarketer.com/content/us-social-commerce-forecast-2026)); 63% of Gen Z say they stopped buying on TikTok Shop ([eMarketer](https://www.emarketer.com/content/gen-zers-say-they-re-pulling-back-tiktok-shop)).
+  - Direct rivals are small: IsItDropshipped, DropExpose, ShopSaver, DropSpot. Detecting a dropshipper is common; a provable verdict on a shareable card is not.
+  - The EU charges a flat 3 euro duty on low-value parcels since 1 July 2026 ([European Commission](https://taxation-customs.ec.europa.eu/news/guidance-and-legal-text-temporary-flat-fee-low-value-imports-which-will-apply-until-1-july-2028-2026-06-08_en)), and the US duty exemption for small parcels is suspended ([KPMG](https://kpmg.com/us/en/taxnewsflash/news/2026/08/us-trade-court-ieepa-de-minimis-treatment.html)), so a source price abroad is not the landed price.
 
 ## Roadmap, with gates
 

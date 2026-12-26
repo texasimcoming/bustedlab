@@ -297,7 +297,7 @@ check("a candidate on a private address: 400",
   (await replay({ op: "gate", model: "claude-opus-5-5", image, candidates: ["https://127.0.0.1/x.jpg"] })).status === 400);
 check("nothing was sent to a model for any refused request", sent.length === 0);
 
-for (const model of ["claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1"]) {
+for (const model of ["claude-sonnet-5-5", "claude-opus-5-5", "claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-1"]) {
   const before = sent.length;
   const res = await replay({ op: "extract", model, effort: "medium", image });
   const body = sent[before];
@@ -334,7 +334,7 @@ for (const model of ["claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1"]
   const fable = (await importSrc("lib/model-budget.ts")).priceUsage("claude-fable-5-1", { input_tokens: 1_000_000, output_tokens: 1_000_000, cache_read_input_tokens: 1_000_000 });
   check("Fable 5.1 is priced at $10 in, $50 out, cache reads 0.025x", Math.abs(fable - 60.25) < 1e-9, String(fable));
 }
-check("every replay is logged", Number(redis.peek(`eval:replay:${new Date().toISOString().slice(0, 10)}`)) === 6);
+check("every replay is logged", Number(redis.peek(`eval:replay:${new Date().toISOString().slice(0, 10)}`)) === 8);
 
 section("REPLAYS STOP WHEN THEY SHOULD");
 {

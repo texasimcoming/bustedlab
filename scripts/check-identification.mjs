@@ -1048,7 +1048,7 @@ function installFetch(scenario, stats) {
 
     if (url === "https://google.serper.dev/shopping") {
       if (scenario.shoppingDown) return shoppingDown();
-      const rows = scenario.shopping(body?.q || "");
+      const rows = scenario.shopping(body?.q || "", body?.gl);
       return jsonResponse({ shopping: rows });
     }
     // Lens on Serper, the primary: the scenario's visual matches in the
@@ -1074,6 +1074,125 @@ function installFetch(scenario, stats) {
     throw new Error(`unmocked fetch: ${url}`);
   };
 }
+
+// ════════════════════════════════════════════════════════════════
+// THE SELLER IN THE PHOTO (src/lib/seller.ts), from evaluation run 13.
+// ════════════════════════════════════════════════════════════════
+const GADGET_VISION = {
+  productName: "Anti Gravity Water Clock", brand: "", visiblePrice: 99.99, currency: "USD",
+  quantity: "", category: "home", platform: "unknown", storeName: "Clockhouse", visibleUrl: "clockhouse.test",
+  priceConfidence: "exact", imageQuality: "good",
+};
+
+// The gate confirmed the very page the screenshot was taken of, and the scan
+// answered "cheapest: $99.99" with it. The same clock at another shop, one
+// wave further down, is the answer.
+const SCENARIO_OWN_LISTING = {
+  name: "The seller's own listing is never the source",
+  intent: "verdict", guardOnly: true, vision: GADGET_VISION,
+  lens: [
+    { title: "Anti Gravity Water Clock - Clockhouse", source: "Clockhouse", link: "https://clockhouse.test/products/clock", thumbnail: "https://img.test/own", price: { extracted_value: 99.99 } },
+    ...[1, 2, 3, 4, 5].map(i => ({ title: `Water clock lookalike ${i}`, source: `shop${i}.test`, link: `https://shop${i}.test/p/${i}`, thumbnail: `https://img.test/other-${i}` })),
+    { title: "Levitating Water Drop Clock", source: "gadgets.test", link: "https://gadgets.test/p/clock", thumbnail: "https://img.test/same", price: { extracted_value: 24.5 } },
+  ],
+  shopping: () => [], amazon: () => [],
+  verdicts: {
+    "https://img.test/own": "exact", "https://img.test/same": "exact",
+    ...Object.fromEntries([1, 2, 3, 4, 5].map(i => [`https://img.test/other-${i}`, "similar"])),
+  },
+  expect: { titleIncludes: "Levitating Water Drop Clock", price: 24.5, confidence: "exact", mode: "VERDICT", verdict: "HIGH_MARKUP", retail: 99.99 },
+};
+
+// Nobody else sells it: the product is identified, the price is the seller's
+// own, there is no verdict, and the card says why.
+const SCENARIO_ONLY_SELLER = {
+  ...SCENARIO_OWN_LISTING,
+  name: "Only the seller sells it: identified, no verdict",
+  lens: SCENARIO_OWN_LISTING.lens.slice(0, 6),
+  serpapiLens: [],
+  shopping: () => [{ title: "Anti Gravity Water Clock", source: "Clockhouse", link: "https://www.google.com/search?ibp=oshop&q=clock", imageUrl: "https://img.test/own-shopping", price: "$89.99" }],
+  expect: { titleIncludes: "Anti Gravity Water Clock", price: 99.99, confidence: "exact", mode: "FINDER", verdict: "UNVERIFIED", engineIncludes: "own_listing" },
+  expectResult: (result) => (/seller's own/.test(result.priceNote || "") ? [] : [`priceNote "${result.priceNote}" does not say the listing is the seller's own`]),
+  expectStats: (stats) => (stats.verified.some(v => v.includes("own-shopping")) ? ["the seller's own Google Shopping row was judged as a source"] : []),
+};
+
+// A store that puts its own name on a factory lamp. Not one of the other
+// listings carries the name, so it is a label: two other sellers of the same
+// lamp settle it, as a visual match and never an exact one.
+const filler = (n) => Array.from({ length: n }, (_, i) => ({ title: `Table lamp ${i}`, source: `lamps${i}.test`, link: `https://lamps${i}.test/p/${i}`, thumbnail: `https://img.test/lamp-${i}` }));
+const lampVerdicts = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`https://img.test/lamp-${i}`, "similar"]));
+const SCENARIO_STORE_LABEL = {
+  name: "A store's own label does not hide the factory item",
+  intent: "verdict", guardOnly: true,
+  vision: { ...GADGET_VISION, productName: "Nuvira sunset lamp", brand: "Nuvira", visiblePrice: 60, storeName: "Nuvira", visibleUrl: "nuvira.test" },
+  lens: [
+    { title: "Nuvira Sunset Lamp", source: "Nuvira", link: "https://nuvira.test/products/lamp", thumbnail: "https://img.test/label-own" },
+    { title: "Sunset Projection Lamp USB", source: "gadgets.test", link: "https://gadgets.test/p/lamp", thumbnail: "https://img.test/label-a", price: { extracted_value: 14 } },
+    { title: "Sunset Lamp 360 degree", source: "homeware.test", link: "https://homeware.test/p/lamp", thumbnail: "https://img.test/label-b", price: { extracted_value: 11 } },
+    ...filler(9),
+  ],
+  shopping: () => [], amazon: () => [],
+  verdicts: { ...lampVerdicts, "https://img.test/label-own": "exact", "https://img.test/label-a": "exact", "https://img.test/label-b": "exact" },
+  expect: { titleIncludes: "Sunset Lamp 360", price: 11, confidence: "likely", mode: "VERDICT", verdict: "HIGH_MARKUP", retail: 60 },
+  expectResult: (result) => (/without that name at 2 other sellers/.test(result.priceNote || "") ? [] : [`priceNote "${result.priceNote}" does not explain the label`]),
+};
+
+// One such seller is a coincidence, not proof.
+const SCENARIO_STORE_LABEL_ONE = {
+  ...SCENARIO_STORE_LABEL,
+  name: "One unlabelled seller does not settle a store label",
+  verdicts: { ...SCENARIO_STORE_LABEL.verdicts, "https://img.test/label-b": "similar" },
+  serpapiLens: [],
+  expect: { titleIncludes: "amp", price: 14, confidence: "unverified", mode: "FINDER", verdict: "UNVERIFIED" },
+  expectResult: undefined,
+};
+
+// The same picture of a real brand sold from its own store: one independent
+// listing carries the name, so the veto stands and no copy is ever called it.
+const SCENARIO_REAL_BRAND = {
+  ...SCENARIO_STORE_LABEL,
+  name: "A real brand on its own store keeps its veto",
+  lens: [
+    ...SCENARIO_STORE_LABEL.lens.slice(0, 11),
+    { title: "Nuvira Sunset Lamp, open box", source: "resale.test", link: "https://resale.test/p/1", thumbnail: "https://img.test/lamp-11", price: { extracted_value: 45 } },
+  ],
+  serpapiLens: [],
+  expect: { titleIncludes: "Nuvira", price: 60, confidence: "exact", mode: "FINDER", verdict: "UNVERIFIED" },
+  expectResult: undefined,
+};
+
+// A euro price is judged against a euro price: the asking market is searched
+// before the US index.
+const SCENARIO_EURO = {
+  name: "A euro asking price is priced in its own market",
+  intent: "verdict", guardOnly: true,
+  vision: { ...GADGET_VISION, visiblePrice: 89.95, currency: "EUR", storeName: "Lampenwereld", visibleUrl: "lampenwereld.nl" },
+  lens: [
+    { title: "Anti Gravity Water Clock", source: "gadgets.test", link: "https://gadgets.test/p/clock", thumbnail: "https://img.test/clock-us" },
+  ],
+  shopping: (q, market) => (market === "nl"
+    ? [{ title: "Anti Gravity Water Clock", source: "Klokwinkel", link: "https://klok.test/p/1", imageUrl: "https://img.test/clock-nl", price: "€ 19,95" }]
+    : [{ title: "Anti Gravity Water Clock", source: "Walmart", link: "https://walmart.test/p/1", imageUrl: "https://img.test/clock-us2", price: "$12.00" }]),
+  amazon: () => [],
+  verdicts: { "https://img.test/clock-us": "exact", "https://img.test/clock-nl": "exact", "https://img.test/clock-us2": "exact" },
+  expect: { titleIncludes: "Water Clock", price: 22.17, confidence: "exact", mode: "VERDICT", verdict: "HIGH_MARKUP" },
+};
+
+// Confirmed on a listing with no price anywhere Serper looks: SerpApi's Lens
+// is asked for the priced copies (run 13, the scalp massager).
+const SCENARIO_PRICE_FROM_ESCALATION = {
+  name: "A confirmed product nothing priced is priced by SerpApi's Lens",
+  intent: "verdict", guardOnly: true, vision: { ...GADGET_VISION, storeName: "", visibleUrl: "" },
+  lens: [{ title: "Water Drop Clock", source: "eBay", link: "https://www.ebay.test/itm/1", thumbnail: "https://img.test/unpriced" }],
+  serpapiLens: [
+    { title: "Water Drop Clock, no price", source: "blog.test", link: "https://blog.test/p/1", thumbnail: "https://img.test/unpriced-2" },
+    { title: "Water Drop Clock USB", source: "gadgets.test", link: "https://gadgets.test/p/2", thumbnail: "https://img.test/priced", price: { value: "$21.00", extracted_value: 21, currency: "$" } },
+  ],
+  shopping: () => [], amazon: () => [],
+  verdicts: { "https://img.test/unpriced": "exact", "https://img.test/priced": "exact" },
+  expect: { titleIncludes: "Water Drop Clock USB", price: 21, confidence: "exact", mode: "VERDICT", verdict: "HIGH_MARKUP" },
+};
+
 
 // ════════════════════════════════════════════════════════════════
 process.env.ANTHROPIC_API_KEY = "test-key";
@@ -1174,6 +1293,8 @@ const SCENARIOS = [
   SCENARIO_LOOKALIKE, SCENARIO_REUSED_PHOTO, SCENARIO_PRICED_FROM_PAGE, SCENARIO_PRICE_SEARCH_DOWN,
   SCENARIO_TIER_PAGE_PRICE, SCENARIO_LIKELY_PRICE, SCENARIO_RETAILER_POOLS, SCENARIO_GLASSES_NO_SWEEP,
   SCENARIO_ESCALATION, SCENARIO_ESCALATION_HELD, SCENARIO_ESCALATION_UNKNOWN, SCENARIO_ESCALATION_DEGRADED, SCENARIO_BRAND_AND_PART, SCENARIO_ARTICLE_EXACT,
+  SCENARIO_OWN_LISTING, SCENARIO_ONLY_SELLER, SCENARIO_STORE_LABEL, SCENARIO_STORE_LABEL_ONE, SCENARIO_REAL_BRAND,
+  SCENARIO_EURO, SCENARIO_PRICE_FROM_ESCALATION,
 ];
 
 for (const scenario of SCENARIOS) {
@@ -1201,6 +1322,7 @@ for (const scenario of SCENARIOS) {
   });
   const got = describe(now);
   const problems = checkExpected(got, scenario.expect);
+  if (scenario.expectResult) problems.push(...scenario.expectResult(now.result));
   if (scenario.expectStats) problems.push(...scenario.expectStats(now.stats));
   line(`\n  CURRENT ENGINE  ${problems.length === 0 ? "PASS" : "FAIL"}`);
   line(`    returned  : ${got.title}`);

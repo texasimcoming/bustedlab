@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import { loadLeaderboard } from "@/lib/leaderboard-client";
 import { TOAST_FIRST_NAMES } from "@/content/toast-names";
+import { REAL_FINDS } from "@/content/real-finds";
 
 // ════════════════════════════════════════════════════════════════
 // THE EXIT CONDITION.
@@ -95,6 +96,14 @@ const ACTIONS = [
   "scanned a beauty device",
 ];
 
+// Real verdicts from our own test scans take every third turn from the first
+// day: a product and its two prices, never a person.
+const TEST_FINDINGS: Finding[] = REAL_FINDS.map(f => ({
+  headline: f.name,
+  detail: `Our test scan: asked $${f.asked.toFixed(2)}, found at $${f.found.toFixed(2)}`,
+}));
+const TEST_EVERY = 3;
+
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -112,6 +121,8 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
   const [current, setCurrent] = useState(generate);
   const [findings, setFindings] = useState<Finding[]>([]);
   const [findingIndex, setFindingIndex] = useState(0);
+  const [testFinding, setTestFinding] = useState<Finding | null>(null);
+  const turn = useRef(0);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const scansEnough = (telemetry?.totalScans || 0) >= REAL_MODE_MIN_SCANS;
@@ -145,7 +156,13 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
 
     const show = () => {
       if (usingRealFindings) setFindingIndex(i => (i + 1) % findings.length);
-      else setCurrent(generate());
+      else {
+        // Second, fifth, eighth: early enough that a short visit sees one.
+        const n = turn.current++;
+        const real = TEST_FINDINGS.length > 0 && n % TEST_EVERY === 1;
+        setTestFinding(real ? TEST_FINDINGS[Math.floor(n / TEST_EVERY) % TEST_FINDINGS.length] : null);
+        if (!real) setCurrent(generate());
+      }
       setVisible(true);
       hideTimer.current = setTimeout(() => setVisible(false), 4200);
       // Next toast at a random 14-26s interval, so no fixed cadence
@@ -167,8 +184,8 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
 
   if (!visible) return null;
 
-  if (usingRealFindings) {
-    const finding = findings[findingIndex % findings.length];
+  const finding = usingRealFindings ? findings[findingIndex % findings.length] : testFinding;
+  if (finding) {
     return (
       <div className="toast" style={{ maxWidth: "300px" }}>
         <div style={{

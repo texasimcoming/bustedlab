@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { scanProduct, scanProductUrl, buildShippingNote, type ScanResult } from "@/lib/scan";
-import { resignProxyPath } from "@/lib/image-proxy";
+import { proxyImagePath, resignProxyPath } from "@/lib/image-proxy";
 import {
   freeScansRemaining,
   getTotalScans,
@@ -27,7 +27,8 @@ import { recordScanCost, recordScanFailure, scanCostFacts, type FailureReason } 
 import { countCompletedScan } from "@/lib/scan-counters";
 import { withAffiliateLink } from "@/lib/affiliate";
 import { isEvaluationRequest, logEvaluationUse } from "@/lib/eval-log";
-import { summarizeTrace, type ScanTrace } from "@/lib/scan-trace";
+import { summarizeTrace, type ScanTrace, type TraceStep } from "@/lib/scan-trace";
+import { liveEventOf } from "@/lib/live-events";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import crypto from "crypto";
@@ -251,13 +252,7 @@ async function incompleteScan(
     { status: 502, headers: { "Cache-Control": "no-store" } }
   );
   if (issueBrowserId) {
-    response.cookies.set("bl_bid", newBrowserId(), {
-      maxAge: 60 * 60 * 24 * 30,
-      httpOnly: true,
-      sameSite: "lax",
-      secure: true,
-      path: "/",
-    });
+    response.cookies.set("bl_bid", newBrowserId(), BROWSER_COOKIE);
   }
   return response;
 }
@@ -283,8 +278,79 @@ async function incompleteScan(
 // by POST /api/eval/purge.
 // ════════════════════════════════════════════════════════════════
 
-// POST — run scan
+// ════════════════════════════════════════════════════════════════
+// THE LIVE SCAN. A browser that asks for application/x-ndjson watches the
+// scan as it happens: one JSON line per event (src/lib/live-events.ts), then
+// one last line, {"t":"done","status":..,"body":..}, holding exactly what
+// the plain request would have answered.
+//
+// Nothing about the scan differs: the same handler runs, with the same
+// limits, counters, cache and ledger write. The stream only opens once the
+// engine reports its first step, so every refusal (paywall, burst limit, bad
+// upload) and every answer served from the cache is still an ordinary
+// response with its own status code, and a client that does not ask for the
+// stream gets what it always got.
+// ════════════════════════════════════════════════════════════════
+const LIVE_TYPE = "application/x-ndjson";
+
 export async function POST(req: NextRequest) {
+  if (!(req.headers.get("accept") || "").includes(LIVE_TYPE) || isEvaluationRequest(req)) return runScanRequest(req);
+
+  const encoder = new TextEncoder();
+  let controller: ReadableStreamDefaultController<Uint8Array> | null = null;
+  let open = true;
+  const stream = new ReadableStream<Uint8Array>({
+    start(c) { controller = c; },
+    // The visitor left. The scan finishes on its own, as it does when a
+    // plain request is dropped, and its answer is cached for a retry.
+    cancel() { open = false; },
+  });
+  const send = (line: unknown) => {
+    if (!open) return;
+    try {
+      controller?.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
+    } catch {
+      open = false;
+    }
+  };
+
+  let begun!: () => void;
+  const firstEvent = new Promise<"live">(resolve => { begun = () => resolve("live"); });
+  const answer = runScanRequest(req, step => {
+    const event = liveEventOf(step, proxyImagePath);
+    if (!event) return;
+    send(event);
+    begun();
+  });
+  const first = await Promise.race([firstEvent, answer]);
+  if (first !== "live") return first;
+
+  const headers = new Headers({
+    "Content-Type": `${LIVE_TYPE}; charset=utf-8`,
+    // no-transform keeps any proxy from holding lines back to compress them.
+    "Cache-Control": "no-store, no-transform",
+    "X-Accel-Buffering": "no",
+  });
+  const response = new NextResponse(stream, { status: 200, headers });
+  // The answer's own Set-Cookie arrives after these headers are gone, so a
+  // browser without an id is given one here instead.
+  if (!(await getBrowserId(req))) response.cookies.set("bl_bid", newBrowserId(), BROWSER_COOKIE);
+
+  void answer
+    .then(async res => send({ t: "done", status: res.status, body: await res.json().catch(() => null) }))
+    .catch(() => send({ t: "done", status: 502, body: { error: "scan_incomplete", message: INCOMPLETE_MESSAGE } }))
+    .finally(() => {
+      if (!open) return;
+      open = false;
+      try { controller?.close(); } catch { /* already closed by the reader */ }
+    });
+  return response;
+}
+
+const BROWSER_COOKIE = { maxAge: 60 * 60 * 24 * 30, httpOnly: true, sameSite: "lax", secure: true, path: "/" } as const;
+
+// POST — run scan
+async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => void): Promise<NextResponse> {
   const started = Date.now();
   const ip = getClientIp(req);
   const { email, isPaid } = await resolveAccess(req);
@@ -331,7 +397,7 @@ export async function POST(req: NextRequest) {
     // Every scan's trace is kept: an evaluation scan returns it, and a
     // visitor's uncached scan is counted from it (what it cost, and the Lens
     // escalation; see recordScanCost in analytics.ts).
-    const hooks = { onTrace: (t: ScanTrace) => { trace = t; } };
+    const hooks = { onTrace: (t: ScanTrace) => { trace = t; }, onStep };
     let scannedIntent: string | undefined;
 
     if (contentType.includes("application/json")) {
@@ -379,6 +445,9 @@ export async function POST(req: NextRequest) {
           ...cached.sourceProduct,
           imageUrl: resignProxyPath(cached.sourceProduct?.imageUrl || ""),
         },
+        ...(cached.evidence ? {
+          evidence: { ...cached.evidence, rejected: cached.evidence.rejected.map(x => ({ ...x, img: resignProxyPath(x.img) })) },
+        } : {}),
         shippingNote: buildShippingNote(cached.sourceProduct?.productUrl || "", country),
       };
     } else {
@@ -492,13 +561,7 @@ export async function POST(req: NextRequest) {
       ...(evaluation ? { evaluation: { cached: servedFromCache, ms: Date.now() - started, trace: summary } } : {}),
     });
     if (!browserId) {
-      response.cookies.set("bl_bid", newBrowserId(), {
-        maxAge: 60 * 60 * 24 * 30,
-        httpOnly: true,
-        sameSite: "lax",
-        secure: true,
-        path: "/",
-      });
+      response.cookies.set("bl_bid", newBrowserId(), BROWSER_COOKIE);
     }
     return response;
   } catch (err) {

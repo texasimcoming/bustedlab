@@ -106,12 +106,16 @@ export interface ScanTrace {
   calls: ModelCallRecord[];
   searches: SearchCallRecord[];
   steps: TraceStep[];
+  /** Called with each step as it happens, for the live scan screen (live-events.ts). */
+  onStep?: (step: TraceStep) => void;
 }
 
 const traces = new AsyncLocalStorage<ScanTrace>();
 
-export async function runTraced<T>(fn: () => Promise<T>): Promise<{ value: T; failures: ProviderFailure[]; trace: ScanTrace }> {
-  const trace: ScanTrace = { startedAt: Date.now(), failures: [], calls: [], searches: [], steps: [] };
+export async function runTraced<T>(
+  fn: () => Promise<T>, onStep?: (step: TraceStep) => void
+): Promise<{ value: T; failures: ProviderFailure[]; trace: ScanTrace }> {
+  const trace: ScanTrace = { startedAt: Date.now(), failures: [], calls: [], searches: [], steps: [], onStep };
   const value = await traces.run(trace, fn);
   return { value, failures: trace.failures, trace };
 }
@@ -144,8 +148,25 @@ export function noteSearchCredits(provider: string, credits: unknown): void {
 /** Notes a decision for the evaluation trace. Bounded, and never an image. */
 export function traceStep(step: string, data: Record<string, unknown> = {}): void {
   const trace = traces.getStore();
-  if (!trace || trace.steps.length >= 60) return;
-  trace.steps.push({ step, at: Date.now() - trace.startedAt, ...data });
+  if (!trace) return;
+  const entry = { step, at: Date.now() - trace.startedAt, ...data };
+  if (trace.steps.length < 60) trace.steps.push(entry);
+  tell(trace, entry);
+}
+
+/** A moment worth showing as it starts, which decides nothing and is not recorded. */
+export function liveStep(step: string, data: Record<string, unknown> = {}): void {
+  const trace = traces.getStore();
+  if (trace?.onStep) tell(trace, { step, at: Date.now() - trace.startedAt, ...data });
+}
+
+/** The scan never waits for, or fails on, whoever is watching it. */
+function tell(trace: ScanTrace, entry: TraceStep): void {
+  try {
+    trace.onStep?.(entry);
+  } catch {
+    /* the watcher left */
+  }
 }
 
 /**
