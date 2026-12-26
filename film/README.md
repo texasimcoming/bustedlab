@@ -10,6 +10,7 @@ A 73.5 second film: a 2.39:1 picture inside a 1920x1080 frame, with every subtit
 - `feed_models.py`, `feed_products.py`, `feed_strip.py`, `feed_ui.mjs` the invented shopping feed on the phone at the start. It copies no real app; the 3D products in it are CC0, from Poly Haven.
 - `photo.py`, `shot0.py`, `shot10.py` the hand that holds the phone. It is one picture (`pictures/hand.jpg`, supplied by the owner and not stored here); the phone and the screens in it are ours, matched to it to a third of a pixel, and the sleeve is carried on past the edge of the picture. `shot0.py` puts it in the room from `plate.py` with the feed running; `shot10.py` is the scan.
 - `her.py`, `patch.py` the person in the hall (`pictures/woman.jpg`, supplied by the owner and not stored here): cut out, lit like the hall and stood in the finished frames of shots 2, 8, 11 and 12, so that only the part of the frame around her is rendered again. The two cut-out models are IS-Net and U2-Net (human), from the rembg project.
+- `clean.py` hides two helper lights that were mirrored in the polished stone behind $4.30 and $18.69, and renders only the stone again.
 - `phone_bars.mjs` the clock, signal and battery on the phone. The phone is a generic one: no maker's logo.
 - `web.py`, `hero.py`, `tower.py` make the website's own files from the same scenes: the caption track and cover, the phone in the first screen (`src/components/HeroScan.tsx`), and the tower that follows the scroll (`src/components/PriceTower.tsx`).
 - `shot_ui.mjs` captures the site's own verdict card for the phone shot.
