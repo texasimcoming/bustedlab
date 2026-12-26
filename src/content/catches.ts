@@ -11,8 +11,6 @@
 export const REAL_CATCHES_MINIMUM = 8;
 
 export interface IllustrativeCatch {
-  /** Category glyph: see src/components/CategoryGlyph.tsx. */
-  icon: string;
   /** Category name shown in bold. */
   c: string;
   /** The asking price, struck through. */
@@ -22,14 +20,14 @@ export interface IllustrativeCatch {
 }
 
 export const ILLUSTRATIVE_CATCHES: IllustrativeCatch[] = [
-  { icon: "beauty", c: "Beauty", x: "$68 serum", r: "$7.80 real" },
-  { icon: "accessories", c: "Accessories", x: "$95 watch", r: "$8.20 real" },
-  { icon: "fitness", c: "Fitness", x: "$120 set", r: "$14.80 real" },
-  { icon: "home", c: "Home", x: "$85 diffuser", r: "$9.40 real" },
-  { icon: "fashion", c: "Fashion", x: "$110 dress", r: "$18.60 real" },
-  { icon: "pet", c: "Pet products", x: "$55 feeder", r: "$6.90 real" },
-  { icon: "tech", c: "Tech gadgets", x: "$89 massage gun", r: "$12.40 real" },
-  { icon: "skincare", c: "Skincare", x: "$140 LED device", r: "$16.80 real" },
+  { c: "Beauty", x: "$68 serum", r: "$7.80 real" },
+  { c: "Accessories", x: "$95 watch", r: "$8.20 real" },
+  { c: "Fitness", x: "$120 set", r: "$14.80 real" },
+  { c: "Home", x: "$85 diffuser", r: "$9.40 real" },
+  { c: "Fashion", x: "$110 dress", r: "$18.60 real" },
+  { c: "Pet products", x: "$55 feeder", r: "$6.90 real" },
+  { c: "Tech gadgets", x: "$89 massage gun", r: "$12.40 real" },
+  { c: "Skincare", x: "$140 LED device", r: "$16.80 real" },
 ];
 
 /**

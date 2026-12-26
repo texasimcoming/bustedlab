@@ -16,6 +16,7 @@ const ScanningScreen = dynamic(loadScanningScreen, { ssr: false, loading: BlankS
 const ResultsPage = dynamic(loadResultsPage, { ssr: false, loading: BlankScreen });
 import PaywallModal from "@/components/PaywallModal";
 import LiveToast from "@/components/LiveToast";
+import RuleDial from "@/components/RuleDial";
 import WhatWeCatch from "@/components/WhatWeCatch";
 import { REACTIONS } from "@/content/reactions";
 import { loadLemonJs, openLemonOverlay } from "@/lib/lemon-overlay";
@@ -26,7 +27,6 @@ import PriceTower from "@/components/PriceTower";
 import SoundToggle from "@/components/SoundToggle";
 import Leaderboards from "@/components/Leaderboards";
 import type { CardMode, MatchConfidence, VerdictType } from "@/components/VerdictCard";
-import { CLASSIFICATION_RULES } from "@/lib/verdict";
 import { QUESTIONS } from "@/content/questions";
 import { armAudio } from "@/lib/sound";
 import { track } from "@/lib/track";
@@ -88,13 +88,6 @@ function useScrollReveal() {
 // pre-justified before anyone saw it, and anyone who wants to check the math
 // can. The strings are generated from the same constants calculateVerdict()
 // uses, so the published rules cannot drift from the applied ones.
-
-const TONE_COLOR: Record<string, string> = {
-  red: "var(--red)",
-  yellow: "var(--yellow)",
-  green: "var(--green)",
-  muted: "var(--text-3)",
-};
 
 // Floor under the scan counter, and a floor is precisely what it is: the
 // displayed figure is max(baseline, real count), not baseline + real count.
@@ -985,32 +978,22 @@ export default function Home() {
         {REACTIONS.illustrative && <p className="fine">Illustrative reactions.</p>}
       </section>
 
-      {/* ═══ CLASSIFICATION RULES ═══ */}
-      <section className="band split rules-split reveal">
-        <div className="split-words">
-          <h2 className="h-big">The rules are public</h2>
-          <p className="lede">
-            Every verdict is produced by these thresholds and nothing else. No manual review. No exceptions.
-          </p>
-        </div>
-        <dl className="rules">
-          {CLASSIFICATION_RULES.map(c => (
-            <div key={c.label} className="rule" style={{ "--tone": TONE_COLOR[c.tone] } as React.CSSProperties}>
-              <dt className="rule-label">{c.label}</dt>
-              <dd className="rule-text">{c.rule}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      {/* ═══ THE RULES ═══ */}
+      <RuleDial />
 
-      {/* ═══ UPGRADE CTA ═══
-          The price is set in plain white on a quiet surface, with one line of
-          light along the top edge: no red anywhere near the $4.99, no badge,
-          no countdown. The calm is the point at the moment someone pays. */}
-      <section className="band reveal" id="price">
-        <div className="offer">
-          <h2 className="offer-line">Checking costs <span className="tnum">$4.99</span>. Once.</h2>
-          <p className="offer-terms">Unlimited scans. No subscription.</p>
+      {/* ═══ THE OFFER ═══
+          The film's own picture of the price: a white block a person can
+          stand next to. It carries the $4.99, so the words beside it do not
+          say it again. No badge, no countdown: the calm is the point at the
+          moment someone pays. */}
+      <section className="offer" id="price">
+        <picture className="offer-scene">
+          <source media="(min-width: 900px)" srcSet="/film/offer-v1-wide.webp" width={1590} height={1206} />
+          <img src="/film/offer-v1-tall.webp" width={820} height={1108} alt="A person standing beside a white block marked $4.99" loading="lazy" decoding="async" />
+        </picture>
+        <div className="offer-words reveal">
+          <h2 className="offer-line">One payment. Unlimited scans.</h2>
+          <p className="offer-terms">No subscription. Nothing to cancel.</p>
           <button onClick={handleCheckout} onPointerEnter={warmCheckout} onPointerDown={warmCheckout} onFocus={warmCheckout} disabled={!checkoutAvailable} className="btn-primary offer-buy">
             {checkoutAvailable ? "Get unlimited access" : "Checkout offline"}
           </button>

@@ -488,21 +488,62 @@ img[src^="data:image/gif"][width="1"][height="1"] { display: inline; }
 .stat-v{font-size:clamp(24px,6.6vw,60px);font-weight:720;letter-spacing:-0.045em;line-height:1;color:var(--text)}
 .stat-l{font-size:12.5px;color:var(--text-3);margin-top:9px;line-height:1.35}
 
-.catches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:26px}
+/* ═══ WHAT WE CATCH ═══
+   WhatWeCatch.tsx. One scale for all eight: --ask is a price as a share of
+   the tallest one, --part is how much of it the source price is. --cut is
+   where the line has got to. On a phone the prices lie down. */
+@property --cut{syntax:'<number>';inherits:true;initial-value:0}
+.sky{--cut:0;list-style:none;position:relative;display:grid;gap:22px;margin:34px 0 0;padding:0;transition:--cut 2.6s cubic-bezier(0.62,0,0.24,1) 0.35s}
+.sky[data-cut]{--cut:1}
+.sky li>div,.sky li>a{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;column-gap:12px;color:inherit;text-decoration:none}
+.sky-name{font-size:15px;font-weight:600;letter-spacing:-0.01em;color:var(--text);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sky-asked{font-size:13.5px;color:var(--text-2)}
+.sky-asked s{text-decoration-color:var(--red);text-decoration-thickness:1.5px}
+.sky-src{font-size:14.5px;font-weight:650;color:#2ee6b0;opacity:calc((var(--cut) - 0.8) * 5)}
+.sky-bar{grid-column:1 / -1;grid-row:2;display:block;height:20px;margin-top:9px}
+.sky-body{position:relative;display:block;height:100%;width:calc(var(--ask) * 100%);min-width:4px}
+.sky-body i{position:absolute;inset:0;border-radius:3px}
+.sky-ghost{border:1px solid rgba(255,255,255,0.13)}
+.sky-story{background:linear-gradient(180deg,#5d596b,#302d3a 46%,#1d1b25);box-shadow:inset 0 1px 0 rgba(255,255,255,0.3);clip-path:inset(0 calc((1 - (1 - var(--cut)) / var(--ask)) * 100%) 0 0)}
+.sky-real{right:auto !important;width:calc(var(--part) * 100%);background:linear-gradient(180deg,#7dffd9,#2ee6b0 40%,#16b98a);opacity:var(--cut);box-shadow:0 0 26px rgba(46,230,176,calc(var(--cut) * 0.55))}
+.sky-gap{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--text-2);white-space:nowrap;opacity:calc((var(--cut) - 0.9) * 10)}
+.sky-gap small{font-size:11px;font-weight:450;margin-left:4px;color:var(--text-3)}
+.sky-line{position:absolute;top:-8px;bottom:-8px;width:2px;left:calc((1 - var(--cut)) * 100%);background:linear-gradient(180deg,transparent,#ff8a95 12%,#fff 50%,#ff8a95 88%,transparent);box-shadow:0 0 16px 2px rgba(255,77,94,0.9);opacity:calc(var(--cut) * 12 * (1 - var(--cut)));pointer-events:none}
+
+/* ═══ THE RULES ═══ RuleDial.tsx. --tone is the verdict's own colour. */
+.dial{position:relative;margin-top:38px}
+.dial-say{font-size:17px;line-height:1.5;color:var(--text-2)}
+.dial-say b{font-weight:650;color:var(--text)}
+.dial-verdict{font-size:clamp(50px,14.6vw,190px);font-weight:780;letter-spacing:-0.06em;line-height:0.94;white-space:nowrap;color:var(--tone);text-shadow:0 0 0.5em color-mix(in srgb,var(--tone) 42%,transparent);margin:16px 0 20px -0.04em;transition:color 0.25s,text-shadow 0.25s}
+.dial-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin:0;background:none;cursor:grab;touch-action:pan-y}
+.dial-range:active{cursor:grabbing}
+.dial-range::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--track)}
+.dial-range::-moz-range-track{height:6px;border-radius:6px;background:var(--track)}
+.dial-range::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-14px;border-radius:50%;background:var(--lumen);border:5px solid #050409;box-shadow:0 0 0 2px var(--tone),0 0 30px color-mix(in srgb,var(--tone) 75%,transparent)}
+.dial-range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--lumen);border:5px solid #050409;box-shadow:0 0 0 2px var(--tone),0 0 30px color-mix(in srgb,var(--tone) 75%,transparent)}
+.dial-range:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px;border-radius:12px}
+.dial-math{display:flex;justify-content:space-between;font-size:15px;color:var(--text-2);margin-top:4px}
+.rules{margin-top:40px;border-top:1px solid var(--border-mid)}
+.rule{padding:17px 0;border-bottom:1px solid var(--border)}
+.rule-label{font-weight:700;font-size:17px;letter-spacing:-0.01em;color:var(--text-3);margin-bottom:4px;transition:color 0.25s}
+.rule-text{font-size:14.5px;color:var(--text-3);line-height:1.5;transition:color 0.25s}
+.rule[data-on] .rule-label{color:var(--tone)}
+.rule[data-on] .rule-text{color:var(--text)}
+
 .quotes{display:grid;gap:30px;margin-top:30px}
 .quote{margin:0;padding-top:20px;border-top:1px solid var(--border-mid)}
 .quote blockquote{font-size:21px;font-weight:550;letter-spacing:-0.02em;line-height:1.32;color:var(--text);text-wrap:pretty}
 .quote figcaption{font-size:13.5px;color:var(--text-3);margin-top:12px}
 
-.rules{border-top:1px solid var(--border-mid)}
-.rule{padding:18px 0;border-bottom:1px solid var(--border)}
-.rule-label{font-weight:750;font-size:19px;letter-spacing:-0.01em;color:var(--tone);margin-bottom:4px}
-.rule-text{font-size:14.5px;color:var(--text-2);line-height:1.5}
 
-.offer{position:relative;overflow:hidden;border-radius:28px;padding:56px 22px 40px;text-align:center;background:radial-gradient(80% 80% at 50% 0%,rgba(138,111,240,0.2),transparent 72%),var(--bg-card);border:1px solid rgba(169,147,255,0.22);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 40px 120px -50px rgba(110,82,217,0.7)}
-.offer::before{content:'';position:absolute;top:0;left:18%;right:18%;height:1px;background:linear-gradient(90deg,transparent,rgba(239,233,255,0.95),transparent)}
-.offer-line{font-size:clamp(38px,10.6vw,84px);font-weight:740;letter-spacing:-0.05em;line-height:1;margin:16px 0 18px;text-wrap:balance}
-.offer-terms{font-size:15px;color:var(--text-2);margin-bottom:28px}
+/* The offer is a place, edge to edge: the picture on one side, the words in
+   its empty dark. Its edges are masked away, so there is no frame to see. */
+.offer{position:relative;margin:0 0 104px;scroll-margin-top:20px;text-align:center}
+.offer-scene{display:block}
+.offer-scene img{display:block;width:100%;height:min(112vw,66svh);object-fit:cover;object-position:50% 92%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22% 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22% 82%,transparent)}
+.offer-words{position:relative;padding:4px 20px 0}
+.offer-line{font-size:clamp(36px,10.4vw,78px);font-weight:740;letter-spacing:-0.05em;line-height:1;margin:0 0 16px;text-wrap:balance}
+.offer-terms{font-size:17px;color:var(--text-2);margin-bottom:26px}
 .offer-buy{padding:17px 36px;border-radius:16px;font-size:17px;min-width:min(100%,280px)}
 .offer-free{font-size:14px;margin-top:14px;display:inline-block}
 
@@ -594,7 +635,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
   .film-controls{padding:44px 14px 8px}
   .film:fullscreen{padding:0}
 }
-@media (prefers-reduced-motion: reduce){ .film-cover,.film-go{transition:none} .film-end{animation:none} }
+@media (prefers-reduced-motion: reduce){ .sky{transition:none} .film-cover,.film-go{transition:none} .film-end{animation:none} }
 
 /* Wide screens: the claim and the action on the left, the instrument on
    the right, all above the fold. */
@@ -632,7 +673,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
   .band { padding: 0 32px; margin-bottom: 176px; }
   .h-big { line-height: 1; }
   .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 88px; align-items: center; }
-  .rules-split, .questions { align-items: start; }
+  .questions { align-items: start; }
   .how { margin-top: 90px; margin-bottom: 190px; }
   .lede { font-size: 19px; }
   .tower { height: 340vh; margin-bottom: 140px; }
@@ -646,11 +687,31 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
   .tower-beat[data-n="2"] { top: 42%; }
   .stat { padding: 46px 12px 42px; }
   .stat-l { font-size: 15px; margin-top: 14px; }
-  .catches { grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 44px; }
+  /* The prices stand up: the same eight, on a floor. */
+  .sky { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0 clamp(16px, 1.9vw, 26px); margin-top: 64px; }
+  .sky li > div, .sky li > a { display: flex; flex-direction: column; }
+  .sky-bar { order: 1; height: 440px; width: 100%; margin: 0 0 20px; display: flex; align-items: flex-end; }
+  .sky-name { order: 2; font-size: 16px; } .sky-asked { order: 3; font-size: clamp(11.5px, 1.05vw, 14px); margin-top: 5px; white-space: nowrap; } .sky-src { order: 4; font-size: 17px; margin-top: 3px; }
+  .sky-body { width: 100%; height: calc(var(--ask) * 100%); }
+  .sky-story { background: linear-gradient(90deg, #6d697b, #35323f 9%, #24222c 72%, #15141b); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4); clip-path: inset(calc((1 - (1 - var(--cut)) / var(--ask)) * 100%) 0 0 0); }
+  .sky-real { top: auto !important; width: 100%; height: calc(var(--part) * 100%); }
+  .sky-gap { right: auto; left: 0; width: 100%; top: 14px; transform: none; text-align: center; font-size: 17px; color: var(--text); }
+  .sky-gap small { display: block; margin: 2px 0 0; font-size: 12.5px; }
+  .sky-line { left: -40px; right: -40px; bottom: auto; width: auto; height: 2px; top: calc(var(--cut) * 440px); background: linear-gradient(90deg, transparent, #ff8a95 12%, #fff 50%, #ff8a95 88%, transparent); }
+  .dial { margin-top: 64px; }
+  .dial-say { font-size: 24px; }
+  .dial-verdict { margin: 18px 0 30px -0.04em; }
+  .dial-math { font-size: 18px; }
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 34px; margin-top: 60px; }
+  .rule { border-bottom: 0; padding: 22px 0 0; }
   .quotes { grid-template-columns: repeat(3, 1fr); gap: 44px; margin-top: 52px; }
   .quote blockquote { font-size: 25px; }
-  .rule { display: grid; grid-template-columns: 215px 1fr; gap: 20px; align-items: baseline; padding: 22px 0; }
-  .offer { padding: 104px 32px 84px; }
+  .offer { height: min(960px, 100svh); min-height: 640px; margin-bottom: 176px; text-align: left; }
+  .offer-scene img { height: calc(min(960px, 100svh) - 62px); min-height: 578px; object-position: 0% 100%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 20% 86%, transparent), linear-gradient(90deg, transparent, #000 12% 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 20% 86%, transparent), linear-gradient(90deg, transparent, #000 12% 80%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .offer-words { position: absolute; top: 50%; left: 50%; width: min(46vw, 640px); padding: 0; transform: translateY(-50%); }
+  .offer-line { font-size: clamp(40px, 5.4vw, 78px); }
+  .offer-words.reveal-armed:not(.visible) { transform: translateY(calc(-50% + 12px)); }
+  .offer-words.visible { transform: translateY(-50%); }
   .questions summary { font-size: 19px; padding: 22px 0; }
 }
 

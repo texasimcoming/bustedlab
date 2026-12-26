@@ -420,31 +420,70 @@ def s12(n):
     camera(cam,n)
 
 # ---------- the mark ----------
-@shot(120,20)
+@shot(234,14)
 def s9(n):
-    sc=reset(); 
+    """The same city, still climbing. From high enough the prices that were left standing are the mark:
+    the red line opens from the middle, as it did in the first second, and what it passes tells you what it is."""
+    sc=reset(); K=10; sc.world.mist_settings.start=20; sc.world.mist_settings.depth=400
     def bez(p0,p1,p2,p3,k=28): return [tuple((1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d for a,b,c,d in zip(p0,p1,p2,p3)) for t in [i/k for i in range(1,k+1)]]
     outer=[(128,88),(128,312),(240,312)]+bez((240,312),(296,312),(326,280),(326,252))+bez((326,252),(326,228),(310,208),(286,200))+bez((286,200),(306,192),(318,174),(318,152))+bez((318,152),(318,122),(294,88),(244,88))
     h1=[(164,108),(240,108)]+bez((240,108),(278,108),(296,126),(296,152))+bez((296,152),(296,178),(278,192),(240,192))+[(164,192)]
     h2=[(164,212),(246,212)]+bez((246,212),(288,212),(304,230),(304,252))+bez((304,252),(304,274),(286,292),(246,292))+[(164,292)]
-    tf=lambda p:((p[0]-223)/80,-(p[1]-200)/80,0)
-    def curve(name,polys,m,ext=0,bev=0,fill=True):
-        c=bpy.data.curves.new(name,'CURVE'); c.dimensions='2D' if fill else '3D'; c.extrude=ext; c.bevel_depth=bev; c.bevel_resolution=2
-        if fill: c.fill_mode='BOTH'
-        for P in polys:
-            s=c.splines.new('POLY'); s.points.add(len(P)-1); s.use_cyclic_u=True
-            for i,p in enumerate(P): s.points[i].co=(*tf(p),1)
-        o=bpy.data.objects.new(name,c); c.materials.append(m); o.rotation_euler=(math.pi/2,0,0); return link(o)
-    gm,_,_=mat('bglass',color=(.21,.10,.60),rough=.16,metal=.55,coat=1,coat_rough=.04,ior=1.5)
-    B=curve('B',[outer,h1,h2],gm,.22,.012); wm,we=emis('edge',LUM,0,False); E1=curve('e',[outer],wm,0,.008,False); E1.location.y=-.236; E2=curve('e2',[h1,h2],wm,0,.004,False); E2.location.y=-.236
-    key(we.inputs[1],'default_value',lambda t:5.5*ss(.7,1.6,t),n)
-    k=area('l1',(-5,-3,4),(0,0,0),(1,6),0,(1,.96,.94)); key(k.data,'energy',lambda t:520*ss(.2,1.8,t),n); key(k,'location',lambda t:(-5+.9*t,-3,4),n)
-    k2=area('l2',(4,2.5,1),(0,0,0),(1,6),0,(.5,.36,1)); key(k2.data,'energy',lambda t:700*ss(.0,1.2,t),n)
-    lm,le=emis('beam',(1,.10,.12),0,False); ln=box('beam',(1,.02,.02),(0,-.30,0),lm)
-    key(ln,'scale',lambda t:(max(.001,3.75*ss(.25,.85,t)),1,1),n); key(le.inputs[1],'default_value',lambda t:60*ss(.2,.35,t)*(1+1.5*math.exp(-((t-.85)/.12)**2)),n)
-    r=area('rl',(0,-.7,0),(0,0,0),(3.4,.04),0,RED); key(r.data,'energy',lambda t:30*ss(.25,.85,t),n)
+    tf=lambda P:np.array([((x-223)/80*K,-(y-200)/80*K) for x,y in P])
+    def inside(P,x,y):
+        P=tf(P); c=np.zeros(x.shape,bool)
+        for (x0,y0),(x1,y1) in zip(P,np.roll(P,-1,0)):
+            if y0!=y1: c^=((y0>y)!=(y1>y))&(x<(x1-x0)*(y-y0)/(y1-y0)+x0)
+        return c
+    rng=np.random.default_rng(9); p=.75; gx,gy=np.meshgrid(np.arange(-82,82,p),np.arange(-52,40,p),indexing='ij'); gx=gx.ravel(); gy=gy.ravel(); m=len(gx)
+    isb=inside(outer,gx,gy)&~inside(h1,gx,gy)&~inside(h2,gx,gy); w=np.where(isb,.62,rng.choice((.42,.52,.62),m)); hz=np.where(isb,rng.uniform(3.6,5.2,m),rng.uniform(.5,5.,m)); tall=~isb&(rng.random(m)<.07); hz[tall]=rng.uniform(6,14,tall.sum()); tall|=isb&(rng.random(m)<.07)
+    far=np.exp(-(gx/46)**2)*np.where(gy<-15,np.exp(-((gy+15)/5.5)**2),np.exp(-(np.maximum(gy-14,0)/16)**2)); on=(rng.random(m)<.60)&~tall; pre=rng.uniform(.25,1.,m)**1.5*far*on
+    br=np.where(isb,rng.uniform(.62,1.0,m)+(rng.random(m)<.10)*.9,pre)
+    c=np.array([(-1,-1),(1,-1),(1,1),(-1,1)]); xy=np.stack([gx,gy],1)[:,None]+c[None]*(w/2)[:,None,None]; V=np.concatenate([np.concatenate([xy,np.zeros((m,4,1))],2),np.concatenate([xy,np.repeat(hz[:,None,None],4,1)],2)],1).reshape(-1,3); b=np.arange(m)[:,None]*8
+    side=np.concatenate([b+np.array(q) for q in ((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))]); top=b+np.array((4,5,6,7)); st,_,_=mat('st',color=(.16,.155,.20),rough=.5,coat=.2)
+    # every top knows how bright it is, and whether it belongs to the mark
+    tm,nt,pr=mat('tops',color=(.07,.068,.09),rough=.5); N=nt.nodes; L=nt.links
+    def mt(op,*a):
+        q=N.new('ShaderNodeMath'); q.operation=op
+        for i,x in enumerate(a):
+            if isinstance(x,(int,float)): q.inputs[i].default_value=x
+            else: L.new(x,q.inputs[i])
+        return q.outputs[0]
+    at=N.new('ShaderNodeAttribute'); at.attribute_name='lit'; se=N.new('ShaderNodeSeparateColor'); L.new(at.outputs['Color'],se.inputs[0]); B_,I_,Q_=se.outputs   # its light once the line has passed, the mark or not, its light before
+    ge=N.new('ShaderNodeNewGeometry'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(ge.outputs['Position'],sp.inputs[0]); fr=N.new('ShaderNodeValue'); tv=N.new('ShaderNodeValue')
+    key(fr.outputs[0],'default_value',lambda t:-2.4+62*clamp((t-.22)/1.25)**1.7,n); key(tv.outputs[0],'default_value',lambda t:t,n)
+    d=mt('SUBTRACT',fr.outputs[0],mt('ABSOLUTE',sp.outputs[1])); ps=N.new('ShaderNodeMapRange'); ps.interpolation_type='SMOOTHSTEP'; L.new(d,ps.inputs[0]); ps.inputs[1].default_value=0; ps.inputs[2].default_value=2.6; P_=ps.outputs[0]
+    edge=mt('POWER',mt('MAXIMUM',mt('SUBTRACT',1,mt('ABSOLUTE',mt('DIVIDE',mt('SUBTRACT',d,.5),1.05))),0),2)
+    rad=mt('SQRT',mt('ADD',mt('POWER',sp.outputs[0],2),mt('POWER',sp.outputs[1],2))); wave=mt('POWER',mt('MULTIPLY_ADD',mt('SINE',mt('SUBTRACT',mt('MULTIPLY',rad,.16),mt('MULTIPLY',tv.outputs[0],1.9))),.5,.5),5)
+    shine=mt('MULTIPLY_ADD',mt('SINE',mt('SUBTRACT',mt('MULTIPLY',mt('ADD',sp.outputs[0],sp.outputs[1]),.20),mt('MULTIPLY',tv.outputs[0],1.5))),.30,1.)
+    city=mt('MULTIPLY',mt('SUBTRACT',1,mt('MULTIPLY',P_,mt('SUBTRACT',.86,mt('MULTIPLY',wave,.30)))),1.7); mark=mt('ADD',mt('MULTIPLY',mt('MULTIPLY',mt('SUBTRACT',1,P_),1.7),Q_),mt('MULTIPLY',mt('MULTIPLY',mt('MULTIPLY',P_,shine),2.5),B_))
+    stn=mt('ADD',mt('MULTIPLY',mt('MULTIPLY',mt('SUBTRACT',1,I_),city),B_),mt('MULTIPLY',I_,mark))
+    def mix(f,a,b_):
+        q=N.new('ShaderNodeMix'); q.data_type='RGBA'; L.new(f,q.inputs[0])
+        for i,v in ((6,a),(7,b_)): (setattr(q.inputs[i],'default_value',(*v,1)) if isinstance(v,tuple) else L.new(v,q.inputs[i]))
+        return q.outputs[2]
+    hot=mt('MULTIPLY',mt('MAXIMUM',mt('SUBTRACT',B_,.95),0),1.3); col=mix(mt('MULTIPLY',I_,P_),(.03,.80,.46),mix(hot,(.27,.155,1.),LUM)); e=N.new('ShaderNodeVectorMath'); e.operation='SCALE'; L.new(col,e.inputs[0]); L.new(stn,e.inputs['Scale'])
+    r=N.new('ShaderNodeVectorMath'); r.operation='SCALE'; r.inputs[0].default_value=RED; L.new(mt('MULTIPLY',edge,6.5),r.inputs['Scale']); s_=N.new('ShaderNodeVectorMath'); s_.operation='ADD'; L.new(e.outputs[0],s_.inputs[0]); L.new(r.outputs[0],s_.inputs[1]); L.new(s_.outputs[0],pr.inputs['Emission Color']); pr.inputs['Emission Strength'].default_value=1; tm.cycles.emission_sampling='NONE'
+    def mesh(name,F,mm,lit=None):
+        me=bpy.data.meshes.new(name); me.vertices.add(len(V)); me.vertices.foreach_set('co',V.astype('f').ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index',F.astype('i').ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start',np.arange(0,F.size,4,dtype='i')); me.update(calc_edges=True); me.materials.append(mm)
+        if lit is not None: a=me.attributes.new('lit','FLOAT_COLOR','CORNER'); a.data.foreach_set('color',np.repeat(lit,4,0).astype('f').ravel())
+        return link(bpy.data.objects.new(name,me))
+    mesh('sides',side,st); mesh('tops',top,tm,np.stack([br,isb*1.,pre,br*0+1],1))
+    fm,_,_=mat('fl',color=(.02,.02,.028),rough=.35); box('floor',(260,200,.2),(0,0,-.1),fm)
+    # the outline that makes it a mark and not only a shape
+    wm,we=emis('edge',LUM,0,False)
+    for Q in (outer,h1,h2):
+        cu=bpy.data.curves.new('e','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.085; cu.bevel_resolution=2; s=cu.splines.new('POLY'); T=tf(Q); s.points.add(len(T)-1); s.use_cyclic_u=True
+        for i,(x,y) in enumerate(T): s.points[i].co=(x,y,5.3,1)
+        o=bpy.data.objects.new('e',cu); cu.materials.append(wm); link(o)
+        for g,h in ((-1,True),(17,False)): o.hide_render=h; o.keyframe_insert('hide_render',frame=g)
+    key(we.inputs[1],'default_value',lambda t:5.5*ss(.58,1.6,t),n)
+    lm,le=emis('beam',(1,.10,.12),0,False); ln=box('beam',(K,.17,.17),(0,0,5.9),lm); key(ln,'scale',lambda t:(max(.001,3.75*ss(.25,.85,t)),1,1),n); key(le.inputs[1],'default_value',lambda t:60*ss(.2,.35,t)*(1+1.5*math.exp(-((t-.85)/.12)**2)),n)
+    r=area('rl',(0,0,9),(0,0,0),(34,.6),0,RED); key(r.data,'energy',lambda t:5200*ss(.25,.85,t),n)
+    k=area('moon',(-60,60,42),(0,-4,0),(90,16),90000,(.60,.55,1)); k2=area('rim',(95,10,34),(10,-6,0),(12,90),34000,(.50,.36,1))
     def cam(t):
-        e=eout(t/5.5,2); return dict(loc=(lerp(-3.4,0,e),lerp(-16.5,-19.2,e),lerp(-.9,0,e)),look=(0,0,0),lens=50,shift=-.062)
+        e=eout(t/1.9,3.2); a=math.radians(47*(1-ss(-.7,1.45,t))); D=lerp(62,186,e)+6*t/9.75
+        return dict(loc=(0,-D*math.sin(a)-.01,5+D*math.cos(a)),look=(0,0,5),lens=50,shift=-.062)
     camera(cam,n)
 def rrect(w,h,r,k=14):
     P=[]

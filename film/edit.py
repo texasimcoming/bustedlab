@@ -33,7 +33,7 @@ def frame(i,avail=None):
     elif s=='s0': o=shot0.shot(t)
     elif s=='s10': o=shot10.shot(t)*(ss(-.1,.35,t)*(1-ss(4.95,5.24,t)))
     else:
-        last=dict(s9=119).get(s,n-1); q=min(f,last); p=f'{FR}/{s}/{q:04d}.exr'
+        last=dict(s9=233).get(s,n-1); q=min(f,last); p=f'{FR}/{s}/{q:04d}.exr'
         if not os.path.exists(p): 
             c=[int(x[:4]) for x in os.listdir(f'{FR}/{s}')] if os.path.isdir(f'{FR}/{s}') else []
             if not c: return deliver(np.zeros((H,W,3),'u1'),T)
