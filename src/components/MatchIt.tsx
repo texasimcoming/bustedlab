@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
-import { matchRequest, type MatchProof } from "@/lib/match-request";
+import { counters, matchRequest, type CounterFacts, type MatchProof } from "@/lib/match-request";
 
 /**
  * MAKE THEM MATCH IT.
@@ -18,10 +18,11 @@ import { matchRequest, type MatchProof } from "@/lib/match-request";
  * price, the shop, the time it was checked, and the question. It only exists
  * for an exact match at an ordinary shop (match-request.ts).
  */
-export default function MatchIt({ proof, onClose }: { proof: MatchProof; onClose: () => void }) {
+export default function MatchIt({ proof, facts, onClose }: { proof: MatchProof; facts: CounterFacts; onClose: () => void }) {
   const shell = useRef<HTMLDivElement>(null);
   const [turned, setTurned] = useState(false);
-  const [writing, setWriting] = useState(false);
+  const [view, setView] = useState<"proof" | "write" | "argue">("proof");
+  const writing = view === "write";
   const [message, setMessage] = useState(() => matchRequest(proof));
   const [copied, setCopied] = useState(false);
   const [won, setWon] = useState<boolean | null>(null);
@@ -56,7 +57,7 @@ export default function MatchIt({ proof, onClose }: { proof: MatchProof; onClose
       setCopied(true);
     } catch { /* dismissed, or no clipboard: the text is there to select */ }
   };
-  const answer = (yes: boolean) => { setWon(yes); setWriting(false); setTurned(false); if (yes) track("match_won"); };
+  const answer = (yes: boolean) => { setWon(yes); setView("proof"); setTurned(false); if (yes) track("match_won"); };
 
   return (
     <div className="match" ref={shell} role="dialog" aria-modal="true" aria-label="Ask them to match it" tabIndex={-1} onKeyDown={onKey}>
@@ -67,6 +68,13 @@ export default function MatchIt({ proof, onClose }: { proof: MatchProof; onClose
             <textarea id="match-text" value={message} onChange={(e) => { setMessage(e.target.value); setCopied(false); }} rows={10} />
             <button type="button" className="match-send" onClick={send}>{copied ? "Copied" : "Send it"}</button>
           </>
+        ) : view === "argue" ? (
+          <>
+            <p className="match-same">If they argue.</p>
+            <dl className="match-argue">
+              {counters(proof, facts).map((c) => <div key={c.they}><dt>{c.they}</dt><dd>{c.you}</dd></div>)}
+            </dl>
+          </>
         ) : (
           <>
             <div className="match-top">
@@ -74,7 +82,7 @@ export default function MatchIt({ proof, onClose }: { proof: MatchProof; onClose
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {proof.image && <img src={proof.image} alt="" />}
               <div>
-                <p className="match-same">Same thing.</p>
+                <p className="match-same">{facts.samePhoto?.length ? "Same thing. Same photo." : "Same thing."}</p>
                 <p className="match-title">{proof.title}</p>
               </div>
             </div>
@@ -89,9 +97,11 @@ export default function MatchIt({ proof, onClose }: { proof: MatchProof; onClose
       <div className="match-tools">
         {won === null ? (
           <>
-            {!writing && <button type="button" className="match-turn" onClick={() => setTurned((t) => !t)}>{turned ? "Turn it back" : "Turn it to them"}</button>}
-            <button type="button" onClick={() => { setTurned(false); setWriting((w) => !w); }}>{writing ? "Show it instead" : "Write to them"}</button>
-            {proof.link && <a href={proof.link} target="_blank" rel="noopener noreferrer">Open the listing</a>}
+            {view === "proof" && <button type="button" className="match-turn" onClick={() => setTurned((t) => !t)}>{turned ? "Turn it back" : "Turn it to them"}</button>}
+            {(["argue", "write"] as const).map((v) => (
+              <button key={v} type="button" onClick={() => { setTurned(false); setView(view === v ? "proof" : v); }}>{view === v ? "The proof" : v === "argue" ? "If they argue" : "Write to them"}</button>
+            ))}
+            {proof.link && <a href={proof.link} target="_blank" rel="noopener noreferrer">Listing</a>}
           </>
         ) : (
           <p role="status">{won ? `${proof.saved} back in your pocket.` : "Then you know where to buy it."}</p>

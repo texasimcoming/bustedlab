@@ -56,9 +56,11 @@ export interface ScanEvidence {
   seconds: number;
   /** A few of the listings that were ruled out, and why. */
   rejected: (LiveItem & { why: string })[];
+  /** Other shops proven to use the scanned photo itself, cheapest first, with their prices in dollars. A shop another person scanned has no name here. */
+  samePhoto?: { site: string; price: number }[];
 }
 
-interface Traced { title?: string; source?: string; link?: string; image?: string; match?: string; tie?: string | null; guard?: string; why?: string }
+interface Traced { title?: string; source?: string; link?: string; image?: string; match?: string; tie?: string | null; guard?: string; why?: string; price?: number; own?: boolean }
 
 const MAX_SHOWN = 12;
 
@@ -71,7 +73,7 @@ function idOf(c: Traced): string {
 }
 
 /** The site a listing is on. A Google Shopping link is on Google's host, so the seller's name is used there. */
-function siteOf(c: Traced): string {
+export function siteOf(c: Traced): string {
   try {
     const host = new URL(c.link || "").hostname.toLowerCase().replace(/^www\./, "");
     if (!/(^|\.)google\./.test(host)) return host.slice(0, 40);
@@ -170,6 +172,11 @@ export function evidenceOf(steps: Step[], totalMs: number, sign: Sign): ScanEvid
   if (judged.size === 0) return null;
   const out = [...judged.values()].map(c => ({ c, j: judgementOf(c) })).filter(x => x.j.verdict !== "same");
   const matched = judged.get(winner);
+  // Every shop with this very photo: measured in this scan, or in an earlier
+  // one (photo-memory.ts). Never a model's opinion that two photos look alike.
+  const ladder = steps.findLast(s => s.step === "ladder")?.shops as { site?: unknown; price?: unknown }[] | undefined;
+  const shops = (Array.isArray(ladder) ? ladder : [])
+    .map(s => ({ site: String(s.site || ""), price: amount(s.price) ?? 0 })).filter(s => s.price > 0);
   return {
     listings: Math.max(listings, judged.size),
     sites: Math.max(siteCount, sites.size),
@@ -178,5 +185,6 @@ export function evidenceOf(steps: Step[], totalMs: number, sign: Sign): ScanEvid
     tie: matched && (matched.match === "exact" || matched.match === "likely") ? TIE_WORDS[String(matched.tie || "")] || "" : "",
     seconds: Math.max(1, Math.round(totalMs / 1000)),
     rejected: out.map(x => ({ ...itemOf(x.c, sign), why: x.j.why })).filter(x => x.img).slice(0, 6),
+    ...(shops.length > 0 && matched ? { samePhoto: shops.slice(0, 12) } : {}),
   };
 }

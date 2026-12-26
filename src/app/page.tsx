@@ -52,6 +52,7 @@ interface ScanResult {
   found: boolean;
   evidence?: ScanEvidence;
   scanId?: string | null;
+  remark?: string;
   mode: CardMode;
   matchConfidence: MatchConfidence;
   priceSource: "screenshot" | "estimated" | "shopping";

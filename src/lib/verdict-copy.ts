@@ -7,190 +7,17 @@
  * printed on somebody's card.
  */
 
+import { pickRemark, type VoiceFacts } from "./verdict-voice.ts";
+
 /** What the copy needs from a scan. VerdictCard's VerdictData satisfies it. */
-export interface CopyInput {
-  verdict: "HIGH_MARKUP" | "OVERPRICED" | "FAIR" | "UNVERIFIED";
-  retailPrice: number;
-  wholesalePrice: number;
-  markup: number;
-  savings: number;
-  productTitle: string;
-  platform?: string;
-  /** Typed in at a shelf: there is no ad to blame. */
-  priceTyped?: boolean;
+export interface CopyInput extends VoiceFacts {
+  /** The line chosen when the scan was answered. A record from before that has none. */
+  remark?: string;
 }
 
-// THE LINE. The one a person reads before deciding whether to screenshot it.
-//
-// Computed from the real numbers on every render, never a static template
-// dropped over any result. Three rules, and they are not stylistic:
-//
-//  1. EVERY message states the exact dollar gap, and no line repeats all three
-//     prices: the card already shows them above it. The percentage is the
-//     headline; the dollar figure is what a person feels. A card that omits
-//     it is a card that gets scrolled past.
-//  2. Sharp, human, funny, angry where anger is earned. This is the copy that
-//     travels. Clinical language is safe and gets zero reposts, and a verdict
-//     nobody shares is a verdict nobody sees. The Terms exist to hold exactly
-//     this: everything the Service outputs is framed there as editorial market
-//     analysis and opinion, which is what these lines are.
-//  3. Every claim stays anchored to something the engine actually measured.
-//     The scan found the same product listed elsewhere at a price and compared
-//     it to the asking price. So the copy says "it sells for $X", "available
-//     at $X", "the market says $X" rather than "they paid $X for it" - the
-//     first is an unarguable observation about a public listing, the second is
-//     an assertion about a business's internal costs that no scan can see.
-//     The measured version is not softer. It is harder, because there is
-//     nothing in it to deny.
-//
-// Calibration is by intensity, not by topic. BUSTED is outrage with receipts.
-// OVERPRICED is sharp frustration that never inflates itself into outrage it
-// has not earned. FAIR is dry surprise, because honest pricing is rare enough
-// to be the story.
-
-// ── CLOSEST MATCH (FINDER mode). ──
-//
-// Not the verdict voice. There is no gap to expose here and, more to the
-// point, the item is not confirmed identical: the card itself says "Exact item
-// not confirmed" under this line. So the line states what was found (a listing,
-// its price, where) and hands the comparison to the reader. It never calls the
-// price verified, the floor, the lowest available, or in stock, because a scan
-// that has not confirmed the item cannot know any of those.
-//
-// Three independently seeded clauses rather than one fixed list: opener x
-// connector x closer is 8 x 6 x 6 = 288 combinations, each carrying the real
-// price and platform. Three separate hashes (price cents, title character
-// sum, platform character sum) drive the indices so they drift out of sync.
-export function finderPools(price: string, platform: string) {
-  return {
-    openers: [
-      `Closest match: $${price}.`,
-      `Found it at $${price}.`,
-      `Cheapest match we found: $${price}.`,
-      `$${price}. That is what the closest listing asks.`,
-      `Same look, $${price}.`,
-      `A near-identical listing: $${price}.`,
-      `$${price} on the open market.`,
-      `$${price}, one scan away.`,
-    ],
-    connectors: [
-      `Listed on ${platform}.`,
-      `Found on ${platform}.`,
-      `${platform} lists it.`,
-      `Sitting on ${platform}.`,
-      `Via ${platform}.`,
-      `On ${platform} when we looked.`,
-    ],
-    closers: [
-      `Match the photos, then decide.`,
-      `Check the details before you pay more.`,
-      `Nothing cheaper turned up.`,
-      `Same look. Your call on the rest.`,
-      `Compare the listing, then decide what the brand is worth.`,
-      `Worth a look before you pay full price.`,
-    ],
-  };
-}
-
-export function buildFinderMessage(data: CopyInput): string {
-  const price = data.wholesalePrice.toFixed(2);
-  const platform = data.platform || "the listing";
-  const { openers, connectors, closers } = finderPools(price, platform);
-
-  const charSum = (s: string) => s.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-  const priceCents = Math.round(data.wholesalePrice * 100);
-  const openerIdx = priceCents % openers.length;
-  const connectorIdx = charSum(data.productTitle || "") % connectors.length;
-  const closerIdx = charSum(platform) % closers.length;
-
-  return `${openers[openerIdx]} ${connectors[connectorIdx]} ${closers[closerIdx]}`;
-}
-
-export function buildMessage(data: CopyInput): string {
-  const s = data.savings.toFixed(2);
-  const retail = data.retailPrice.toFixed(2);
-  const source = data.wholesalePrice.toFixed(2);
-  const m = data.wholesalePrice > 0 ? (data.retailPrice / data.wholesalePrice).toFixed(1) : "0";
-  const idx = Math.floor((data.savings * 100 + data.retailPrice * 7 + data.markup * 3)) % 20;
-
-  // ── BUSTED. Outrage with receipts. ──
-  const HIGH = [
-    `The product is real. So is the $${s} on top of it.`,
-    `You were about to pay ${m}x what it sells for elsewhere. $${s} of it was the story.`,
-    `$${s}. That is what the aesthetic cost you.`,
-    `Somebody's rent got paid with your $${s}.`,
-    `The product is $${source}. The other $${s} is ${data.priceTyped ? "the shelf it sits on" : "the ad you fell for"}.`,
-    `$${s} above another listing for it. They were betting you would not check.`,
-    `${m}x the price, $${s} deep, and the ${data.priceTyped ? "shop" : "ad"} had soft lighting.`,
-    `Same item, in a costume. The costume runs $${s}.`,
-    `$${s} of that price is not the product. It never was.`,
-    `Same item, publicly listed. The logo cost $${s}.`,
-    `You nearly funded a $${s} marketing budget. One scan.`,
-    `$${s}. Not a discount you missed. A markup you were handed.`,
-    `One product, two prices. The $${s} in between is the entire company.`,
-    `${m}x the real price. That is not a margin, that is a personality, and it costs $${s}.`,
-    `They called it premium. The market calls it $${source}. You were charged $${s} extra for the adjective.`,
-    `$${s}. Screenshot this and send it to whoever recommended it.`,
-    `You were quoted one price. The open market has another. Do what you like with the $${s}.`,
-    `They are not selling a product. They are selling a price tag with a product attached. The tag is $${s}.`,
-    `${m}x. $${s}. And the cheap listing was one search away.`,
-    `$${s} over market. That is not a business model, that is a magic trick, and you just saw the wires.`,
-  ];
-
-  // ── OVERPRICED. Sharp frustration. Real, never inflated. ──
-  const OVER = [
-    `$${s} over. Not a scandal. Still your $${s}.`,
-    `Overpriced by $${s}. Not criminal. Just optimistic.`,
-    `$${s}. The kind of gap you only catch when something is actually checking.`,
-    `They are not robbing you. They are rounding up, by $${s}.`,
-    `$${s} above market. Small enough to shrug at. That is exactly the point.`,
-    `The market says one thing. They say another. Somebody is $${s} braver than the data.`,
-    `$${s} of confidence baked into the price.`,
-    `Not outrageous. Just $${s} more than it needed to be.`,
-    `$${s} over the going rate, and nothing about the product explains it.`,
-    `You would not have noticed the $${s}. That is what it was counting on.`,
-    `Overpriced by $${s}. Buy it if you want it. Just buy it knowing.`,
-    `$${s}. Enough for lunch. They would rather have it than you.`,
-    `The listing looks completely normal. The price runs $${s} hot.`,
-    `$${s} above what this openly sells for elsewhere. Your call now.`,
-    `A $${s} premium for the privilege of not checking.`,
-    `The market rate, plus $${s} of nerve.`,
-    `$${s} over. Not the worst we have seen today. Not nothing either.`,
-    `They are $${s} ahead of the market and hoping nobody keeps score.`,
-    `Overpriced by $${s}. Now it is a decision instead of an accident.`,
-    `$${s}. Small gap, real gap, your money.`,
-  ];
-
-  // ── FAIR. Dry surprise. Honest pricing is rare and the rarity is the story. ──
-  const FAIR = [
-    `Fair. $${s} off market. Do not get used to it.`,
-    `Priced honestly. A $${s} spread. We are as surprised as you are.`,
-    `No markup theatre. $${s}. Somebody here has principles or terrible margins.`,
-    `$${s} from the market floor. That is a business, not a funnel.`,
-    `Clean scan. $${s}. Nothing to expose, which is its own kind of news.`,
-    `They could have charged you $${retail} and more. They did not. $${s} spread.`,
-    `Fair price confirmed at $${s}. Screenshot it anyway. It is rarer than the bad ones.`,
-    `$${s}. That is what a normal margin looks like, in case you had forgotten.`,
-    `We came here to find a markup. We found $${s} and a straight answer.`,
-    `Actually fair. $${s} of honest margin and no story underneath it.`,
-    `$${s}. Either the margins are thin or the ethics are intact. Either way it passes.`,
-    `Listed at $${source} elsewhere, $${s} more here. Reasonable. Revolutionary, apparently.`,
-    `No inflation, no theatre, $${s}. Buy it and stop worrying.`,
-    `The market price and the asking price agree within $${s}. Frame this.`,
-    `$${s} spread. This seller is not running the usual play.`,
-    `Fair. $${s}. We came for a scandal and got a normal shop.`,
-    `$${s} above another listing and not hiding it. That should not be remarkable.`,
-    `Nothing hidden here. $${s}, and the price is just the price.`,
-    `$${s}. You are not subsidising anyone's ad spend on this one.`,
-    `Clean. $${s}. Enjoy the rare sensation of not being worked.`,
-  ];
-
-  switch (data.verdict) {
-    case "HIGH_MARKUP": return HIGH[idx % 20];
-    case "OVERPRICED": return OVER[idx % 20];
-    case "FAIR": return FAIR[idx % 20];
-    default: return `No confirmed asking price to compare against. Closest listing found runs $${source}.`;
-  }
+/** The line on the card (src/lib/verdict-voice.ts): the one the scan was given, or the same choice made from its own numbers. */
+export function cardLine(data: CopyInput): string {
+  return data.remark || pickRemark(data).say;
 }
 
 // ── THE EVIDENCE STRIP ──
@@ -237,10 +64,27 @@ export function shareCaption(input: {
   markup: number;
   wholesalePrice: number;
   hasPermalink: boolean;
+  /** FAIR is good news and reads as it. */
+  verdict?: string;
+  /** A visual match is not called the same product. */
+  exact?: boolean;
 }): string {
   if (input.mode === "VERDICT") {
-    const ask = input.hasPermalink ? " Receipts and the vote:" : "";
-    return `$${input.savings.toFixed(2)} above market on this one. ${input.markup}% markup. Worth it, or a rip-off?${ask}`;
+    const gap = `$${input.savings.toFixed(2)}`;
+    const vote = input.hasPermalink ? " Vote here:" : "";
+    if (input.verdict === "FAIR") {
+      return ["Checked it before buying. Fair price, for once.", "Ran it through BustedLab hoping for a scandal. It is a fair price.", "An honest price. I had to show somebody."][Math.abs(input.markup) % 3];
+    }
+    const it = input.exact === false ? "Same look" : "Same product";
+    const lines = [
+      `${gap} more than another shop asks for this. Worth it, or a rip-off?${vote}`,
+      `${it}, ${input.markup}% more. Would you pay it?${vote}`,
+      `I nearly paid ${gap} too much for this. Would you have noticed?${vote}`,
+      `Somebody explain the extra ${gap}. Worth it, or a rip-off?${vote}`,
+      `${gap} above the other price, ${it.toLowerCase()}. Am I wrong to be annoyed?${vote}`,
+      `Guess which shop I am not buying this from. ${gap} apart. Would you pay it?${vote}`,
+    ];
+    return lines[Math.abs(Math.round(input.savings * 100) + input.markup) % lines.length];
   }
   return `Ran this through BustedLab. Closest listing found: $${input.wholesalePrice.toFixed(2)}.`;
 }

@@ -3,7 +3,7 @@ import crypto from "crypto";
 
 let _redis: Redis | null = null;
 
-function getRedis(): Redis {
+export function getRedis(): Redis {
   if (!_redis) {
     _redis = new Redis({
       url: process.env.UPSTASH_REDIS_REST_URL || "https://placeholder.upstash.io",
@@ -307,6 +307,21 @@ export async function setCachedScan(fingerprint: string, value: unknown): Promis
   });
 }
 
+export async function dropCachedScan(fingerprint: string): Promise<void> {
+  await getRedis().del(keys.scanCache(fingerprint));
+}
+
+// What an answer without a page of its own rested on, for a week, so that a
+// "wrong product" report on it can be learned from too.
+const refKey = (ref: string) => `scan:ref:${ref}`;
+export interface AnswerRef { sourceUrl: string; productKey: string }
+export async function keepAnswerRef(ref: string, answer: AnswerRef): Promise<void> {
+  await getRedis().set(refKey(ref), JSON.stringify(answer), { ex: 7 * 86_400 }).catch(() => {});
+}
+export async function answerBehind(ref: string): Promise<AnswerRef | null> {
+  return (await getScanRecord(ref)) ?? parseJson<AnswerRef>(await getRedis().get(refKey(ref)));
+}
+
 // ════════════════════════════════════════════════════════════════
 // Access
 // ════════════════════════════════════════════════════════════════
@@ -553,6 +568,8 @@ export interface ScanRecord {
    * measurement of the price.
    */
   cached: boolean;
+  /** The line on the card, so its page says what the person saw. */
+  remark?: string;
   /** The asking price was typed in. It has its own page and link, and never enters a public board. */
   priceTyped?: boolean;
   /**

@@ -19,13 +19,14 @@ import {
   getBustedRate,
   MARKUP_FLOOR,
   recordScan,
-  newScanId,
+  newScanId, keepAnswerRef,
 } from "@/lib/redis";
 import { after } from "next/server";
 import { recordScanCost, recordScanFailure, scanCostFacts, type FailureReason } from "@/lib/analytics";
 import { countCompletedScan } from "@/lib/scan-counters";
 import { awaitFlight, endFlight, settleFreeSlot, startFlight, takeFreeSlot, type FreeSlot } from "@/lib/free-fund";
 import { withAffiliateLink } from "@/lib/affiliate";
+import { remarkFor } from "@/lib/remark-memory";
 import { isEvaluationRequest, logEvaluationUse } from "@/lib/eval-log";
 import { summarizeTrace, type ScanTrace, type TraceStep } from "@/lib/scan-trace";
 import { liveEventOf } from "@/lib/live-events";
@@ -531,6 +532,16 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
     // to guarantee the page they were just handed a link to actually exists.
     // ══════════════════════════════════════════════════════════════
     let scanId: string | null = null;
+    // The card's line, chosen once and kept with the record, so the page
+    // someone is sent says what the person who sent it saw.
+    const remark = evaluation || result.mode === "UNRESOLVED" ? undefined : await remarkFor({
+      verdict: result.mode === "VERDICT" ? result.analysis.verdict : "UNVERIFIED",
+      retailPrice: result.analysis.retailEstimate, wholesalePrice: result.sourceProduct.price,
+      savings: result.analysis.savings, markup: result.analysis.markup,
+      productTitle: result.sourceProduct.title, platform: result.sourceProduct.platform,
+      matchConfidence: result.matchConfidence, priceTyped: result.analysis.priceTyped,
+      retailOriginal: result.analysis.retailOriginal, samePhoto: result.evidence?.samePhoto,
+    }, String(started));
     // Never for an evaluation scan: see THE OPERATOR EVALUATION PATH.
     if (!evaluation && result.mode === "VERDICT" && result.analysis.verdict !== "UNVERIFIED") {
       scanId = newScanId();
@@ -553,6 +564,7 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
         imageUrl: result.sourceProduct.imageUrl,
         productKey: cacheKey || "",
         cached: servedFromCache,
+        ...(remark ? { remark } : {}),
         ...(result.analysis.priceTyped ? { priceTyped: true } : {}),
         ...(result.analysis.retailOriginal ? { retailOriginal: result.analysis.retailOriginal } : {}),
       });
@@ -575,17 +587,22 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
     after(() => countCompletedScan({
       result, evaluation, isPaid, email, ip, browserId, servedFromCache, cacheKey, trace,
     }));
+    // What "Wrong product? Tell us" reports against: the ledger id when the
+    // verdict has one, otherwise a reference that remembers only which listing
+    // this answer rested on, so a report teaches the engine something.
+    const scanRef = scanId || newScanId();
+    if (!scanId && !evaluation && result.sourceProduct.productUrl) {
+      await keepAnswerRef(scanRef, { sourceUrl: result.sourceProduct.productUrl, productKey: cacheKey || "" });
+    }
     const response = NextResponse.json({
       // The link to the cheaper listing is the only thing that can carry a
       // commission, and it is added only here, on a result already decided,
       // cached and recorded with the direct link. Off unless its settings
       // are there. See src/lib/affiliate.ts.
       ...withAffiliateLink(result),
+      ...(remark ? { remark } : {}),
       scanId,
-      // What "Wrong product? Tell us" reports against: the ledger id when the
-      // verdict has one, otherwise a fresh reference for this answer. Nothing
-      // is stored under it unless a report arrives (/api/wrong-product).
-      scanRef: scanId || newScanId(),
+      scanRef,
       ...(evaluation ? { evaluation: { cached: servedFromCache, ms: Date.now() - started, trace: summary } } : {}),
     });
     if (!browserId) {

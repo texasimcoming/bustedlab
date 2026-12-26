@@ -7,6 +7,7 @@ import SoundToggle from "@/components/SoundToggle";
 import { Brand } from "@/components/SiteNav";
 import EvidencePanel from "@/components/EvidencePanel";
 import OfferCompare from "@/components/OfferCompare";
+import SamePhoto from "@/components/SamePhoto";
 import MatchIt from "@/components/MatchIt";
 import WarnNext from "@/components/WarnNext";
 import { matchProof, warnComment } from "@/lib/match-request";
@@ -25,6 +26,8 @@ interface ScanResult {
   evidence?: ScanEvidence;
   /** Present once the verdict has a permanent record in the ledger. */
   scanId?: string | null;
+  /** The line on the card. */
+  remark?: string;
   /** What a "wrong product" report is filed against: the ledger id, or a reference for this answer. */
   scanRef?: string;
   mode: CardMode;
@@ -141,6 +144,7 @@ export default function ResultsPage({
     retailSource: an.retailSource,
     retailOriginal: mode === "VERDICT" ? an.retailOriginal : undefined,
     priceTyped: mode === "VERDICT" && an.priceTyped,
+    remark: result.remark,
     confidence: an.confidence,
     scanId,
     recordedAt: resolvedAt,
@@ -273,7 +277,7 @@ export default function ResultsPage({
   // image cannot be clicked, indexed or attributed, so every repost leaked its
   // audience. The link travels with the image and lands on this exact verdict.
   const shareText = shareCaption({
-    mode, savings: an.savings, markup: an.markup, wholesalePrice: sp.price, hasPermalink: !!result.scanId,
+    mode, savings: an.savings, markup: an.markup, wholesalePrice: sp.price, hasPermalink: !!result.scanId, verdict: an.verdict, exact: matchConfidence === "exact",
   });
 
   const [copied, setCopied] = useState(false);
@@ -413,6 +417,10 @@ export default function ResultsPage({
           <>
             <OfferCompare offers={result.offers} prices={mode === "VERDICT" ? { asking: an.retailEstimate, found: sp.price } : undefined} />
 
+            {result.evidence?.samePhoto && (
+              <SamePhoto shops={result.evidence.samePhoto} asking={an.retailSource === "screenshot" ? an.retailEstimate : undefined} image={sp.imageUrl} />
+            )}
+
             {sourceHref && (
                 <a
                   href={sourceHref}
@@ -507,7 +515,7 @@ export default function ResultsPage({
         </div>
         </div>
       </div>
-      {matching && proof && <MatchIt proof={proof} onClose={() => setMatching(false)} />}
+      {matching && proof && <MatchIt proof={proof} facts={{ tie: result.evidence?.tie, samePhoto: result.evidence?.samePhoto, offers: result.offers }} onClose={() => setMatching(false)} />}
     </main>
   );
 }

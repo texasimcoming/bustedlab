@@ -181,6 +181,15 @@ export function isCollectionPage(link: string): boolean {
   }
 }
 
+/** Whether a listing's link names one product's own page. */
+export function isProductPage(link: string): boolean {
+  try {
+    return PRODUCT_PATH.test(new URL(link).pathname) && !isCollectionPage(link);
+  } catch {
+    return false;
+  }
+}
+
 /** The tie as a known kind; anything missing or unrecognised is "none". */
 export function readTie(raw: unknown): TieKind {
   const text = String(raw ?? "").trim().toLowerCase();
@@ -209,4 +218,42 @@ export function guardMatch(
   if (isPartListing(candidate, read)) return { match: "similar", guard: "part_listing" };
   if (answer.tie !== undefined && readTie(answer.tie) === "none") return { match: "similar", guard: "no_tie" };
   return { match, guard: null };
+}
+
+// ── THE SECOND LOCK on a photo proven to be the same (same-photo.ts) ────────
+// One picture is often used for two models, two sizes or a used one: Upright's
+// "GO S" and "GO 2" share theirs. So the same photo counts as the same product
+// only when what the two listings say agrees as well. Anything one states and
+// the other does not is left to the gate: a refusal here costs one model call,
+// never an answer.
+const CONDITION = /\b(refurb\w*|renewed|reuse|reused|used|pre-?owned|open box|second hand|occasion|parts)\b/;
+const PACK = /\b(\d{1,3})\s*-?\s*(?:packs?|pcs?|pieces?|count|ct|pairs?)\b|\b(?:set|pack|lot|box) of (\d{1,3})\b|\bx\s?(\d{1,2})\b/g;
+const MEASURE = /\b(\d+(?:[.,]\d+)?)\s*-?\s*(oz|ounces?|ml|cl|l|liters?|litres?|qt|quarts?|gb|tb|kg|g|lbs?|inch(?:es)?|in|cm|mm|ft|mah)\b/g;
+const GENERATION = /\b(?:go|pro|air|max|mini|plus|ultra|gen|generation|version|v|mk|mark|series|model|type|\p{L}{3,})\s+(\d(?:\.\d)?|[a-z]|ii|iii|iv)\b(?!\s*(?:pcs?|pieces?|packs?|count|pairs?|in|modes?|speeds?|colou?rs?|heads?|levels?|types?|settings?|way|x|-|%|\+))/gu;
+const COLOURS = new Set("black white red blue navy teal green olive pink rose purple lilac lavender orange yellow gold silver grey gray brown beige cream".split(" "));
+const EMPTY_WORDS = new Set("the and for with from new best buy shop amazon com ebay walmart target online sale official store free shipping men women kids home gift gifts product products".split(" "));
+
+const all = (text: string, pattern: RegExp): string[] =>
+  [...text.matchAll(pattern)].map(m => m.slice(1).filter(Boolean).join("").replace(",", ".")).filter(v => pattern !== PACK || v !== "1").sort();
+const same = (a: string[], b: string[]): boolean => [...new Set(a)].sort().join("|") === [...new Set(b)].sort().join("|");
+
+/** Whether two listings' names could be one product: nothing one says about model, size, pack, colour or condition is missing from or different in the other. */
+export function namesAgree(one: string, other: string): boolean {
+  const [a, b] = [one, other].map(t => fold(t).replace(/[\u2122\u00ae|:,()\[\]/]+/g, " ").replace(/\b(amazon|ebay|walmart)(\.com)?\b/g, " ").replace(/\s+/g, " ").trim());
+  const [wa, wb] = [words(a), words(b)];
+  if (CONDITION.test(a) !== CONDITION.test(b)) return false;
+  if (!same(all(a, PACK), all(b, PACK)) || !same(all(a, GENERATION), all(b, GENERATION))) return false;
+  const code = (w: string) => /[a-z]/.test(w) && /\d/.test(w) && w.length >= 4 && !SIZE.test(w) && !/^(ipx?\d+|\d+(in|st|nd|rd|th)\d*|\d+hz|\d+k)$/.test(w);
+  const models = (list: string[]) => list.filter(w => VARIANT_WORDS.has(w) || code(w));
+  if (!same(models(wa), models(wb))) return false;
+  const sizes = [all(a, MEASURE), all(b, MEASURE)];
+  if (sizes[0].length > 0 && sizes[1].length > 0 && !sizes[0].some(s => sizes[1].includes(s))) return false;
+  const colours = [wa, wb].map(list => list.filter(w => COLOURS.has(w)));
+  if (colours[0].length > 0 && colours[1].length > 0 && !colours[0].some(c => colours[1].includes(c))) return false;
+  // And they must be talking about the same thing: a pan sold with a brush uses the brush's photo too.
+  const stem = (w: string) => w.replace(/(ers?|ors?|ing|es|s)$/, "");
+  const said = (list: string[]) => new Set(list.filter(w => w.length > 2 && !/^\d+$/.test(w) && !EMPTY_WORDS.has(w) && !COLOURS.has(w)).map(stem));
+  const [sa, sb] = [said(wa), said(wb)];
+  const shared = [...sa].filter(w => sb.has(w)).length;
+  return shared >= 2 && shared / Math.min(sa.size, sb.size) >= 0.4;
 }

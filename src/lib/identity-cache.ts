@@ -15,15 +15,14 @@ import type { OfferFacts } from "./offer-facts";
  * WHAT THE KEY IS, AND WHY IT IS NOT A PERCEPTUAL HASH OF THE IMAGE.
  *
  * The obvious approach is a perceptual hash - dHash or similar - so two
- * photos of one object land on one key. Two problems with it here. First, it
- * needs to decode the image server-side, and the only image library in this
- * project is a devDependency used by the framework's own image optimizer;
- * relying on it inside a request is a deployment footgun. Second, and worse,
- * computing the hash in the browser instead would make the cache key
- * attacker-controlled: anyone could submit a photo of product A under the
+ * photos of one object land on one key. Computed in the browser it would make
+ * the key attacker-controlled: anyone could submit a photo of product A under the
  * hash of product B and poison what every later scanner of B is told. For a
  * product whose entire argument is that its numbers are right, a
- * cache-poisoning hole is not an acceptable cost saving.
+ * cache-poisoning hole is not an acceptable cost saving. (A print the server
+ * takes of a shop's own picture has no such hole: that is photo-memory.ts,
+ * which knows a picture again. This module knows a product again from any
+ * photo of it.)
  *
  * So the key is derived from Google's own answer instead. Two photos of the
  * same object produce Lens responses whose top matches are largely the same
@@ -172,7 +171,14 @@ export async function lookupIdentity(
   accept: (entry: CachedIdentity, via: "set" | "listing") => boolean
 ): Promise<{ entry: CachedIdentity; via: "set" | "listing" } | null> {
   if (!fingerprint) return null;
+  const known = await firstAccepted(fingerprint, accept);
+  return known && !(await doubtedAmong([known.entry.productUrl])).size ? known : null;
+}
 
+async function firstAccepted(
+  fingerprint: Fingerprint,
+  accept: (entry: CachedIdentity, via: "set" | "listing") => boolean
+): Promise<{ entry: CachedIdentity; via: "set" | "listing" } | null> {
   const exact = await read(fingerprint.primary);
   if (exact && accept(exact, "set")) return { entry: exact, via: "set" };
 
@@ -181,6 +187,31 @@ export async function lookupIdentity(
     if (entry && accept(entry, "listing")) return { entry, via: "listing" };
   }
   return null;
+}
+
+// ── LEARNING FROM A MISTAKE ──
+//
+// Somebody told us an answer was the wrong product. For a week no shortcut
+// may lead to that listing again: not the memory, not the photo proof. The
+// full search and the full judgement look at it with fresh eyes instead. A
+// report is a doubt and not a ruling, because the seller of a busted product
+// can send one too: all it buys them is a more careful scan.
+const DOUBT_SECONDS = 7 * 86_400;
+const doubtKey = (url: string) => `doubt:${crypto.createHash("sha256").update(normalizeListingUrl(url) || url).digest("hex").slice(0, 24)}`;
+
+export async function doubtListing(url: string): Promise<void> {
+  if (url) await getRedis().set(doubtKey(url), 1, { ex: DOUBT_SECONDS });
+}
+
+/** Which of these listings somebody has called the wrong product lately. */
+export async function doubtedAmong(urls: string[]): Promise<Set<string>> {
+  if (urls.length === 0) return new Set();
+  try {
+    const marks = await getRedis().mget<unknown[]>(...urls.map(doubtKey));
+    return new Set(urls.filter((_, i) => marks[i] != null));
+  } catch {
+    return new Set();
+  }
 }
 
 /** Writes under every key the same response would be looked up by. */

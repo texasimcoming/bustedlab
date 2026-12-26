@@ -34,6 +34,19 @@ check("no address, browser id or hash of either is in what is recorded",
 await report({ scanId: "muq0qsdh30e5c684a68a1959f81360e3", mode: "FINDER", confidence: "exact" });
 check("a second report for the same scan does not count again", total() === 1);
 
+section("WHAT THE MACHINE LEARNS FROM IT");
+{
+  const kept = await importSrc("lib/redis.ts");
+  const { doubtedAmong } = await importSrc("lib/identity-cache.ts");
+  const link = "https://shop.test/products/lamp", other = "https://shop.test/products/chair";
+  await kept.keepAnswerRef("abcdefgh00000001", { sourceUrl: link, productKey: "url:abc" });
+  await kept.setCachedScan("url:abc", { mode: "FINDER" });
+  check("before a report nothing is in doubt", (await doubtedAmong([link])).size === 0);
+  await report({ scanId: "abcdefgh00000001", mode: "FINDER", confidence: "exact" }, { ip: "203.0.113.9" });
+  check("the stored answer is dropped, so the next scan looks again", (await kept.getCachedScan("url:abc")) === null);
+  check("that listing is in doubt, however its link is written, and no other", (await doubtedAmong([`${link}?utm_source=x`, other])).size === 1);
+}
+
 section("WHAT IS REFUSED");
 for (const [label, body] of [
   ["an unknown mode", { scanId: "abcdefgh12345678", mode: "SOMETHING", confidence: "exact" }],
@@ -71,7 +84,7 @@ section("WHERE THE LINK IS");
   check("the results page carries the link, after the card element", link > 0 && cardEnd > 0 && link > cardEnd);
   check("the card itself (what is saved and shared) does not", !card.includes("Wrong product"));
   check("it is shown for every result type: not inside the unresolved/resolved branch", link < page.indexOf("{isUnresolved ? ("));
-  check("every completed scan answer carries a reference to report against", /scanRef: scanId \|\| newScanId\(\)/.test(scan));
+  check("every completed scan answer carries a reference to report against", /const scanRef = scanId \|\| newScanId\(\);/.test(scan) && /^      scanRef,$/m.test(scan));
 }
 
 finish("wrong-product");

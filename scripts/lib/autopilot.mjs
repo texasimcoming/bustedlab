@@ -426,7 +426,7 @@ export function contentPack({ weekTop = [], base, date }) {
     const retail = money(r.retailPrice);
     const source = money(r.wholesalePrice);
     // The card's own share caption, so the post says what the card says.
-    const caption = `${shareCaption({ mode: "VERDICT", savings: r.savings, markup: r.markup, wholesalePrice: r.wholesalePrice, hasPermalink: true })} ${page}`;
+    const caption = `${shareCaption({ mode: "VERDICT", savings: r.savings, markup: r.markup, wholesalePrice: r.wholesalePrice, hasPermalink: true, exact: r.matchConfidence === "exact" })} ${page}`;
     const hooks = [
       `Sold for ${retail}. ${same[0].toUpperCase()}${same.slice(1)} is listed at ${source}.`,
       `${r.markup}% markup, checked against a real listing.`,

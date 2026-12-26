@@ -8,7 +8,7 @@
  */
 import { localModule } from "./lib/engine.mjs";
 
-const { matchProof, matchRequest, warnComment, COMMENT_LIMIT } = await import(localModule("match-request"));
+const { counters, matchProof, matchRequest, warnComment, COMMENT_LIMIT } = await import(localModule("match-request"));
 let failures = 0;
 const check = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok ? `\n        ${JSON.stringify(detail)}` : ""}`);
@@ -39,6 +39,19 @@ check("each fits the shortest comment box, long prices included", [...all(p), ..
 check("each says whether shipping is in the price", all(p).every((c) => /before shipping/.test(c)) && all(matchProof({ ...scan, deliveryFee: 0 })).every((c) => /free shipping/.test(c)));
 check("none names a shop, links anywhere or accuses anyone", all(p).every((c) => !/Lamp Shop|http|www|\.com|scam|fraud|rip|fake|steal/i.test(c)));
 check("each carries our name, so a reader can look it up", all(p).every((c) => /BustedLab/.test(c)));
+
+// If they argue: an answer to each thing a seller says, and none this scan cannot back.
+const days = (min, max) => ({ min, max });
+const twins = [{ site: "lamp.shop", price: 34 }, { site: "other.shop", price: 41 }];
+const you = (list, they) => list.find((c) => c.they.startsWith(they))?.you;
+const bare = counters(p, {});
+check("with nothing measured, nothing is claimed about photos, speed or returns", !bare.some((c) => /photo|sooner|return|fake|quality/i.test(c.they + c.you)), bare);
+check("and there is still something to say, ending on a question they answer with a number", bare.length >= 3 && bare.at(-1).you === "How close can you get?", bare);
+check("the same photo is claimed only when it was measured", /same photo/.test(you(counters(p, { samePhoto: twins }), "Ours is better")) && !/same photo/.test(you(counters(p, { tie: "Same product photo" }), "Ours is better")));
+check("other shops are counted as they are", /^2 other shops/.test(you(counters(p, { samePhoto: twins }), "Theirs is a fake")) && !you(counters(p, { samePhoto: twins.slice(1) }), "Theirs is a fake"));
+check("where they really are faster it says so, and asks what that is worth", /^It does\. 2 to 4 days, not 9 to 12 days\./.test(you(counters(p, { offers: { asking: { deliveryDays: days(2, 4) }, found: { deliveryDays: days(9, 12) } } }), "Ours arrives")));
+check("delivery left out of the price is admitted", /^True\./.test(you(bare, "That is without")) && !/True/.test(you(counters(matchProof({ ...scan, deliveryFee: 0 }), {}), "That is without")));
+check("it accuses nobody and names no shop", !counters(p, { samePhoto: twins, tie: "Same logo", offers: { found: { returnDays: 30 } } }).some((c) => /Lamp Shop|lamp\.shop|scam|fraud|liar|steal/i.test(c.you)));
 
 console.log(`\n${failures === 0 ? "All match-it checks passed." : `${failures} FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

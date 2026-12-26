@@ -9,6 +9,7 @@
  * seller asks in.
  */
 import { formatOriginalPrice, sourceLabel } from "./verdict-copy.ts";
+import type { OfferFacts } from "./offer-facts";
 
 export interface MatchProof {
   title: string; image: string; shop: string; link: string;
@@ -69,4 +70,46 @@ export function warnComment(p: MatchProof, seed = 0): string {
     `Before you pay ${p.asking}: the same one is ${p.found} at another shop (${ship}). BustedLab it.`,
   ];
   return lines[Math.abs(Math.trunc(seed)) % lines.length];
+}
+
+// ── IF THEY ARGUE ───────────────────────────────────────────────────────────
+// What a seller says when shown a lower price is known in advance, so the
+// answer is ready before they say it. Each line rests on something this scan
+// read or measured, and one that would not be true is left out: where the
+// seller has a point, it says so and asks what the point is worth.
+export interface Counter { they: string; you: string }
+export interface CounterFacts {
+  /** What ties the two products, in the evidence's words ("Same printed text"). */
+  tie?: string;
+  /** Other shops measured to use the very same photo. */
+  samePhoto?: { site: string; price: number }[];
+  offers?: { asking?: OfferFacts; found?: OfferFacts };
+}
+
+const span = (d: { min: number; max: number }) => (d.min === d.max ? `${d.min} days` : `${d.min} to ${d.max} days`);
+
+export function counters(p: MatchProof, facts: CounterFacts): Counter[] {
+  const out: Counter[] = [];
+  const twins = facts.samePhoto ?? [];
+  const { asking, found } = facts.offers ?? {};
+  if (twins.length > 0) out.push({ they: "Ours is better quality.", you: "You use the same photo they do. What is different about yours?" });
+  else if (facts.tie) out.push({ they: "Ours is better quality.", you: `${facts.tie.replace(/^Same product photo$/, "Same picture")} on both. What is different about yours?` });
+  if (twins.length > 1) out.push({ they: "Theirs is a fake.", you: `${twins.length} other shops sell it with that photo. All of them?` });
+
+  if (p.delivery === "before delivery") out.push({ they: "That is without delivery.", you: `True. Does delivery cost ${p.saved}?` });
+  else out.push({ they: "That is without delivery.", you: p.delivery === "free delivery" ? "It ships free." : `No, ${p.found} is with delivery.` });
+
+  if (asking?.deliveryDays && found?.deliveryDays) {
+    const [us, them] = [asking.deliveryDays, found.deliveryDays];
+    if (us.max < them.max) out.push({ they: "Ours arrives sooner.", you: `It does. ${span(us)}, not ${span(them)}. Is that worth ${p.saved}?` });
+    else out.push({ they: "Ours arrives sooner.", you: `They say ${span(them)}. You say ${span(us)}.` });
+  }
+  if (found?.returnDays) {
+    if ((asking?.returnDays ?? 0) > found.returnDays) out.push({ they: "You can return ours.", you: `Theirs too, for ${found.returnDays} days.` });
+    else out.push({ they: "You can return ours.", you: asking?.returnDays === found.returnDays ? `So can theirs. ${found.returnDays} days, same as you.` : `Theirs too. ${found.returnDays} days.` });
+  }
+  out.push({ they: "That price is old.", you: `Checked ${p.checked}.${p.link ? " Here, open it." : ""}` });
+  // The question that keeps a no from ending it: they now have to name a number.
+  out.push({ they: "I can't go that low.", you: "How close can you get?" });
+  return out;
 }

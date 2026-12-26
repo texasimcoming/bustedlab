@@ -17,7 +17,7 @@
 
 import { useEffect, useState } from "react";
 import { playVerdictTone } from "@/lib/sound";
-import { buildFinderMessage, buildMessage, evidenceNote, plateLabel } from "@/lib/verdict-copy";
+import { cardLine, evidenceNote, plateLabel } from "@/lib/verdict-copy";
 import type { Finish } from "@/components/CardFinish";
 import CutPhoto from "@/components/CutPhoto";
 import { INK, UNRESOLVED_CONFIG, VERDICT_CONFIG } from "@/lib/verdict-card";
@@ -46,6 +46,8 @@ export interface VerdictData {
    * nobody charged.
    */
   retailOriginal?: { amount: number; currency: string; asOf: string };
+  /** The card's line, as the scan was given it (src/lib/verdict-voice.ts). */
+  remark?: string;
   /** The asking price was typed in by the person scanning. The card says so. */
   priceTyped?: boolean;
   confidence?: "high" | "medium" | "low";
@@ -216,7 +218,7 @@ export default function VerdictCard({ data, animate = true, compact = false, fin
                   </div>
                 )}
                 <div style={{ fontSize: compact ? "15px" : "17px", fontWeight: 500, lineHeight: "1.42", textWrap: "balance", marginTop: compact ? "8px" : "10px", ...show(0.5) }}>
-                  {isVerdict ? buildMessage(data) : buildFinderMessage(data)}
+                  {cardLine(data)}
                 </div>
 
                 <div style={{ borderTop: `1px solid ${hair}`, marginTop: compact ? "14px" : "18px", paddingTop: compact ? "11px" : "14px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", ...show(0.55) }}>

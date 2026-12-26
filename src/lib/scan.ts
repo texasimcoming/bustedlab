@@ -178,14 +178,17 @@ import { calculateVerdict } from "@/lib/verdict";
 // module so scripts/eval-gate.mjs can measure the REAL prompt against real
 // photographs rather than a copy of it.
 import { buildBatchPrompt, coerceVerdict, salvageVerdictObjects } from "@/lib/gate-prompt";
-import { guardMatch, type GuardName, type GuardRead, carriesBrand } from "@/lib/match-guards";
+import { guardMatch, isProductPage, namesAgree, type GuardName, type GuardRead, carriesBrand } from "@/lib/match-guards";
+import { printOf, scannedPhoto, showsSamePhoto, samePhoto, type PhotoPrint, type Scanned } from "@/lib/same-photo";
+import { notePhotoPrices, recallPhoto, rememberPhotos, type PhotoPrice } from "@/lib/photo-memory";
+import { siteOf } from "@/lib/live-events";
 import { proxyImagePath } from "@/lib/image-proxy";
 import {
   currentSpendMode, priceUsage, recordModelSpend, reportModelFailure,
   type SpendMode,
 } from "@/lib/model-budget";
 import {
-  lensFingerprint, lookupIdentity, storeIdentity, normalizeListingUrl, PRICE_FRESH_MS,
+  doubtedAmong, lensFingerprint, lookupIdentity, storeIdentity, normalizeListingUrl, PRICE_FRESH_MS,
   type CachedIdentity, type Fingerprint,
 } from "@/lib/identity-cache";
 import { buildClaudeRequest, readClaudeReply, parseReplyJson, parseEffort, type Effort } from "@/lib/model-rules";
@@ -768,7 +771,8 @@ interface PageProductData {
   currency: string;
   imageUrl: string;
   description: string;   // full product description text, when available — feeds query enrichment
-  searchQuery: string;   // specific search query built from title + description + page content
+  /** A specific search phrase built from the page's words. It costs a model call, so it is written only when a text search needs it. */
+  searchQuery: () => Promise<string>;
   facts?: OfferFacts;    // what the page states about buying it (offer-facts.ts)
 }
 
@@ -2250,6 +2254,12 @@ interface Sale {
   label: string;
   /** Sellers other than this one the gate said "exact" to. */
   exactSellers: Set<string>;
+  /** The scanned photo, ready to be laid over listing photos. See THE PHOTO PROOF. */
+  photo?: { of: string; scanned: Promise<Scanned> };
+  /** Other shops proven to use that photo, with their lowest price in dollars. */
+  twins?: Map<string, number>;
+  /** Where that photo's prices are kept (notePhotoPrices). */
+  photoId?: string;
 }
 
 /**
@@ -2373,7 +2383,7 @@ async function judgeCandidates(
   for (let i = 0; i < candidates.length; i += VERIFY_BATCH_MAX) {
     const slice = candidates.slice(i, i + VERIFY_BATCH_MAX);
     if (!again) liveStep("comparing", { candidates: slice.map(traceCandidate) });
-    const asked: GateCandidate[] = slice.map(c => ({ imageUrl: c.imageUrl, title: c.title, source: c.source, ...(again ? { loaded: again.get(c) } : {}) }));
+    const asked: GateCandidate[] = slice.map(c => ({ imageUrl: c.imageUrl, title: c.title, source: c.source, ...(again ? { loaded: again.get(c) } : loadedImages.has(c) ? { loaded: loadedImages.get(c) } : {}) }));
     // THE SCREEN. A pricing window is small and every real listing in it may
     // be the lower price, so there only a plain "different" is set aside.
     const screen = !again && slice.length >= SCREEN_MIN && screenOn() && !hasFailed("gate") ? await verifyVisualMatchBatch(reference, asked, SCREEN_MODEL, "screen", null) : null;
@@ -2394,12 +2404,7 @@ async function judgeCandidates(
     slice.forEach((candidate, j) => {
       const entry: Checked = { candidate, result: results[j], judge: aside[j] ? SCREEN_MODEL : judge, ...(aside[j] ? { aside: { image: screen!.images?.[j] ?? null } } : {}) };
       checked.push(entry);
-      if (!options.sale || results[j]?.match !== "exact") return;
-      if (!isSellersOwn(candidate, options.sale.seller)) {
-        const key = sellerKey(candidate);
-        if (key) options.sale.exactSellers.add(key);
-      }
-      else if (!options.sale.own || (options.sale.own.candidate.price <= 0 && candidate.price > 0)) options.sale.own = entry;
+      noteExact(entry, options.sale);
     });
     traceStep("gate", {
       purpose: options.purpose || "identify",
@@ -2429,6 +2434,84 @@ function guardReadOf(hints?: IdentityHints): GuardRead {
 }
 
 /** One gate answer after the match guards (see match-guards.ts). */
+/** Keeps who else sells the confirmed product, and the asking shop's own listing of it. */
+function noteExact(entry: Checked, sale: Sale | undefined): void {
+  const { candidate } = entry;
+  if (!sale || entry.result?.match !== "exact") return;
+  if (!isSellersOwn(candidate, sale.seller)) {
+    const key = sellerKey(candidate);
+    if (key) sale.exactSellers.add(key);
+  }
+  else if (!sale.own || (sale.own.candidate.price <= 0 && candidate.price > 0)) sale.own = entry;
+}
+
+// ════════════════════════════════════════════════════════════════
+// THE PHOTO PROOF: WHAT ARITHMETIC CAN SETTLE, NO MODEL IS ASKED.
+//
+// Shops that resell a factory product reuse its picture, and two copies of one
+// picture can be proven the same by laying one over the other (same-photo.ts).
+// So before any model looks, every listing the search returned is compared that
+// way, not only the few the gate has room for: it costs milliseconds, and it
+// finds a cheaper shop far down the list.
+//
+// A picture proves the picture. It proves the product only when the listing is
+// for sale (a price or a product page of its own), passes every match guard,
+// and its name agrees with ours on model, size, pack and condition (namesAgree).
+// Anything less goes to the gate exactly as before, so this can only save a
+// call, never replace a judgement.
+// ════════════════════════════════════════════════════════════════
+const PHOTO_WINDOW = 30;
+const PHOTO_MS = 2_500;
+const PHOTO_SAYS = "Same photo, pixel for pixel, and the names agree";
+const photoProofOn = () => (process.env.PHOTO_PROOF || "on").trim().toLowerCase() !== "off";
+const loadedImages = new WeakMap<ShoppingCandidate, LoadedImage | null>();
+
+async function provePhotos(candidates: ShoppingCandidate[], reference: { data: string; mimeType: string }, options: GateOptions): Promise<Checked[]> {
+  const { sale, hints } = options;
+  const name = `${hints?.brand || ""} ${hints?.productName || ""}`.trim();
+  // A degraded day may not say "exact" at all, and a store's own label is not a name to compare with.
+  if (!photoProofOn() || !sale || !name || options.mode === "degraded") return [];
+  if (sale.photo?.of !== reference.data) sale.photo = { of: reference.data, scanned: scannedPhoto(Buffer.from(reference.data, "base64")) };
+  const doubted = await doubtedAmong(candidates.slice(0, 60).map(c => c.productUrl));
+  const eligible = candidates
+    .filter(c => !doubted.has(c.productUrl) && c.imageUrl && (c.price > 0 || isProductPage(c.productUrl)) && !neverAMatch(c, hints) && namesAgree(name, c.title))
+    .slice(0, PHOTO_WINDOW);
+  if (eligible.length === 0) return [];
+  const until = Date.now() + PHOTO_MS;
+  const work = (async () => {
+    const scanned = await sale.photo!.scanned;
+    const prints = await Promise.all(eligible.map(async (c): Promise<PhotoPrint | null> => {
+      if (!loadedImages.has(c)) {
+        const image = await fetchImageAsBase64(c.imageUrl);
+        loadedImages.set(c, image ? await capForModel(image, CANDIDATE_IMAGE_LONG_EDGE) : null);
+      }
+      const image = loadedImages.get(c);
+      return image ? printOf(Buffer.from(image.data, "base64")) : null;
+    }));
+    const same = new Set<number>();
+    for (let i = 0; i < eligible.length && Date.now() < until; i++) {
+      if (!(await showsSamePhoto(scanned, prints[i]))) continue;
+      same.add(i);
+      // Found once, the rest are compared with that copy, which takes no time.
+      prints.forEach((p, j) => { if (samePhoto(p, prints[i])) same.add(j); });
+    }
+    return same;
+  })();
+  const same = await Promise.race([work, new Promise<Set<number>>(done => setTimeout(() => done(new Set()), PHOTO_MS + 500))]).catch(() => new Set<number>());
+  const proven = eligible.filter((_, i) => same.has(i)).map((candidate): Checked => ({ candidate, result: { match: "exact", tie: "photo", reasoning: PHOTO_SAYS }, judge: "photo" }));
+  if (proven.length === 0) return [];
+  proven.forEach(entry => noteExact(entry, sale));
+  for (const { candidate: c } of proven) {
+    const site = isSellersOwn(c, sale.seller) || !(c.price > 0) ? "" : siteOf(traceCandidate(c));
+    if (site) (sale.twins ??= new Map()).set(site, Math.min(c.price, sale.twins.get(site) ?? Infinity));
+  }
+  traceStep("gate", {
+    purpose: options.purpose || "identify", judge: "photo", loaded: eligible.length,
+    candidates: proven.map(p => ({ ...traceCandidate(p.candidate), match: "exact", tie: "photo", why: PHOTO_SAYS, own: isSellersOwn(p.candidate, sale.seller) })),
+  });
+  return proven;
+}
+
 function guardResult(
   result: VerificationResult,
   candidate: Pick<ShoppingCandidate, "title" | "source" | "productUrl">,
@@ -2642,17 +2725,25 @@ async function judgePool(
   options: GateOptions = {}
 ): Promise<JudgedPool> {
   const window = options.window ?? VERIFY_WINDOW;
-  const ordered = rankForVerification(match.candidates.filter(isListingCandidate), options.hints).slice(0, window);
+  const ranked = rankForVerification(match.candidates.filter(isListingCandidate), options.hints);
+  const proven = await provePhotos(ranked, reference, options);
+  const settled = new Set(proven.map(p => p.candidate));
+  // With one shop's price proven, a model is asked only about what would beat it.
+  const elsewhere = proven.filter(p => !isSellersOwn(p.candidate, options.sale?.seller) && p.candidate.price > 0
+    && (!options.sale?.currency || sameMarket(options.sale.currency, statedCurrencyOf(p.candidate))));
+  const beat = elsewhere.length > 0 && !options.sale?.label ? Math.min(...elsewhere.map(p => p.candidate.price)) : Infinity;
+  const open = ranked.filter(c => !settled.has(c)).slice(0, window).filter(c => beat === Infinity || (c.price > 0 && c.price < beat));
+  const ordered = [...proven.map(p => p.candidate), ...open];
   if (ordered.length === 0) return { pool: match, ordered, checked: [] };
 
-  const checked = await judgeCandidates(ordered.slice(0, VERIFY_WAVE_ONE), reference, options);
+  const checked = [...proven, ...(open.length > 0 ? await judgeCandidates(open.slice(0, VERIFY_WAVE_ONE), reference, options) : [])];
 
   // Second wave, only when the first produced no confirmed identity. A
   // buried correct match is precisely what a narrow window misses, and it
   // is worth the extra call. When the top of the list has already
   // confirmed, spending it would only be hunting for a cheaper copy of
   // something the direct-retailer layer downstream already hunts for.
-  const secondWave = ordered.slice(VERIFY_WAVE_ONE);
+  const secondWave = open.slice(VERIFY_WAVE_ONE);
   // With a store's label set aside, one is not enough: see capForLabel.
   const isConfirmed = () => options.sale?.label
     ? options.sale.exactSellers.size >= LABEL_MIN_SELLERS
@@ -2963,7 +3054,9 @@ async function reuseIdentification(
   const known = await withCurrentPrice(hit.entry, pool, gate.sale?.market);
   if (!known) return null;
 
-  const confirmation = await verifyVisualMatchBatch(
+  // The same photo needs no model to confirm it. See THE PHOTO PROOF.
+  const [bySight] = await provePhotos([{ ...pool.candidates[0], title: known.title, price: known.price, imageUrl: known.imageUrl, productUrl: known.productUrl, source: known.source }], reference, gate);
+  const confirmation: BatchOutcome = bySight ? { ok: true, results: [bySight.result] } : await verifyVisualMatchBatch(
     reference, [{ imageUrl: hit.entry.imageUrl, title: hit.entry.title, source: hit.entry.source }], REUSE_CONFIRM_MODEL
   );
   // A failed confirmation call is not a confirmation. Falling through to the
@@ -2986,6 +3079,43 @@ async function reuseIdentification(
     productId: known.productId,
     facts: known.facts,
     candidates: pool.candidates,
+  };
+}
+
+/** Files a confirmed product under its listing's picture, and the asking page's, so the next shop using either is recognised at sight (photo-memory.ts). */
+async function rememberPicture(asking: { data: string } | null, names: string[], entry: CachedIdentity): Promise<string[]> {
+  if (!photoProofOn()) return [];
+  const listing = entry.imageUrl ? await fetchImageAsBase64(entry.imageUrl).catch(() => null) : null;
+  return rememberPhotos([asking, listing].map(image => (image ? Buffer.from(image.data, "base64") : null)), names, entry);
+}
+
+/** Every price known for this photo, this scan's included, for the evidence on the result. A shop somebody else scanned counts only from the found price up: a page anyone can make must not undercut it. */
+async function noteLadder(sale: Sale, found: number, asker?: { site: string; price: number }): Promise<void> {
+  if (!photoProofOn()) return;
+  const seen: PhotoPrice[] = [...(sale.twins ?? [])].map(([site, price]) => ({ site, price }));
+  const shops = (await notePhotoPrices(sale.photoId, seen, asker))
+    .filter(s => (s.site ? !isSellersOwn({ title: "", productUrl: `https://${s.site}/`, source: s.site }, sale.seller) : s.price >= found));
+  if (shops.length) traceStep("ladder", { shops });
+}
+
+/** A page's own product photo, already proven to be a product we know: no search, no model. The name, brand, market and seller have to agree, as for any proof by photo. */
+async function recallByPhoto(image: { data: string }, gate: GateOptions): Promise<ShoppingMatch | null> {
+  const { sale, hints } = gate;
+  if (!photoProofOn() || !sale?.currency || !hints?.productName || gate.mode === "degraded") return null;
+  const known = await recallPhoto(await printOf(Buffer.from(image.data, "base64")), ({ entry, names }) =>
+    !isSellersOwn(entry, sale.seller) && sameMarket(sale.currency, entry.priceCurrency)
+    && names.some(name => namesAgree(hints.productName || "", name))
+    && guardResult({ match: "exact", tie: "photo", reasoning: "" }, entry, hints).match === "exact");
+  const entry = known && await withCurrentPrice(known.entry, { candidates: [] } as unknown as ShoppingMatch, sale.market);
+  traceStep("recall", { hit: !!entry });
+  if (!known || !entry) return null;
+  if (entry !== known.entry) await rememberPicture(image, known.names, entry);
+  sale.photoId = known.id;
+  const candidate = { rank: 0, title: entry.title, source: entry.source, price: entry.price, imageUrl: entry.imageUrl, productUrl: entry.productUrl } as ShoppingCandidate;
+  traceStep("gate", { purpose: "identify", judge: "photo", loaded: 1, candidates: [{ ...traceCandidate(candidate), match: "exact", tie: "photo", why: PHOTO_SAYS }] });
+  return {
+    title: entry.title, lowestPrice: entry.price, priceCurrency: entry.priceCurrency ?? null, highestPrice: Math.max(entry.highestPrice, entry.price),
+    imageUrl: entry.imageUrl, productUrl: entry.productUrl, source: entry.source, productId: entry.productId, facts: entry.facts, candidates: [],
   };
 }
 
@@ -3266,8 +3396,8 @@ async function extractPageProductData(html: string, priceSeverity: Severity = "i
     currency = currency !== "USD" ? currency : (viaClaude.currency || currency);
   }
 
-  const rawText = stripHtmlForText(html, 9000);
-  const searchQuery = await buildEnrichedSearchQuery(title, description, rawText);
+  let query: Promise<string> | null = null;
+  const searchQuery = () => (query ??= buildEnrichedSearchQuery(title, description, stripHtmlForText(html, 9000)).then(q => q || title));
 
   // The shop's terms for a buyer in its own market, its fee in dollars like
   // every other figure.
@@ -3277,7 +3407,7 @@ async function extractPageProductData(html: string, priceSeverity: Severity = "i
     const usd = (await toUsd(fee, terms.currency || currency))?.usd;
     if (usd === undefined) delete terms.facts.deliveryFee; else terms.facts.deliveryFee = usd;
   }
-  return { title, ...(brand ? { brand } : {}), price, currency, imageUrl, description, searchQuery: searchQuery || title, facts: terms.facts };
+  return { title, ...(brand ? { brand } : {}), price, currency, imageUrl, description, searchQuery, facts: terms.facts };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -3672,9 +3802,10 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
         }
       }
 
-      if (!shopping && discoveredPage.searchQuery) {
+      const pageQuery = shopping ? "" : await discoveredPage.searchQuery();
+      if (!shopping && pageQuery) {
         const found = await searchShoppingWithFallbacks(
-          [discoveredPage.searchQuery, discoveredPage.title, simplifyQuery(discoveredPage.searchQuery)],
+          [pageQuery, discoveredPage.title, simplifyQuery(pageQuery)],
           "identity", { market: sale.market, seller: sale.seller, budget }
         );
         if (found) {
@@ -3922,7 +4053,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   //    cache itself supplied: refreshing an entry on every hit would let an
   //    hour-old price live forever. ──
   if (shopping && !servedFromIdentityCache && !onlyTheSeller && confidence === "exact" && hasSourcePrice && !source?.refused) {
-    await storeIdentity(fingerprint, {
+    const entry: CachedIdentity = {
       title: shopping.title,
       price: shopping.lowestPrice,
       priceCurrency: shopping.priceCurrency ?? undefined,
@@ -3937,8 +4068,11 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
       anchors: fingerprint?.listings || [],
       at: Date.now(),
       foundAt: Date.now(),
-    });
+    };
+    const [, ids] = await Promise.all([storeIdentity(fingerprint, entry), rememberPicture(null, [shopping.title], entry)]);
+    sale.photoId = ids[0];
   }
+  if (shopping && confidence === "exact" && !source?.refused) await noteLadder(sale, shopping.lowestPrice);
 
   // ── Determine retail price ──
   //    Observed prices are converted to USD before anything compares them:
@@ -4099,17 +4233,21 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     const html = await fetchProductPageHtml(url);
     const pageData: PageProductData = html
       ? await extractPageProductData(html, intent === "finder" ? "identity" : "critical", url)
-      : { title: "", price: null, currency: "USD", imageUrl: "", description: "", searchQuery: "" };
+      : { title: "", price: null, currency: "USD", imageUrl: "", description: "", searchQuery: async () => "" };
 
     liveStep("page", { title: pageData.title, image: pageData.imageUrl, price: pageData.price, currency: pageData.currency });
 
-    let baseQuery = pageData.searchQuery || pageData.title;
+    let baseQuery = pageData.title;
     if (!baseQuery) {
       const pathParts = parsed.pathname.split("/").filter(Boolean);
       const lastPart = pathParts[pathParts.length - 1] || "";
       baseQuery = lastPart.replace(/[-_]/g, " ").replace(/[^a-zA-Z0-9 ]/g, " ").trim();
     }
     if (!baseQuery || baseQuery.length < 3) return getUnresolvedResult();
+    const pageQueries = async (): Promise<string[]> => {
+      const written = (await pageData.searchQuery()) || baseQuery;
+      return [written, pageData.title, simplifyQuery(written)];
+    };
 
     const pageImage = pageData.imageUrl ? await fetchImageAsBase64(pageData.imageUrl) : null;
     // The page's own product photo is the reference every check on this
@@ -4132,8 +4270,19 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     let shopping: ShoppingMatch | null = null;
     let engineUsed = "none";
     let confidence: "exact" | "likely" | "unverified" = "unverified";
+    let remembered = false;
 
+    // This very photo may already be proven, from another shop's page.
     if (pageImage) {
+      shopping = await recallByPhoto(pageImage, gate);
+      if (shopping) {
+        remembered = true;
+        confidence = "exact";
+        engineUsed = "url_photo_memory";
+      }
+    }
+
+    if (pageImage && !remembered) {
       const lensImageUrl = await uploadForLensSearch(pageImage.data, pageImage.mimeType);
       if (lensImageUrl) {
         const lens = await searchLens(lensImageUrl);
@@ -4154,7 +4303,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // niche product.
     if (!shopping) {
       const found = await searchShoppingWithFallbacks(
-        [baseQuery, pageData.title, simplifyQuery(baseQuery)], "identity", { market: sale.market, seller: sale.seller, budget }
+        await pageQueries(), "identity", { market: sale.market, seller: sale.seller, budget }
       );
       if (found) {
         shopping = found.match;
@@ -4167,7 +4316,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
 
     // ── Step 3: visual verification — only possible with a real photo.
     //    Without one, confidence honestly stays "unverified" (FINDER). ──
-    if (pageImage) {
+    if (pageImage && !remembered) {
       const judged = await judgePool(shopping, pageReference!, gate);
       const verified = settlePool(judged, gate);
       confidence = verified.confidence;
@@ -4190,7 +4339,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
       // Only when a picture search made the first pool: otherwise this very
       // search already did, and its listings have been judged.
       if (confidence === "unverified" && engineUsed.startsWith("url_lens") && budget.allows(VERIFY_WAVE_COST_MS)) {
-        const found = await searchShoppingWithFallbacks([baseQuery, pageData.title], "advisory", { market: sale.market, seller: sale.seller, budget });
+        const found = await searchShoppingWithFallbacks((await pageQueries()).slice(0, 2), "advisory", { market: sale.market, seller: sale.seller, budget });
         if (found) {
           const byName = await verifyCandidates(found.match, pageReference!, gate);
           if (byName.confidence !== "unverified") {
@@ -4237,7 +4386,7 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     //    to only show that brand's own listing, with a cheaper Amazon,
     //    Walmart, or eBay copy invisible to it. Applies before the
     //    VERDICT/FINDER branch below, so it holds for every intent. ──
-    if (shopping && pageImage && spendMode === "full" && budget.allows(ALTERNATIVE_LAYER_COST_MS)) {
+    if (shopping && pageImage && !remembered && spendMode === "full" && budget.allows(ALTERNATIVE_LAYER_COST_MS)) {
       // Once the product has been identified, the confirmed title is a
       // better retailer query than the page-derived one, for the same
       // reason it is a better pricing query.
@@ -4299,6 +4448,18 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // pricing actually supports a "you're overpaying" claim is decided
     // below by VERDICT-vs-FINDER, not by refusing to return a result.
     if (wholesalePrice <= 0) return getUnresolvedResult();
+    if (pageImage && !remembered && !onlyTheSeller && confidence === "exact" && !source?.refused && !sale.label) {
+      const now = Date.now();
+      const ids = await rememberPicture(pageImage, [pageData.title, shopping.title], {
+        title: shopping.title, price: wholesalePrice, priceCurrency: shopping.priceCurrency ?? undefined, highestPrice: shopping.highestPrice,
+        imageUrl: shopping.imageUrl, productUrl: shopping.productUrl, source: shopping.source, productId: shopping.productId,
+        ...(shopping.facts ? { facts: shopping.facts } : {}), engineUsed, confidence: "exact", anchors: [], at: now, foundAt: now,
+      });
+      sale.photoId = ids[0];
+    }
+    if (confidence === "exact" && !source?.refused) {
+      await noteLadder(sale, wholesalePrice, observed ? { site: parsed.hostname.replace(/^www\./, ""), price: retailPrice } : undefined);
+    }
 
     const pricingSupportsVerdict = wholesalePrice < retailPrice;
     // SAME-MARKET VERDICTS: the page's own currency against the source's.

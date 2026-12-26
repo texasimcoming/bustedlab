@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { recordWrongProduct, REPORT_MODES, REPORT_CONFIDENCES, type WrongProductReport } from "@/lib/analytics";
-import { countInWindow } from "@/lib/redis";
+import { answerBehind, countInWindow, dropCachedScan } from "@/lib/redis";
+import { doubtListing } from "@/lib/identity-cache";
 
 /**
  * "WRONG PRODUCT? TELL US", the link under every result. One tap records that
@@ -48,7 +49,13 @@ export async function POST(req: NextRequest) {
       /* limiter unreachable: one bounded record is not worth losing */
     }
 
-    await recordWrongProduct(report as WrongProductReport);
+    if (await recordWrongProduct(report as WrongProductReport)) {
+      // The machine learns from it at once: the stored answer is dropped, and
+      // no memory or photo proof leads to that listing until it has been
+      // judged afresh (LEARNING FROM A MISTAKE in src/lib/identity-cache.ts).
+      const answer = await answerBehind(report.scanId);
+      if (answer) await Promise.all([doubtListing(answer.sourceUrl), answer.productKey ? dropCachedScan(answer.productKey) : null]);
+    }
   } catch {
     /* malformed body: nothing recorded, nothing said */
   }
