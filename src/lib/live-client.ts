@@ -6,6 +6,7 @@
  * the page handles a streamed scan and a plain one with the same lines.
  */
 import type { LiveEvent } from "@/lib/live-events";
+import { visitSource } from "@/lib/track";
 
 const LIVE_TYPE = "application/x-ndjson";
 
@@ -14,6 +15,8 @@ type Line = LiveEvent | { t: "done"; status: number; body: unknown };
 export async function fetchLive(input: string, init: RequestInit, onEvent: (event: LiveEvent) => void): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set("Accept", `${LIVE_TYPE}, application/json`);
+  // The channel, as one word (source.ts): the card is worded for where it will be read.
+  headers.set("x-from", visitSource());
   const res = await fetch(input, { ...init, headers });
   if (!(res.headers.get("content-type") || "").includes(LIVE_TYPE)) return res;
 

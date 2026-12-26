@@ -1,5 +1,6 @@
 import { Redis } from "@upstash/redis";
 import crypto from "crypto";
+import type { ProvenFacts } from "./brain";
 
 let _redis: Redis | null = null;
 
@@ -570,6 +571,8 @@ export interface ScanRecord {
   cached: boolean;
   /** The line on the card, so its page says what the person saw. */
   remark?: string;
+  /** What the scan proved beyond the two prices, for the argument that follows it (brain.ts). Never sent to a page. */
+  proof?: ProvenFacts;
   /** The asking price was typed in. It has its own page and link, and never enters a public board. */
   priceTyped?: boolean;
   /**

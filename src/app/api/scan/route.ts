@@ -28,6 +28,7 @@ import { awaitFlight, endFlight, settleFreeSlot, startFlight, takeFreeSlot, type
 import { withAffiliateLink } from "@/lib/affiliate";
 import { remarkFor } from "@/lib/remark-memory";
 import { isEvaluationRequest, logEvaluationUse } from "@/lib/eval-log";
+import { isTrafficSource } from "@/lib/source";
 import { summarizeTrace, type ScanTrace, type TraceStep } from "@/lib/scan-trace";
 import { liveEventOf } from "@/lib/live-events";
 import { Ratelimit } from "@upstash/ratelimit";
@@ -534,14 +535,23 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
     let scanId: string | null = null;
     // The card's line, chosen once and kept with the record, so the page
     // someone is sent says what the person who sent it saw.
+    // What the scan proved, kept with the record so the argument can go on
+    // from the server's own facts and never from what a browser sends back.
+    const proof = { tie: result.evidence?.tie || undefined, samePhoto: result.evidence?.samePhoto, offers: result.offers };
+    const from = req.headers.get("x-from");
+    const spoken = result.mode === "VERDICT" ? result.analysis.verdict : "UNVERIFIED" as const;
     const remark = evaluation || result.mode === "UNRESOLVED" ? undefined : await remarkFor({
-      verdict: result.mode === "VERDICT" ? result.analysis.verdict : "UNVERIFIED",
+      verdict: spoken,
       retailPrice: result.analysis.retailEstimate, wholesalePrice: result.sourceProduct.price,
       savings: result.analysis.savings, markup: result.analysis.markup,
       productTitle: result.sourceProduct.title, platform: result.sourceProduct.platform,
       matchConfidence: result.matchConfidence, priceTyped: result.analysis.priceTyped,
       retailOriginal: result.analysis.retailOriginal, samePhoto: result.evidence?.samePhoto,
-    }, String(started));
+    }, String(started), {
+      ...proof, verdict: spoken, title: result.sourceProduct.title, matchConfidence: result.matchConfidence,
+      retailPrice: result.analysis.retailEstimate, wholesalePrice: result.sourceProduct.price,
+      priceTyped: result.analysis.priceTyped, retailOriginal: result.analysis.retailOriginal,
+    }, isTrafficSource(from) ? from : undefined);
     // Never for an evaluation scan: see THE OPERATOR EVALUATION PATH.
     if (!evaluation && result.mode === "VERDICT" && result.analysis.verdict !== "UNVERIFIED") {
       scanId = newScanId();
@@ -565,6 +575,7 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
         productKey: cacheKey || "",
         cached: servedFromCache,
         ...(remark ? { remark } : {}),
+        proof,
         ...(result.analysis.priceTyped ? { priceTyped: true } : {}),
         ...(result.analysis.retailOriginal ? { retailOriginal: result.analysis.retailOriginal } : {}),
       });

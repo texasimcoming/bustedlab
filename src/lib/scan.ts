@@ -204,7 +204,7 @@ import { UNJUDGED, evidenceOf, TRACE_IMAGE_MAX, type ScanEvidence } from "@/lib/
 import { normalizeCurrency, parsePrice, toUsd } from "@/lib/fx";
 import { capForModel, scaleImage, CANDIDATE_IMAGE_LONG_EDGE } from "@/lib/image-cap";
 import { fetchPublic } from "@/lib/net-guard";
-import { clearlyWorse, factsFromRow, offerFromPage, poorlyReviewed, sellable, type OfferFacts, type PageOffer } from "@/lib/offer-facts";
+import { clearlyWorse, factsFromRow, listPriceOn, offerFromPage, poorlyReviewed, sellable, type OfferFacts, type PageOffer } from "@/lib/offer-facts";
 
 // ════════════════════════════════════════════════════════════════
 // MODELS. Chosen per role from the production evaluation (evals/results,
@@ -3407,6 +3407,9 @@ async function extractPageProductData(html: string, priceSeverity: Severity = "i
     const usd = (await toUsd(fee, terms.currency || currency))?.usd;
     if (usd === undefined) delete terms.facts.deliveryFee; else terms.facts.deliveryFee = usd;
   }
+  const was = price ? listPriceOn(html, price) : null;
+  const wasUsd = was ? (await toUsd(was, currency))?.usd : undefined;
+  if (wasUsd) terms.facts.listPrice = wasUsd;
   return { title, ...(brand ? { brand } : {}), price, currency, imageUrl, description, searchQuery, facts: terms.facts };
 }
 

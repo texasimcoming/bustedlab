@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
+import Argue from "@/components/Argue";
+import { tellOutcome, writeFor, type Exchange } from "@/lib/counter-client";
 import { counters, matchRequest, type CounterFacts, type MatchProof } from "@/lib/match-request";
 
 /**
@@ -18,12 +20,15 @@ import { counters, matchRequest, type CounterFacts, type MatchProof } from "@/li
  * price, the shop, the time it was checked, and the question. It only exists
  * for an exact match at an ordinary shop (match-request.ts).
  */
-export default function MatchIt({ proof, facts, onClose }: { proof: MatchProof; facts: CounterFacts; onClose: () => void }) {
+export default function MatchIt({ proof, facts, scanId, onClose }: { proof: MatchProof; facts: CounterFacts; scanId?: string | null; onClose: () => void }) {
   const shell = useRef<HTMLDivElement>(null);
   const [turned, setTurned] = useState(false);
   const [view, setView] = useState<"proof" | "write" | "argue">("proof");
   const writing = view === "write";
   const [message, setMessage] = useState(() => matchRequest(proof));
+  const [talk, setTalk] = useState<Exchange[]>([]);
+  const [writes, setWrites] = useState<string[]>([]);
+  const [writingNow, setWritingNow] = useState(false);
   const [copied, setCopied] = useState(false);
   const [won, setWon] = useState<boolean | null>(null);
 
@@ -42,7 +47,7 @@ export default function MatchIt({ proof, facts, onClose }: { proof: MatchProof; 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") { onClose(); return; }
     if (e.key !== "Tab" || !shell.current) return;
-    const stops = [...shell.current.querySelectorAll<HTMLElement>("button, a[href], textarea")];
+    const stops = [...shell.current.querySelectorAll<HTMLElement>("button:not(:disabled), a[href], textarea, input")];
     const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
     if (document.activeElement === edge || document.activeElement === shell.current) {
       e.preventDefault();
@@ -57,7 +62,20 @@ export default function MatchIt({ proof, facts, onClose }: { proof: MatchProof; 
       setCopied(true);
     } catch { /* dismissed, or no clipboard: the text is there to select */ }
   };
-  const answer = (yes: boolean) => { setWon(yes); setView("proof"); setTurned(false); if (yes) track("match_won"); };
+  // Written for this product and this shop. The plain version is on the page
+  // already, so nobody waits for it, and what a person typed is never replaced.
+  const write = async () => {
+    if (!scanId || writingNow) return;
+    setWritingNow(true);
+    const before = message;
+    const text = await writeFor(scanId, "message", [...writes, before]);
+    setWritingNow(false);
+    if (!text) return;
+    setWrites((w) => [...w, text]);
+    setMessage((now) => (now === before ? text : now));
+    setCopied(false);
+  };
+  const answer = (yes: boolean) => { setWon(yes); setView("proof"); setTurned(false); if (yes) track("match_won"); if (scanId && talk.length) tellOutcome(scanId, yes); };
 
   return (
     <div className="match" ref={shell} role="dialog" aria-modal="true" aria-label="Ask them to match it" tabIndex={-1} onKeyDown={onKey}>
@@ -66,15 +84,13 @@ export default function MatchIt({ proof, facts, onClose }: { proof: MatchProof; 
           <>
             <label htmlFor="match-text" className="match-same">Send them this.</label>
             <textarea id="match-text" value={message} onChange={(e) => { setMessage(e.target.value); setCopied(false); }} rows={10} />
-            <button type="button" className="match-send" onClick={send}>{copied ? "Copied" : "Send it"}</button>
+            <div className="match-pair">
+              <button type="button" className="match-send" onClick={send}>{copied ? "Copied" : "Send it"}</button>
+              {scanId && <button type="button" className="match-again" onClick={() => void write()} disabled={writingNow}>{writingNow ? "Writing" : "Say it differently"}</button>}
+            </div>
           </>
         ) : view === "argue" ? (
-          <>
-            <p className="match-same">If they argue.</p>
-            <dl className="match-argue">
-              {counters(proof, facts).map((c) => <div key={c.they}><dt>{c.they}</dt><dd>{c.you}</dd></div>)}
-            </dl>
-          </>
+          <Argue scanId={scanId} ready={counters(proof, facts)} talk={talk} setTalk={setTalk} />
         ) : (
           <>
             <div className="match-top">
@@ -99,7 +115,7 @@ export default function MatchIt({ proof, facts, onClose }: { proof: MatchProof; 
           <>
             {view === "proof" && <button type="button" className="match-turn" onClick={() => setTurned((t) => !t)}>{turned ? "Turn it back" : "Turn it to them"}</button>}
             {(["argue", "write"] as const).map((v) => (
-              <button key={v} type="button" onClick={() => { setTurned(false); setView(view === v ? "proof" : v); }}>{view === v ? "The proof" : v === "argue" ? "If they argue" : "Write to them"}</button>
+              <button key={v} type="button" onClick={() => { setTurned(false); setView(view === v ? "proof" : v); if (v === "write" && view !== v && !writes.length) void write(); }}>{view === v ? "The proof" : v === "argue" ? "If they argue" : "Write to them"}</button>
             ))}
             {proof.link && <a href={proof.link} target="_blank" rel="noopener noreferrer">Listing</a>}
           </>

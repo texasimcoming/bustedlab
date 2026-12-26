@@ -10,6 +10,7 @@ import OfferCompare from "@/components/OfferCompare";
 import SamePhoto from "@/components/SamePhoto";
 import MatchIt from "@/components/MatchIt";
 import WarnNext from "@/components/WarnNext";
+import { untrueListPrice } from "@/lib/offer-facts";
 import { matchProof, warnComment } from "@/lib/match-request";
 import type { OfferFacts } from "@/lib/offer-facts";
 import type { ScanEvidence } from "@/lib/live-events";
@@ -330,6 +331,9 @@ export default function ResultsPage({
   const searchLink = !sp.affiliateUrl || sp.linkIsDirect === false;
   const sourceHref = sp.affiliateUrl || (sp.title ? `https://www.google.com/search?q=${encodeURIComponent(`${sp.title} ${sp.platform || ""}`.trim())}` : "");
 
+  // Every price this product was measured at, the found one once.
+  const twins = result.evidence?.samePhoto ?? [];
+  const elsewhere = twins.some((t) => t.price === sp.price) ? twins.map((t) => t.price) : [sp.price, ...twins.map((t) => t.price)];
   const proof = matchProof({
     mode, verdict: an.verdict, matchConfidence, title: sp.title || "", image: sp.imageUrl, platform: sp.platform,
     link: sp.productUrl, linkIsDirect: sp.linkIsDirect, asking: an.retailEstimate, found: sp.price, original: an.retailOriginal,
@@ -415,7 +419,8 @@ export default function ResultsPage({
           </div>
         ) : (
           <>
-            <OfferCompare offers={result.offers} prices={mode === "VERDICT" ? { asking: an.retailEstimate, found: sp.price } : undefined} />
+            <OfferCompare offers={result.offers} prices={mode === "VERDICT" ? { asking: an.retailEstimate, found: sp.price } : undefined}
+              crossedOut={mode === "VERDICT" ? untrueListPrice(result.offers?.asking, an.retailEstimate, elsewhere) : undefined} shops={elsewhere.length} />
 
             {result.evidence?.samePhoto && (
               <SamePhoto shops={result.evidence.samePhoto} asking={an.retailSource === "screenshot" ? an.retailEstimate : undefined} image={sp.imageUrl} />
@@ -469,7 +474,7 @@ export default function ResultsPage({
             )}
 
             {/* A price somebody typed in is theirs to say, not ours to hand out. */}
-            {proof && !an.priceTyped && <WarnNext comment={warnComment(proof, resolvedAt)} />}
+            {proof && !an.priceTyped && <WarnNext comment={warnComment(proof, resolvedAt)} scanId={result.scanId} />}
 
             {result.scanId && (
               <a
@@ -515,7 +520,7 @@ export default function ResultsPage({
         </div>
         </div>
       </div>
-      {matching && proof && <MatchIt proof={proof} facts={{ tie: result.evidence?.tie, samePhoto: result.evidence?.samePhoto, offers: result.offers }} onClose={() => setMatching(false)} />}
+      {matching && proof && <MatchIt proof={proof} scanId={result.scanId} facts={{ tie: result.evidence?.tie, samePhoto: result.evidence?.samePhoto, offers: result.offers }} onClose={() => setMatching(false)} />}
     </main>
   );
 }

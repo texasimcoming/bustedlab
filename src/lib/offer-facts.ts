@@ -24,6 +24,8 @@
 import { normalizeCurrency, parsePrice } from "./fx.ts";
 
 export interface OfferFacts {
+  /** The higher "full" price the page shows beside its own, in USD (listPriceOn). */
+  listPrice?: number;
   /** False when the listing says used, refurbished, open box or for parts. */
   isNew?: boolean;
   inStock?: boolean;
@@ -199,6 +201,49 @@ export function offerFromPage(html: string, country = "us"): PageOffer {
   const score = list(node.aggregateRating)[0];
   if (score) Object.assign(facts, ratingOf(score.ratingValue, score.reviewCount ?? score.ratingCount, score.bestRating));
   return { facts, prices, currency };
+}
+
+/**
+ * The crossed-out price beside the real one, or null.
+ *
+ * Read only where the page itself ties it to the price being asked: Shopify's
+ * product data, schema.org's list price, WooCommerce's del and ins. A page is
+ * full of other products with crossed-out prices, so one that stands alone is
+ * not read. The two raw figures are compared with each other, so it does not
+ * matter whether the page counts in cents.
+ */
+export function listPriceOn(html: string, asking: number): number | null {
+  if (!(asking > 0)) return null;
+  const isAsking = (n: number) => Math.abs(n - asking) < 0.005 || Math.abs(n / 100 - asking) < 0.005;
+  const believable = (was: number, now: number) => (now > 0 && isAsking(now) && was > now * 1.02 && was < now * 20 ? Math.round((was / now) * asking * 100) / 100 : null);
+  const raw = (v: string | undefined) => Number(String(v ?? "").replace(/"/g, ""));
+  for (const [chunk] of html.matchAll(/"price"\s*:\s*"?\d+(?:\.\d+)?"?[^{}]{0,600}?"compare_at_price"\s*:\s*"?\d+(?:\.\d+)?"?/g)) {
+    const found = believable(raw(/"compare_at_price"\s*:\s*("?[\d.]+"?)$/.exec(chunk)?.[1]), raw(/^"price"\s*:\s*("?[\d.]+"?)/.exec(chunk)?.[1]));
+    if (found) return found;
+  }
+  for (const offer of productNodes(html).slice(0, 1).flatMap((n) => list(n.offers))) {
+    const now = num(offer.price);
+    for (const spec of list(offer.priceSpecification)) {
+      if (!/ListPrice|StrikethroughPrice|MSRP|SRP/i.test(String(spec.priceType ?? ""))) continue;
+      const found = believable(num(spec.price) ?? 0, now ?? asking);
+      if (found) return found;
+    }
+  }
+  for (const [, was, now] of html.matchAll(/<del\b[^>]*>([\s\S]{0,400}?)<\/del>[\s\S]{0,200}?<ins\b[^>]*>([\s\S]{0,400}?)<\/ins>/gi)) {
+    const text = (h: string) => parsePrice(h.replace(/<[^>]+>/g, "").replace(/&nbsp;|&#160;/g, " ").replace(/&#36;/g, "$").replace(/&euro;|&#8364;/g, "\u20ac").replace(/&pound;|&#163;/g, "\u00a3").trim()).amount ?? 0;
+    const found = believable(text(was), text(now));
+    if (found) return found;
+  }
+  return null;
+}
+
+/**
+ * Their "full" price, when it is one nobody we matched asks. Said only as
+ * that: we measured other shops today, not what this shop charged last month.
+ */
+export function untrueListPrice(asking: OfferFacts | undefined, price: number, elsewhere: readonly number[]): number | undefined {
+  const was = asking?.listPrice;
+  return was && was > price * 1.05 && elsewhere.length > 0 && elsewhere.every((p) => p < was * 0.95) ? was : undefined;
 }
 
 // ── What the two offers come to, side by side ───────────────────

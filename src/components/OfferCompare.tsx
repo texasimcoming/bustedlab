@@ -12,6 +12,9 @@ interface Props {
   offers?: { asking?: OfferFacts; found?: OfferFacts };
   /** The two prices in dollars, when there is a verdict. */
   prices?: { asking: number; found: number };
+  /** Their "full" price, when none of the shops we matched asks it (untrueListPrice), and how many shops that is. */
+  crossedOut?: number;
+  shops?: number;
 }
 
 const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -19,7 +22,7 @@ const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits
 const Said = ({ text }: { text: string }) => text.split(", ").map((part, i, all) => <span key={part} style={{ display: "inline-block" }}>{part}{i < all.length - 1 && ","}&nbsp;</span>);
 const unknown = (text: string) => text === UNSTATED || undefined;
 
-export default function OfferCompare({ offers, prices }: Props) {
+export default function OfferCompare({ offers, prices, crossedOut, shops = 1 }: Props) {
   if (!prices) {
     const rows = compareOffers(undefined, offers?.found);
     if (!rows.length) return null;
@@ -37,6 +40,12 @@ export default function OfferCompare({ offers, prices }: Props) {
     <section className="offers">
       <h2 className="offers-title">What does the extra {usd(gap)} buy?</h2>
       <p className="offers-answer">{whatItBuys(rows)}</p>
+      {crossedOut && (
+        <p className="offers-was">
+          <s className="tnum">{usd(crossedOut)}</s>
+          <span>is the full price their page shows. {shops > 1 ? `We matched it at ${shops} shops. None asks that.` : "The shop we matched asks less."}</span>
+        </p>
+      )}
       {rows.length > 0 && (
         <>
           <table>

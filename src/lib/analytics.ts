@@ -48,6 +48,8 @@ import { SOURCES, isTrafficSource, type TrafficSource } from "@/lib/source";
  *                       a shared scan's page: what a commission is paid on
  *   comment_copied      the ready comment for the place it was seen was copied
  *   match_opened        "Make them match it" was opened on a verdict
+ *   seller_answered     the negotiator wrote an answer to what a seller said,
+ *                       counted by the server
  *   match_won           the person said the seller matched the price
  *   shared_viewed       a shared verdict page (/scan/[id]) rendered in a
  *                       browser: the top of the share loop's funnel
@@ -90,6 +92,7 @@ export const EVENTS = [
   "comment_copied",
   "match_opened",
   "match_won",
+  "seller_answered",
 ] as const;
 
 export type EventName = (typeof EVENTS)[number];

@@ -10,7 +10,8 @@ import { detectSource, type TrafficSource } from "@/lib/source";
  * a shared verdict to the scanner is recognised by the address they came from.
  */
 let pageSource: TrafficSource | null = null;
-function visitSource(): TrafficSource {
+export function visitSource(): TrafficSource {
+  if (typeof location === "undefined") return "direct";
   if (!pageSource) {
     pageSource = detectSource({
       search: location.search, path: location.pathname, referrer: document.referrer,
