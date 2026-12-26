@@ -1,0 +1,2104 @@
+{
+  "run": 14,
+  "note": "The astronaut galaxy projector, as four small stores sell it: the product for the introduction film, on the engine now live. Both prices in the film come from here. Hard cap $0.25 all-in.",
+  "base": "https://www.bustedlab.com",
+  "startedAt": "2026-12-26T14:11:47.531Z",
+  "steps": {},
+  "photos": {
+    "dl-astro-enca-1": {
+      "source": {
+        "shopify": "https://www.encalife.com/products/astronaut-galaxy-projector-rechargeable-galaxy-star-light",
+        "currency": "USD"
+      },
+      "page": "https://www.encalife.com/products/astronaut-galaxy-projector-rechargeable-galaxy-star-light",
+      "title": "Astronaut Galaxy Projector  | Rechargeable Galaxy Star Light",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 69.99,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 229516,
+      "sha256": "f08b361da68225ab"
+    },
+    "dl-astro-enca-2": {
+      "source": {
+        "shopify": "https://www.encalife.com/products/astronaut-galaxy-star-projector-led-light-nebula-lamp",
+        "currency": "USD"
+      },
+      "page": "https://www.encalife.com/products/astronaut-galaxy-star-projector-led-light-nebula-lamp",
+      "title": "Astronaut Galaxy Star Projector | LED Light Nebula Lamp",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 59.99,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 237496,
+      "sha256": "4e470b227c3edef3"
+    },
+    "dl-astro-fly-1": {
+      "source": {
+        "shopify": "https://www.flylilylighting.com/products/astronaut-galaxy-projector",
+        "currency": "USD"
+      },
+      "page": "https://www.flylilylighting.com/products/astronaut-galaxy-projector",
+      "title": "Astronaut Galaxy Projector",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 59.99,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 431791,
+      "sha256": "c2130a8e7ee90083"
+    },
+    "dl-astro-fly-2": {
+      "source": {
+        "shopify": "https://www.flylilylighting.com/products/astronaut-star-projector",
+        "currency": "USD"
+      },
+      "page": "https://www.flylilylighting.com/products/astronaut-star-projector",
+      "title": "FlyLily Astronaut Galaxy Light Projector | Astronaut Star Projector",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 49.99,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 323029,
+      "sha256": "4bb9ba6a7de2d398"
+    }
+  },
+  "scans": [
+    {
+      "caseId": "dl-astro-enca-1",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 21110,
+      "json": {
+        "found": true,
+        "mode": "FINDER",
+        "priceSource": "screenshot",
+        "engineUsed": "lens_serper+escalated_serpapi",
+        "matchConfidence": "exact",
+        "category": "home",
+        "sourceProduct": {
+          "title": "Astronaut Galaxy Projector | Rechargeable Galaxy Star Light ...",
+          "price": 70,
+          "currency": "USD",
+          "imageUrl": "/api/proxy-image?url=https%3A%2F%2Fencrypted-tbn0.gstatic.com%2Fimages%3Fq%3Dtbn%3AANd9GcSrD67QW8gTsKgUbIoqObYl8pqqgTEPPwIzaA%26s&s=22ed178b4aa19d5fcb7b0ec33311804c",
+          "productUrl": "https://www.encalife.com/products/astronaut-galaxy-projector-rechargeable-galaxy-star-light",
+          "affiliateUrl": "https://www.encalife.com/products/astronaut-galaxy-projector-rechargeable-galaxy-star-light",
+          "linkIsDirect": true,
+          "platform": "Encalife"
+        },
+        "analysis": {
+          "retailEstimate": 69.99,
+          "retailSource": "screenshot",
+          "markup": 0,
+          "verdict": "UNVERIFIED",
+          "savings": -0.01,
+          "savingsPercent": 0,
+          "confidence": "high"
+        },
+        "scanId": null,
+        "scanRef": "my4i0ltwe0f982ef7d7b6bc3f9f9745e",
+        "evaluation": {
+          "cached": false,
+          "ms": 20770,
+          "trace": {
+            "totalMs": 20723,
+            "claudeUsd": 0.03573,
+            "searchesByProvider": {
+              "serper": 1,
+              "serpapi": 1
+            },
+            "creditsByProvider": {
+              "serper": 3
+            },
+            "cache": {
+              "readTokens": 5912,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 8967,
+              "callsReading": 4,
+              "calls": 5
+            },
+            "msByLayer": {
+              "model:extraction": 1135,
+              "model:gate": 11619,
+              "search:lens": 7151
+            },
+            "thinkingPerCall": 99,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 1135,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 158,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007195,
+                "stopReason": "end_turn",
+                "thinkingApprox": 75
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2811,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2007,
+                "outputTokens": 321,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0073718,
+                "stopReason": "end_turn",
+                "thinkingApprox": 122
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2388,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1994,
+                "outputTokens": 292,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0070558,
+                "stopReason": "end_turn",
+                "thinkingApprox": 103
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3614,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2000,
+                "outputTokens": 304,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0071878,
+                "stopReason": "end_turn",
+                "thinkingApprox": 97
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2806,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2006,
+                "outputTokens": 276,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0069198,
+                "stopReason": "end_turn",
+                "thinkingApprox": 100
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 2708,
+                "status": 200,
+                "credits": 3
+              },
+              {
+                "layer": "lens",
+                "provider": "serpapi",
+                "engine": "google_lens",
+                "ms": 4443,
+                "status": 200
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 1362,
+                "brand": "",
+                "productName": "Astronaut Galaxy Projector | Rechargeable Galaxy Star Light",
+                "visiblePrice": 69.99,
+                "currency": "USD",
+                "quantity": "",
+                "category": "home",
+                "storeName": "encalife.com",
+                "visibleUrl": "encalife.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 4171,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 4222,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: Star Projector Galaxy Night Light - Astronaut ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/Star-Projector-Galaxy-Night-Light/dp/B0GX9CFXL9",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3ZjKDTJl9M5Ra0ytNqaohqokPpPG5VoTsgQ&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Gemmac Nebula Astronaut Galaxy Projector Star ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B09MRPC82P",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNCz36mHxD0y1HA75QMaWdER6fbvOtN-e1eA&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Astronaut Galaxy Light Projector – MoMA Design Store",
+                    "source": "MoMA Design Store",
+                    "price": 0,
+                    "link": "https://store.moma.org/products/astronaut-galaxy-light-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuSb-DaMuFeZrCW_4R893houtNoiXU9MRQjQ&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "SkyBright Star Projector - Nebula LED Lamp with Timer and ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Star-Projector-Galaxy-Night-Light-Astronaut-Starry-Nebula-Ceiling-LED-Lamp-Timer-Remote-Gift-Kids-Adults-Bedroom-Christmas-Birthdays-Valentine-s-Day/5035276505",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwp5y1BliHgxveFaSw9BQMcbBjH-NPbYN0DA&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "AEELLEEA Astronaut Star Projector Night Light, Remote, Timer ...",
+                    "source": "Target",
+                    "price": 0,
+                    "link": "https://www.target.com/p/aeelleea-astronaut-star-projector-night-light-remote-timer-8-nebula-effects/-/A-1016807106",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSe_8_eFu_tSpCjBJfvC1NX4A6m4jaPhKqXQ&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Amazon.com: Astronaut Galaxy Night Light Projector for Bedroom",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0FWBY124J",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcToanZtwXizjkEGmac3JRdtO5pRFhTKw6UgPw&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "GPX Space Cadet Mini Astronaut Galaxy Projector, Nebula and ...",
+                    "source": "The Home Depot",
+                    "price": 0,
+                    "link": "https://www.homedepot.com/p/GPX-Space-Cadet-Mini-Astronaut-Galaxy-Projector-Nebula-and-Green-Laser-Light-Color-Changing-LED-No-Screen-White-PJ104W/333871783",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwa4WUywHYR2-AjAbvYvMbmUmTZqAnZhsTPw&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Vrbgify Astronaut Galaxy Projector 12 Space Films Star ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Vrbgify-Astronaut-Galaxy-Projector-12-Space-Films-Star-Projector-Night-Light-with-Timer-Adjustable-Rotation-for-Kids-Adults-Bedroom-Decor/9290206",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRua8rt09c4EusM0cacZaEdNSl-CEJuCIKPLQ&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Astronaut Star Projector Night Light for Bedrooms",
+                    "source": "Heartland America",
+                    "price": 0,
+                    "link": "https://www.heartlandamerica.com/astronaut-space-and-star-projector-night-light.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ09fnf5bXInmKS7tfz7VbvAIcdBElhi6vjNg&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Spacebuddy Star Projector Galaxy Night Light Astronaut ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/275589738437",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQc8bYwiaE_EVf5CE7elke5MPGilfgrjv3PLw&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Pacrigo Astronaut Star Projector Galaxy Night Light with ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Pacrigo-Astronaut-Star-Projector-Galaxy-Night-Light-with-Remote-and-Timer-Starry-Nebula-Ceiling-LED-Lamp-for-Kids-Room-Decor-and-Gifts/106152816",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQry4wwHbDI7wVgFiX3vXMA3w6sfdNrvdKycA&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Piokio, Galaxy Projector, Astronaut with Remote, 8 Nebula ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Astronaut-Galaxy-Projector-Galaxy-Projector-with-Timer-and-Remote-Robot-Night-Light-for-Kids-Room-Decor-Birthdays-Valentine-s-Day-Gift/16270552796",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXJzqFMpf59cl-L_ZtFEGWQMakm6VwEomMVQ&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 4253,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 7100,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: Star Projector Galaxy Night Light - Astronaut ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/Star-Projector-Galaxy-Night-Light/dp/B0GX9CFXL9",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3ZjKDTJl9M5Ra0ytNqaohqokPpPG5VoTsgQ&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same standing astronaut with raised hand, same body shape and moon base; no brand visible to confirm"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Gemmac Nebula Astronaut Galaxy Projector Star ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B09MRPC82P",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNCz36mHxD0y1HA75QMaWdER6fbvOtN-e1eA&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same standing astronaut pose and base; the listing is a branded 'Gemmac' product and IMAGE A shows no brand to confirm"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Astronaut Galaxy Light Projector – MoMA Design Store",
+                    "source": "MoMA Design Store",
+                    "price": 0,
+                    "link": "https://store.moma.org/products/astronaut-galaxy-light-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuSb-DaMuFeZrCW_4R893houtNoiXU9MRQjQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Astronaut with arm down by its side, a different pose; MoMA listing"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "SkyBright Star Projector - Nebula LED Lamp with Timer and ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Star-Projector-Galaxy-Night-Light-Astronaut-Starry-Nebula-Ceiling-LED-Lamp-Timer-Remote-Gift-Kids-Adults-Bedroom-Christmas-Birthdays-Valentine-s-Day/5035276505",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwp5y1BliHgxveFaSw9BQMcbBjH-NPbYN0DA&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same standing astronaut with raised hand and moon base; brand cannot be confirmed"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "AEELLEEA Astronaut Star Projector Night Light, Remote, Timer ...",
+                    "source": "Target",
+                    "price": 0,
+                    "link": "https://www.target.com/p/aeelleea-astronaut-star-projector-night-light-remote-timer-8-nebula-effects/-/A-1016807106",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSe_8_eFu_tSpCjBJfvC1NX4A6m4jaPhKqXQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Different base and pose, with the arm hanging down"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Amazon.com: Astronaut Galaxy Night Light Projector for Bedroom",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0FWBY124J",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcToanZtwXizjkEGmac3JRdtO5pRFhTKw6UgPw&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Seated astronaut, a different design"
+                  }
+                ]
+              },
+              {
+                "step": "gate",
+                "at": 9504,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 6,
+                    "title": "GPX Space Cadet Mini Astronaut Galaxy Projector, Nebula and ...",
+                    "source": "The Home Depot",
+                    "price": 0,
+                    "link": "https://www.homedepot.com/p/GPX-Space-Cadet-Mini-Astronaut-Galaxy-Projector-Nebula-and-Green-Laser-Light-Color-Changing-LED-No-Screen-White-PJ104W/333871783",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwa4WUywHYR2-AjAbvYvMbmUmTZqAnZhsTPw&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different body: wide helmet, no backpack hose, base with teal ring"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Vrbgify Astronaut Galaxy Projector 12 Space Films Star ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Vrbgify-Astronaut-Galaxy-Projector-12-Space-Films-Star-Projector-Night-Light-with-Timer-Adjustable-Rotation-for-Kids-Adults-Bedroom-Decor/9290206",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRua8rt09c4EusM0cacZaEdNSl-CEJuCIKPLQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Standing astronaut with raised arm, but blue accents and different helmet and base"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Astronaut Star Projector Night Light for Bedrooms",
+                    "source": "Heartland America",
+                    "price": 0,
+                    "link": "https://www.heartlandamerica.com/astronaut-space-and-star-projector-night-light.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ09fnf5bXInmKS7tfz7VbvAIcdBElhi6vjNg&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Astronaut with green light on ear, hand down, cable; different pose from Image A"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Spacebuddy Star Projector Galaxy Night Light Astronaut ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/275589738437",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQc8bYwiaE_EVf5CE7elke5MPGilfgrjv3PLw&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Seated astronaut pose, not standing"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Pacrigo Astronaut Star Projector Galaxy Night Light with ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Pacrigo-Astronaut-Star-Projector-Galaxy-Night-Light-with-Remote-and-Timer-Starry-Nebula-Ceiling-LED-Lamp-for-Kids-Room-Decor-and-Gifts/106152816",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQry4wwHbDI7wVgFiX3vXMA3w6sfdNrvdKycA&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Same standing pose with raised arm and gold accents, but cannot confirm it is the same model"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Piokio, Galaxy Projector, Astronaut with Remote, 8 Nebula ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Astronaut-Galaxy-Projector-Galaxy-Projector-with-Timer-and-Remote-Robot-Night-Light-for-Kids-Room-Decor-Birthdays-Valentine-s-Day-Gift/16270552796",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXJzqFMpf59cl-L_ZtFEGWQMakm6VwEomMVQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Standing astronaut, bulkier body and base, different details"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 9504,
+                "purpose": "identify",
+                "confidence": "unverified",
+                "rank": 0,
+                "title": "Amazon.com: Star Projector Galaxy Night Light - Astronaut ...",
+                "source": "Amazon.com",
+                "price": 0,
+                "link": "https://www.amazon.com/Star-Projector-Galaxy-Night-Light/dp/B0GX9CFXL9",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3ZjKDTJl9M5Ra0ytNqaohqokPpPG5VoTsgQ&s"
+              },
+              {
+                "step": "serpapi",
+                "at": 9555,
+                "left": 249,
+                "reserve": 20,
+                "searches": 1,
+                "allowed": true
+              },
+              {
+                "step": "gate",
+                "at": 17843,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 40,
+                    "title": "Amazon.com: JIWYJOT Astronaut Galaxy Projector for Bedroom Decor",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0G3VW2724",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLz8V-AnbmyPsM-6SO21dZHIuT669xBMrmcA&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Seated astronaut with a remote and a different pose and visor; not the standing model in A"
+                  },
+                  {
+                    "rank": 41,
+                    "title": "Astronaut Star Projection Lamp | eBay",
+                    "source": "eBay",
+                    "price": 55,
+                    "link": "https://www.ebay.com/itm/134057970266",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-lDJqv_7xsx6Xaz_ibooP55IhbOll69A38A&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Standing astronaut projector with a similar layout, but the pose and thumbnails differ and it is not the same photo"
+                  },
+                  {
+                    "rank": 43,
+                    "title": "Astronaut Galaxy Light Projector, Star Projector Night Light ...",
+                    "source": "eBay",
+                    "price": 46,
+                    "link": "https://www.ebay.com/itm/155035304043",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1o1J_iqTDTXHApyw9sRiql1WILFlPC-tStQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Astronaut projector with a different pose (arms down) and a different visor and base"
+                  },
+                  {
+                    "rank": 42,
+                    "title": "Amazon.com: One Fire Galaxy Projector,15 Colors,Christmas ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0DCYLKPWB",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwCruei3IcwFv1WpDnTWQoW6vN7R_g72F5uw&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Has a yellow panel on the chest and a remote; a different design"
+                  },
+                  {
+                    "rank": 44,
+                    "title": "Amazon.com: TANTUU Astronaut Galaxy Projector Night Light",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0FL29BCRS",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDP0ritDTfsEwkBA0pWar7ZUU7DA355mgMQg&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Blue visor and a backpack in a different style; has an app and a remote"
+                  },
+                  {
+                    "rank": 45,
+                    "title": "Rossetta Astronaut Galaxy Projector Night Light with Remote ...",
+                    "source": "Best Buy",
+                    "price": 20,
+                    "link": "https://www.bestbuy.com/product/rossetta-astronaut-galaxy-projector-night-light-with-remote-and-360-rotating-head-gifts-for-kids-teens/JXVVF9P8FV/sku/13269693",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0ivXAAR5k9WMueZJpflIbQP37huIZPVnLrQ&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Seated astronaut with a different pose and body"
+                  }
+                ]
+              },
+              {
+                "step": "gate",
+                "at": 20704,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 47,
+                    "title": "Rossetta Astronaut Galaxy Projector Night Light with Remote ...",
+                    "source": "Best Buy",
+                    "price": 0,
+                    "link": "https://www.bestbuy.com/product/rossetta-astronaut-galaxy-projector-night-light-with-remote-and-360-rotating-head-gifts-for-kids-teens/JXVVF9P8FV",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-f3FKMZwRGTMxzh4Uwkjv2brLDchD0ylEDQ&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different astronaut design with remote and different pose and scene"
+                  },
+                  {
+                    "rank": 46,
+                    "title": "Outer Space Projector | Aesthetic Roomcore",
+                    "source": "Aesthetic Roomcore",
+                    "price": 45,
+                    "link": "https://www.aestheticroomcore.com/products/outer-space-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwj5IGCdUAA1hn3oxAGVxoyk9byRHgav91_g&s",
+                    "match": "similar",
+                    "tie": "photo",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same promo image layout and astronaut, but lacks the Rechargeable icon and the title is generic"
+                  },
+                  {
+                    "rank": 48,
+                    "title": "OTROAD Astronaut Galaxy Projector with Bluetooth Speaker and ...",
+                    "source": "Walmart",
+                    "price": 22,
+                    "link": "https://www.walmart.com/ip/Astronaut-Galaxy-Projector-with-Bluetooth-Speaker-Remote-Starry-Nebula-Ceiling-Night-Light-for-Kids-Star-LED-Home-Room-Decor/17902050816",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRz8Wka_X-qKjUSGvedzGo-fPk2rC4MIl4FVw&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different astronaut shape, Bluetooth speaker model"
+                  },
+                  {
+                    "rank": 49,
+                    "title": "Astronaut Galaxy Projector with Remote and Adjustable Stars ...",
+                    "source": "Kidstoylover",
+                    "price": 0,
+                    "link": "https://www.kidstoylover.com/products/astronaut-starry-sky-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFl9MsmxtdYOapBo7lmb_8_XO2PC5ELnzkQQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Seated astronaut, different design"
+                  },
+                  {
+                    "rank": 50,
+                    "title": "Amazon.com: Astronaut Galaxy Star Projector Night Light with ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D3L8MX4W",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT81MfYtibRP94gRBnEejW2oiSfN0qM3od4iA&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different astronaut body and visor, with remote"
+                  },
+                  {
+                    "rank": 52,
+                    "title": "Astronaut Galaxy Projector | Rechargeable Galaxy Star Light ...",
+                    "source": "Encalife",
+                    "price": 70,
+                    "link": "https://www.encalife.com/products/astronaut-galaxy-projector-rechargeable-galaxy-star-light",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrD67QW8gTsKgUbIoqObYl8pqqgTEPPwIzaA&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Same image with Rechargeable battery icon and identical title"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 20704,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 52,
+                "title": "Astronaut Galaxy Projector | Rechargeable Galaxy Star Light ...",
+                "source": "Encalife",
+                "price": 70,
+                "link": "https://www.encalife.com/products/astronaut-galaxy-projector-rechargeable-galaxy-star-light",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrD67QW8gTsKgUbIoqObYl8pqqgTEPPwIzaA&s"
+              },
+              {
+                "step": "escalation",
+                "at": 20704,
+                "to": "serpapi",
+                "ran": true,
+                "candidates": 40,
+                "fresh": 31,
+                "judged": 12,
+                "confidence": "exact",
+                "fromEscalation": true
+              },
+              {
+                "step": "alternatives",
+                "at": 20705,
+                "retailerQuery": "Astronaut Galaxy Projector",
+                "unbranded": 0,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "identified",
+                "at": 20705,
+                "engineUsed": "lens_serper+escalated_serpapi",
+                "confidence": "exact",
+                "title": "Astronaut Galaxy Projector | Rechargeable Galaxy Star Light ...",
+                "priced": true
+              },
+              {
+                "step": "market",
+                "at": 20722,
+                "asking": "USD",
+                "source": "USD",
+                "same": true
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "correct exact"
+      },
+      "costUsd": 0.04873
+    },
+    {
+      "caseId": "dl-astro-enca-2",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 12203,
+      "json": {
+        "found": false,
+        "mode": "UNRESOLVED",
+        "priceSource": "estimated",
+        "engineUsed": "none",
+        "matchConfidence": "unverified",
+        "category": "other",
+        "sourceProduct": {
+          "title": "Product not identified",
+          "price": 0,
+          "currency": "USD",
+          "imageUrl": "",
+          "productUrl": "",
+          "affiliateUrl": "",
+          "platform": "unknown"
+        },
+        "analysis": {
+          "retailEstimate": 0,
+          "retailSource": "estimated",
+          "markup": 0,
+          "verdict": "UNVERIFIED",
+          "savings": 0,
+          "savingsPercent": 0,
+          "confidence": "low"
+        },
+        "scanId": null,
+        "scanRef": "my4i0xkb4c5504b9cdc4f868f12f734a",
+        "evaluation": {
+          "cached": false,
+          "ms": 11760,
+          "trace": {
+            "totalMs": 11736,
+            "claudeUsd": 0.023485,
+            "searchesByProvider": {
+              "serper": 2
+            },
+            "creditsByProvider": {
+              "serper": 5
+            },
+            "cache": {
+              "readTokens": 2956,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 5397,
+              "callsReading": 2,
+              "calls": 3
+            },
+            "msByLayer": {
+              "model:extraction": 1709,
+              "model:gate": 6739,
+              "search:lens": 1887,
+              "search:shopping": 918
+            },
+            "thinkingPerCall": 109,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 1709,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 151,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007125,
+                "stopReason": "end_turn",
+                "thinkingApprox": 73
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3447,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2004,
+                "outputTokens": 308,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0072358000000000006,
+                "stopReason": "end_turn",
+                "thinkingApprox": 103
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3292,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2433,
+                "outputTokens": 411,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0091238,
+                "stopReason": "end_turn",
+                "thinkingApprox": 151
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 1887,
+                "status": 200,
+                "credits": 3
+              },
+              {
+                "layer": "shopping",
+                "provider": "serper",
+                "engine": "shopping",
+                "ms": 918,
+                "status": 200,
+                "credits": 2
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 1870,
+                "brand": "",
+                "productName": "Astronaut Galaxy Star Projector LED Light Nebula Lamp",
+                "visiblePrice": 59.99,
+                "currency": "USD",
+                "quantity": "",
+                "category": "home",
+                "storeName": "",
+                "visibleUrl": "encalife.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 3835,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 3889,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "Astronaut Figurine 360° Starry Sky Projector LED Night Light ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/880161099570",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSmixwmW1HDgPqoN05vbr0mDDd6EsLE9jkiA&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Astronaut Star Projector Galaxy Night Light with ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0BMTCZ4GQ",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaf_o3G_Ahk_V4CQIaMUD0pXkkDIJa7JZ_g&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Rossetta Astronaut Galaxy Projector Night Light with Remote ...",
+                    "source": "Best Buy",
+                    "price": 0,
+                    "link": "https://www.bestbuy.com/product/rossetta-astronaut-galaxy-projector-night-light-with-remote-and-360-rotating-head-gifts-for-kids-teens/JXVVF9P8FV/sku/13269693",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0ivXAAR5k9WMueZJpflIbQP37huIZPVnLrQ&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Amazon.com: Rossetta Astronaut Galaxy Projector",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D7LT74GG",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_JjRLJyfutFoEWY7wYju4Ul4hKKtFaepd3A&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Astronaut Galaxy Light Projector, Star Projector Night Light ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/155035304043",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1o1J_iqTDTXHApyw9sRiql1WILFlPC-tStQ&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Galaxy Star Projector LED Night Light – Vantage Emporium",
+                    "source": "Vantage Emporium",
+                    "price": 0,
+                    "link": "https://vantageemporium.myshopify.com/products/galaxy-star-projector-led-night-light",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRat1ljNE_sKosijoZ-xZBB2w76EDBqkYsVjQ&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Amazon.com: Aimetoile Astronaut Galaxy Projector Light for ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D6TW7S47",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsa7TaUeiEA6mLFFYjW1cF9XsZ9mkt_2B5EA&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Astronaut Galaxy Projector with Remote and Adjustable Stars ...",
+                    "source": "Kidstoylover",
+                    "price": 0,
+                    "link": "https://www.kidstoylover.com/products/astronaut-starry-sky-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFl9MsmxtdYOapBo7lmb_8_XO2PC5ELnzkQQ&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Anysun Astronaut Design Projector Night Light, USB Powered ...",
+                    "source": "Best Buy",
+                    "price": 0,
+                    "link": "https://www.bestbuy.com/product/anysun-astronaut-design-projector-night-light-usb-powered-starry-sky-projector-lamp-with-remote-control-for-bedroom/JXTQZRCRHY/sku/12169211",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWX6H8aXjY_R2x107AsWrjp5baPhtinGGzZA&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Buy Empyrealz Commerce Astronaut Galaxy Light Projector ...",
+                    "source": "Amazon.in",
+                    "price": 0,
+                    "link": "https://www.amazon.in/Empyrealz-Commerce-Astronaut-Projector-Bedroom/dp/B0HL4N6ZQP",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5oL8Hy4I7PxLianzuJn1cFwribGSc9GlXBw&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Star Galaxy Projector Night Light – Quiet & Twinkling Stars ✓",
+                    "source": "VXB Bearings",
+                    "price": 0,
+                    "link": "https://vxb.com/products/star-galaxy-projector-night-light-for-kids-and-adu",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRFZO4VS0NotUEQftjbFRLcdQurYDfAZYhRw&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Cpeelsdo, Astronaut Galaxy Projector Night Light, Blue ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Astronaut-Galaxy-Projector-Night-Light-APP-Remote-Control-Star-Projector-Bedroom-Ceiling-Home-Decor-Adjustable-Nebula-Lamp-Gift-Kids-Teens-Birthday-B/17777911488",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSACpw0cS1RakXFGFTqMU5WbEHOZ9UOPWCi_Q&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 3904,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 7391,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Astronaut Figurine 360° Starry Sky Projector LED Night Light ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/880161099570",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSmixwmW1HDgPqoN05vbr0mDDd6EsLE9jkiA&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Same product photo: seated astronaut hugging star cushion, same ceiling scene and six-pattern inset grid"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Astronaut Star Projector Galaxy Night Light with ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0BMTCZ4GQ",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaf_o3G_Ahk_V4CQIaMUD0pXkkDIJa7JZ_g&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Standing astronaut with remote, different pose and design"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Rossetta Astronaut Galaxy Projector Night Light with Remote ...",
+                    "source": "Best Buy",
+                    "price": 0,
+                    "link": "https://www.bestbuy.com/product/rossetta-astronaut-galaxy-projector-night-light-with-remote-and-360-rotating-head-gifts-for-kids-teens/JXVVF9P8FV/sku/13269693",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0ivXAAR5k9WMueZJpflIbQP37huIZPVnLrQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Seated astronaut, but no cloud cushion visible and the images and title differ; cannot tie it to A"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Amazon.com: Rossetta Astronaut Galaxy Projector",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D7LT74GG",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_JjRLJyfutFoEWY7wYju4Ul4hKKtFaepd3A&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Standing astronaut holding a ball, with remote and different design"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Astronaut Galaxy Light Projector, Star Projector Night Light ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/155035304043",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1o1J_iqTDTXHApyw9sRiql1WILFlPC-tStQ&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Standing astronaut with different body and base"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Galaxy Star Projector LED Night Light – Vantage Emporium",
+                    "source": "Vantage Emporium",
+                    "price": 0,
+                    "link": "https://vantageemporium.myshopify.com/products/galaxy-star-projector-led-night-light",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRat1ljNE_sKosijoZ-xZBB2w76EDBqkYsVjQ&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same seated astronaut with star cushion and identical six-pattern inset layout, but a different room photo"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 7391,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 0,
+                "title": "Astronaut Figurine 360° Starry Sky Projector LED Night Light ...",
+                "source": "eBay",
+                "price": 0,
+                "link": "https://www.ebay.com/itm/880161099570",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSmixwmW1HDgPqoN05vbr0mDDd6EsLE9jkiA&s"
+              },
+              {
+                "step": "page_price",
+                "at": 7440,
+                "tried": [
+                  {
+                    "url": "https://www.ebay.com/itm/880161099570",
+                    "found": false,
+                    "amount": null,
+                    "currency": null
+                  }
+                ]
+              },
+              {
+                "step": "gate",
+                "at": 11735,
+                "purpose": "pricing",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 4,
+                "candidates": [
+                  {
+                    "rank": 1,
+                    "title": "Astronaut Star Projector Galaxy Night Light 360° Rotation Space Led",
+                    "source": "eBay - elitedealhub101",
+                    "price": 23.99,
+                    "link": "",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSEnALr1yH1Uj1qDlVq-EQ1SgAWNcPYNbl6k4pqmsqpim6slV9JTiYVYb9qh7c4kYF-ueO8L9kym2zVHzfsKSFxf-UNHkermeA5f2VJ7E-Y",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "standing astronaut on moon base with remote, not seated with cloud pillow"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Astronaut Starry Projector 360 Adjustable Projectors Light USB Astronaut Night Light For Kids Gift For Bedroom, Size: 11",
+                    "source": "Walmart - Seller",
+                    "price": 27.76,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Astronaut+Figurine+360%C2%B0+Starry+Sky+Projector+LED+Night+Light&prds=localAnnotatedOfferId:1,catalogid:4350580478944927547,pvo:2,pvt:hg&gl=us&udm=28&pvorigi",
+                    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQu9YrEbT6R92UkKtMrxsbORWIvx90rMIUlT84D-XFutytnp552fKK-AEQq4qfJWtOvrehi4OPmUG4KNQj3rRSJwklfmReMPe5CQqSLEuSmXlSNOII4OVEq",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "seated astronaut with round dome helmet, no pillow, no antenna"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "360 Astronaut Projector Starry Stars Projector Night Light Lamp for Bedroom Room Decorative Nightlights, Size: 11, White",
+                    "source": "Walmart - Seller",
+                    "price": 25.81,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Astronaut+Figurine+360%C2%B0+Starry+Sky+Projector+LED+Night+Light&prds=localAnnotatedOfferId:1,catalogid:18075629155466557443,pvo:2,pvt:hg&gl=us&udm=28&pvorig",
+                    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQu9YrEbT6R92UkKtMrxsbORWIvx90rMIUlT84D-XFutytnp552fKK-AEQq4qfJWtOvrehi4OPmUG4KNQj3rRSJwklfmReMPe5CQqSLEuSmXlSNOII4OVEq",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "seated astronaut with round dome helmet, no pillow, no antenna"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Hugjasmine 360 Astronaut Projector Starry Sky Galaxy Stars Projector Night Light Lamp, Size: 11, White",
+                    "source": "Walmart - Seller",
+                    "price": 25.14,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Astronaut+Figurine+360%C2%B0+Starry+Sky+Projector+LED+Night+Light&prds=localAnnotatedOfferId:1,catalogid:1004165116158788206,pvo:2,pvt:hg&gl=us&udm=28&pvorigi",
+                    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcT0Ai6btyOifgdlo-ZJF6aGgwX_sROyGHhfkYrTcjxgyjVMCqF-mRlT8HG7cAW89gS9GCmW-2DQpyRNWWMJTs_dLa6YShDe13rjBCUNekcZJUWwba94RgjbSw",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "seated astronaut with round dome helmet, no pillow, no antenna"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 11735,
+                "purpose": "pricing",
+                "confidence": "unverified",
+                "rank": 2,
+                "title": "Astronaut Starry Projector 360 Adjustable Projectors Light USB Astronaut Night Light For Kids Gift For Bedroom, Size: 11",
+                "source": "Walmart - Seller",
+                "price": 27.76,
+                "link": "https://www.google.com/search?ibp=oshop&q=Astronaut+Figurine+360%C2%B0+Starry+Sky+Projector+LED+Night+Light&prds=localAnnotatedOfferId:1,catalogid:4350580478944927547,pvo:2,pvt:hg&gl=us&udm=28&pvorigi",
+                "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQu9YrEbT6R92UkKtMrxsbORWIvx90rMIUlT84D-XFutytnp552fKK-AEQq4qfJWtOvrehi4OPmUG4KNQj3rRSJwklfmReMPe5CQqSLEuSmXlSNOII4OVEq"
+              },
+              {
+                "step": "pricing",
+                "at": 11735,
+                "adopted": false,
+                "confidence": null
+              },
+              {
+                "step": "alternatives",
+                "at": 11735,
+                "retailerQuery": "Astronaut Figurine 360° Starry Sky Projector LED Night Light",
+                "unbranded": 0,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "identified",
+                "at": 11735,
+                "engineUsed": "lens_serper",
+                "confidence": "exact",
+                "title": "Astronaut Figurine 360° Starry Sky Projector LED Night Light ...",
+                "priced": false
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "miss",
+        "detail": "no match"
+      },
+      "costUsd": 0.028485
+    },
+    {
+      "caseId": "dl-astro-fly-1",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 10307,
+      "json": {
+        "found": true,
+        "mode": "FINDER",
+        "priceSource": "screenshot",
+        "engineUsed": "lens_serper+priced_page",
+        "matchConfidence": "exact",
+        "category": "home",
+        "sourceProduct": {
+          "title": "Astronaut Galaxy Projector - FlyLily",
+          "price": 59.99,
+          "currency": "USD",
+          "imageUrl": "/api/proxy-image?url=https%3A%2F%2Fencrypted-tbn0.gstatic.com%2Fimages%3Fq%3Dtbn%3AANd9GcSSHcBiGHdD2IbxFxSUBrFOi3zCfmN3KmgzSA%26s&s=358145de379849d8bae4ed2fd8246454",
+          "productUrl": "https://www.flylilylighting.com/products/astronaut-galaxy-projector",
+          "affiliateUrl": "https://www.flylilylighting.com/products/astronaut-galaxy-projector",
+          "linkIsDirect": true,
+          "platform": "FlyLily Galaxy Projector"
+        },
+        "analysis": {
+          "retailEstimate": 59.99,
+          "retailSource": "screenshot",
+          "markup": 0,
+          "verdict": "UNVERIFIED",
+          "savings": 0,
+          "savingsPercent": 0,
+          "confidence": "high"
+        },
+        "scanId": null,
+        "scanRef": "my4i17u396643414771d4f6b5666a934",
+        "evaluation": {
+          "cached": false,
+          "ms": 9864,
+          "trace": {
+            "totalMs": 9833,
+            "claudeUsd": 0.014505,
+            "searchesByProvider": {
+              "serper": 1
+            },
+            "creditsByProvider": {
+              "serper": 3
+            },
+            "cache": {
+              "readTokens": 1478,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 2921,
+              "callsReading": 1,
+              "calls": 2
+            },
+            "msByLayer": {
+              "model:extraction": 2265,
+              "model:gate": 3119,
+              "search:lens": 2972
+            },
+            "thinkingPerCall": 92,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2265,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 146,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007075,
+                "stopReason": "end_turn",
+                "thinkingApprox": 69
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3119,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1961,
+                "outputTokens": 336,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0074298,
+                "stopReason": "end_turn",
+                "thinkingApprox": 114
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 2972,
+                "status": 200,
+                "credits": 3
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 2478,
+                "brand": "",
+                "productName": "Astronaut Galaxy Projector",
+                "visiblePrice": 59.99,
+                "currency": "USD",
+                "quantity": "",
+                "category": "home",
+                "storeName": "flylilylighting",
+                "visibleUrl": "flylilylighting.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 5545,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 5608,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: Aimetoile Astronaut Galaxy Projector Light for ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D6TW7S47",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsa7TaUeiEA6mLFFYjW1cF9XsZ9mkt_2B5EA&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Tomvorks 4K HD Star Projector Galaxy Light",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CKQDH3NG",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCQzZoTTZCrgEcrW1ojUWIddhsx3BjdHWgww&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Astronaut Galaxy Projector – FlyLily",
+                    "source": "FlyLily Galaxy Projector",
+                    "price": 0,
+                    "link": "https://www.flylilylighting.com/products/astronaut-galaxy-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSHcBiGHdD2IbxFxSUBrFOi3zCfmN3KmgzSA&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Vrbgify Astronaut Galaxy Projector 12 Space Films Star ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Vrbgify-Astronaut-Galaxy-Projector-12-Space-Films-Star-Projector-Night-Light-with-Timer-Adjustable-Rotation-for-Kids-Adults-Bedroom-Decor/9290206",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlSvz8_dYS_smLpkTebTLnBkU-IC1eEVElSQ&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Aukfa Astronaut Galaxy Projector, 13-in-1 Space Projector ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Aukfa-Astronaut-Galaxy-Projector-13-in-1-Ultra-Clear-Planetarium-Star-Projector-Rocket-Night-Light-Kids-Adults-Bedroom-Ceiling-Space-Decor/17263715874",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSK2v48I3-9zocpJ6Dw8MaxYUcu0EIXrr2XvQ&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Amazon.com: Galaxy Projector for Bedroom,Planetarium Star ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CQYJNZS6",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQX5atRy_XJC7W4jhfstnOJaorb1s6fRRoUPg&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "FlyEagle Astronaut Galaxy Projector, 12-in-1 HD Planetarium ...",
+                    "source": "TikTok Shop",
+                    "price": 0,
+                    "link": "https://shop.tiktok.com/us/pdp/flyeagle-astronaut-galaxy-projector-13-discs-timer/1731674015274012946",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSt5J3pYvVjoDHecILJNVXaTWZskeYVEIgFUg&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Amazon.com: Astronaut Galaxy Projector, Galaxy Night Light ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/Astronaut-Projector-Control-Ceiling-Christmas/dp/B0CLLJG4G4",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMbf495-CkBJkok4TFvrNISqpLBxFUBMfILA&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Spacebuddy Star Projector Galaxy Night Light Astronaut ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/275589738437",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIIvIAInPYavD_OsPXlzMu6rZbKi-MKKqpFA&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Amazon.com: Astronaut Galaxy Projector for Bedroom",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0DTB5D4P1",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYEACArGTKCx06IZFgppXJHAarJ7zNRRh2oQ&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Products – FlyLily",
+                    "source": "FlyLily Galaxy Projector",
+                    "price": 0,
+                    "link": "https://www.flylilylighting.com/collections/all",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7VL2I_5fkFaD_CzTLPB0ogCRpIQqgMaGzLQ&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Slagawa White Astronaut Star Projector with 8 Color LED ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Slagawa-White-Astronaut-Star-Projector-with-8-Color-LED-Nebula-and-Remote-Control-for-Kids-Room-Decor/6385127",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRm3B-9XUWCFmwQVZaflU3S54dwy0akM9n8cA&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 5630,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 8785,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: Aimetoile Astronaut Galaxy Projector Light for ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D6TW7S47",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsa7TaUeiEA6mLFFYjW1cF9XsZ9mkt_2B5EA&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Same astronaut on a rocket, Pillars of Creation background and the same 12 disc layout; the listing image appears identical"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Tomvorks 4K HD Star Projector Galaxy Light",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CKQDH3NG",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCQzZoTTZCrgEcrW1ojUWIddhsx3BjdHWgww&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Astronaut on a rocket, but the design differs: heart emblem, blue and white rocket, different background"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Astronaut Galaxy Projector – FlyLily",
+                    "source": "FlyLily Galaxy Projector",
+                    "price": 0,
+                    "link": "https://www.flylilylighting.com/products/astronaut-galaxy-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSHcBiGHdD2IbxFxSUBrFOi3zCfmN3KmgzSA&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "FlyLily listing with the same image: Pillars of Creation background and the same disc layout"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Vrbgify Astronaut Galaxy Projector 12 Space Films Star ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Vrbgify-Astronaut-Galaxy-Projector-12-Space-Films-Star-Projector-Night-Light-with-Timer-Adjustable-Rotation-for-Kids-Adults-Bedroom-Decor/9290206",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlSvz8_dYS_smLpkTebTLnBkU-IC1eEVElSQ&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different astronaut pose with no rocket, and different discs"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Aukfa Astronaut Galaxy Projector, 13-in-1 Space Projector ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Aukfa-Astronaut-Galaxy-Projector-13-in-1-Ultra-Clear-Planetarium-Star-Projector-Rocket-Night-Light-Kids-Adults-Bedroom-Ceiling-Space-Decor/17263715874",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSK2v48I3-9zocpJ6Dw8MaxYUcu0EIXrr2XvQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Astronaut on a blue rocket with a heart emblem; the body and rocket differ"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Amazon.com: Galaxy Projector for Bedroom,Planetarium Star ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CQYJNZS6",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQX5atRy_XJC7W4jhfstnOJaorb1s6fRRoUPg&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Astronaut on a cream rocket, but a different pose, different discs and a solar system background"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 8785,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 0,
+                "title": "Amazon.com: Aimetoile Astronaut Galaxy Projector Light for ...",
+                "source": "Amazon.com",
+                "price": 0,
+                "link": "https://www.amazon.com/clp/B0D6TW7S47",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsa7TaUeiEA6mLFFYjW1cF9XsZ9mkt_2B5EA&s"
+              },
+              {
+                "step": "page_price",
+                "at": 9827,
+                "tried": [
+                  {
+                    "url": "https://www.amazon.com/clp/B0D6TW7S47",
+                    "found": false,
+                    "amount": null,
+                    "currency": null
+                  },
+                  {
+                    "url": "https://www.flylilylighting.com/products/astronaut-galaxy-projector",
+                    "found": true,
+                    "amount": 59.99,
+                    "currency": "USD"
+                  }
+                ]
+              },
+              {
+                "step": "alternatives",
+                "at": 9827,
+                "retailerQuery": "Astronaut Galaxy Projector",
+                "unbranded": 0,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "identified",
+                "at": 9827,
+                "engineUsed": "lens_serper+priced_page",
+                "confidence": "exact",
+                "title": "Astronaut Galaxy Projector – FlyLily",
+                "priced": true
+              },
+              {
+                "step": "market",
+                "at": 9832,
+                "asking": "USD",
+                "source": "USD",
+                "same": true
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "correct exact"
+      },
+      "costUsd": 0.017505
+    },
+    {
+      "caseId": "dl-astro-fly-2",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 14848,
+      "json": {
+        "found": true,
+        "mode": "FINDER",
+        "priceSource": "screenshot",
+        "engineUsed": "lens_serper+priced_page",
+        "matchConfidence": "exact",
+        "category": "home",
+        "sourceProduct": {
+          "title": "FlyLily Astronaut Galaxy Light Projector | Astronaut Star ...",
+          "price": 49.99,
+          "currency": "USD",
+          "imageUrl": "/api/proxy-image?url=https%3A%2F%2Fencrypted-tbn0.gstatic.com%2Fimages%3Fq%3Dtbn%3AANd9GcSavH9YjMf7oTmX3BgQGfBqMXFh9UBPi6wv6g%26s&s=d30822d36bd78d71ea275fafcd4adbf2",
+          "productUrl": "https://www.flylilylighting.com/products/astronaut-star-projector",
+          "affiliateUrl": "https://www.flylilylighting.com/products/astronaut-star-projector",
+          "linkIsDirect": true,
+          "platform": "FlyLily Galaxy Projector"
+        },
+        "analysis": {
+          "retailEstimate": 49.99,
+          "retailSource": "screenshot",
+          "markup": 0,
+          "verdict": "UNVERIFIED",
+          "savings": 0,
+          "savingsPercent": 0,
+          "confidence": "high"
+        },
+        "scanId": null,
+        "scanRef": "my4i1llu6c6875b34504e5b9a3bb13ac",
+        "evaluation": {
+          "cached": false,
+          "ms": 13400,
+          "trace": {
+            "totalMs": 13302,
+            "claudeUsd": 0.023009,
+            "searchesByProvider": {
+              "serper": 2
+            },
+            "creditsByProvider": {
+              "serper": 5
+            },
+            "cache": {
+              "readTokens": 2956,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 5599,
+              "callsReading": 2,
+              "calls": 3
+            },
+            "msByLayer": {
+              "model:extraction": 1575,
+              "model:gate": 8332,
+              "search:lens": 1682,
+              "search:shopping": 651
+            },
+            "thinkingPerCall": 99,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 1575,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 172,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007335,
+                "stopReason": "end_turn",
+                "thinkingApprox": 84
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3341,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2024,
+                "outputTokens": 358,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0077758,
+                "stopReason": "end_turn",
+                "thinkingApprox": 125
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 4991,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2615,
+                "outputTokens": 252,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0078978,
+                "stopReason": "end_turn",
+                "thinkingApprox": 87
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 1682,
+                "status": 200,
+                "credits": 3
+              },
+              {
+                "layer": "shopping",
+                "provider": "serper",
+                "engine": "shopping",
+                "ms": 651,
+                "status": 200,
+                "credits": 2
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 1844,
+                "brand": "FlyLily",
+                "productName": "FlyLily Astronaut Galaxy Light Projector | Astronaut Star Projector",
+                "visiblePrice": 49.99,
+                "currency": "USD",
+                "quantity": "1 unit",
+                "category": "home",
+                "storeName": "FlyLily",
+                "visibleUrl": "flylilylighting.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 3681,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 3734,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: FlyLily 3D Dynamic Star Galaxy Projector",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0DL9ZX5YQ",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJR6csldS7Dq8hvp1BDJmSteEn5J75QPITcg&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Astronaut Galaxy Projector with Bluetooth ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0GGHTKHRL",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvRf3LSm8FEtD0PfLys7YRsl3HZu85Sup3EQ&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Amazon.com: FlyLily Dynamic 3D Galaxy Night Light Projector",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CSKGZL1L",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPZIr2b6ONUj0FJisB8iuMz0PCewqkHZ53Ow&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Astronaut Galaxy Projector,Starry Nebula Ceiling Lamp With ...",
+                    "source": "Alibaba",
+                    "price": 0,
+                    "link": "https://www.alibaba.com/product-detail/Astronaut-Galaxy-Projector-Starry-Nebula-Ceiling_1601298055955.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7B8_dLjQ80_OQ3L2a268n4jvGyWXbelGXrQ&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Astronaut Galaxy Projector, Nebula Projector With Rocket ...",
+                    "source": "SHEIN USA",
+                    "price": 0,
+                    "link": "https://www.shein.com/Astronaut-Galaxy-Projector-Nebula-Projector-With-Rocket-Lamp-Night-Lights-LED-Projector-For-Bedroom-Remote-Control-White-Noises-Bluetooth-Speaker-For-Parties-Ceiling-Room-Gifts-p",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfHTcrLrMYJxO5guMsI_fcl9gWX_9LmHjesA&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "FlyLily Astronaut Galaxy Light Projector | Astronaut Star ...",
+                    "source": "FlyLily Galaxy Projector",
+                    "price": 0,
+                    "link": "https://www.flylilylighting.com/products/astronaut-star-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSavH9YjMf7oTmX3BgQGfBqMXFh9UBPi6wv6g&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Astronaut 360°Adjustable Galaxy Projector",
+                    "source": "Ocean State Job Lot",
+                    "price": 0,
+                    "link": "https://www.oceanstatejoblot.com/lighting/astronaut-360-adjustable-galaxy-projector/358197",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSidvholae38RU-o8J8dWlxFIGLxEBn5DcIcA&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Amazon.com: TANTUU Astronaut Galaxy Projector Night Light",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0FL29BCRS",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDP0ritDTfsEwkBA0pWar7ZUU7DA355mgMQg&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Rocket Astronaut Starry Sky Projection Light Bluetooth ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/376919811534",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT38ijzlkST8vlwoin-qubBy9ch_hrMuHw4uA&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Cpeelsdo, Astronaut Galaxy Projector Night Light, Blue ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Astronaut-Galaxy-Projector-Night-Light-APP-Remote-Control-Star-Projector-Bedroom-Ceiling-Home-Decor-Adjustable-Nebula-Lamp-Gift-Kids-Teens-Birthday-B/17777911488",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1RAvi_OmmHOE0MpM45HuItXkwA07XAqi9Vg&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Astronaut Galaxy Projector With 9 Color Night Light Rocket ...",
+                    "source": "Alibaba",
+                    "price": 0,
+                    "link": "https://www.alibaba.com/product-detail/Astronaut-Galaxy-Projector-with-9-Color_1601138485399.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQBtEq6WwVgvDb0o9HzYHAm1nYn6Q5ulv7Xw&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Vrbgify Astronaut Galaxy Star Projector Light Aurora LED ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Vrbgify-Astronaut-Galaxy-Star-Projector-Light-Aurora-LED-Night-Light-Lamp-1-Piece-Timer-Remote-APP-Control-White-Noise-for-Bedroom-Kids/9135706",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvVAJkbQ5voMACGpTiTWhH0wDZKvtvM2NDdw&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 3750,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 7138,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: FlyLily 3D Dynamic Star Galaxy Projector",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0DL9ZX5YQ",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJR6csldS7Dq8hvp1BDJmSteEn5J75QPITcg&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Different scene and an astronaut with a different rocket and pose; this is not the same photo. Titled '3D Dynamic Star', not the Astronaut model."
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Amazon.com: FlyLily Dynamic 3D Galaxy Night Light Projector",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CSKGZL1L",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPZIr2b6ONUj0FJisB8iuMz0PCewqkHZ53Ow&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Astronaut has a heart panel, a different rocket shape and a different background; this is a different variant."
+                  },
+                  {
+                    "rank": 5,
+                    "title": "FlyLily Astronaut Galaxy Light Projector | Astronaut Star ...",
+                    "source": "FlyLily Galaxy Projector",
+                    "price": 0,
+                    "link": "https://www.flylilylighting.com/products/astronaut-star-projector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSavH9YjMf7oTmX3BgQGfBqMXFh9UBPi6wv6g&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Identical product photo and the same FlyLily Astronaut Galaxy Light Projector title."
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Astronaut Galaxy Projector with Bluetooth ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0GGHTKHRL",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvRf3LSm8FEtD0PfLys7YRsl3HZu85Sup3EQ&s",
+                    "match": "similar",
+                    "tie": "photo",
+                    "gate": "likely",
+                    "guard": "brand_veto",
+                    "why": "Same product photo, but the generic title doesn't confirm the brand."
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Astronaut Galaxy Projector,Starry Nebula Ceiling Lamp With ...",
+                    "source": "Alibaba",
+                    "price": 0,
+                    "link": "https://www.alibaba.com/product-detail/Astronaut-Galaxy-Projector-Starry-Nebula-Ceiling_1601298055955.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7B8_dLjQ80_OQ3L2a268n4jvGyWXbelGXrQ&s",
+                    "match": "similar",
+                    "tie": "photo",
+                    "gate": "likely",
+                    "guard": "brand_veto",
+                    "why": "Same product photo on Alibaba, but the generic title doesn't confirm the brand."
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Astronaut Galaxy Projector, Nebula Projector With Rocket ...",
+                    "source": "SHEIN USA",
+                    "price": 0,
+                    "link": "https://www.shein.com/Astronaut-Galaxy-Projector-Nebula-Projector-With-Rocket-Lamp-Night-Lights-LED-Projector-For-Bedroom-Remote-Control-White-Noises-Bluetooth-Speaker-For-Parties-Ceiling-Room-Gifts-p",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfHTcrLrMYJxO5guMsI_fcl9gWX_9LmHjesA&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Different image, astronaut posed differently on a rocket with a grey base; the model can't be tied to IMAGE A."
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 7138,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 5,
+                "title": "FlyLily Astronaut Galaxy Light Projector | Astronaut Star ...",
+                "source": "FlyLily Galaxy Projector",
+                "price": 0,
+                "link": "https://www.flylilylighting.com/products/astronaut-star-projector",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSavH9YjMf7oTmX3BgQGfBqMXFh9UBPi6wv6g&s"
+              },
+              {
+                "step": "page_price",
+                "at": 7564,
+                "tried": [
+                  {
+                    "url": "https://www.flylilylighting.com/products/astronaut-star-projector",
+                    "found": true,
+                    "amount": 49.99,
+                    "currency": "USD"
+                  }
+                ]
+              },
+              {
+                "step": "alternatives",
+                "at": 8218,
+                "retailerQuery": "FlyLily Astronaut Galaxy Light Projector",
+                "unbranded": 4,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "gate",
+                "at": 13291,
+                "purpose": "rebrand+retailer",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 4,
+                "candidates": [
+                  {
+                    "rank": 2,
+                    "title": "FlyLily Galaxy Projector, 13 in 1 HD Planetarium Star Projector for Bedroom, 360 Rotating Star Light with Adjustable Kno",
+                    "source": "eBay - boost_your_beauty",
+                    "price": 57.49,
+                    "link": "https://www.google.com/search?ibp=oshop&q=FlyLily+Astronaut+Galaxy+Light+Projector+%7C+Astronaut+Star+Projector+home+1+unit&prds=localAnnotatedOfferId:1,catalogid:5413444190732296370,gpcid:98923192624",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSP95aOkpJ5N7WE9pqEZzLviaeKHwtGEEljx2JAvu7elvvi5w30uLoZGJiuTJtuLzg_JVLZWpar29njeexa03y9LavetcdM8baF0XGCZvI",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Dome planetarium projector, not an astronaut on a rocket; the title names the same brand but a different model"
+                  },
+                  {
+                    "rank": 0,
+                    "title": "Merkury Innovations Astronaut Galaxy Light Projector",
+                    "source": "Walmart",
+                    "price": 19.88,
+                    "link": "https://www.google.com/search?ibp=oshop&q=FlyLily+Astronaut+Galaxy+Light+Projector+%7C+Astronaut+Star+Projector+home+1+unit&prds=localAnnotatedOfferId:1,catalogid:13272976672790579822,gpcid:1328612394",
+                    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSnHOMFAktJ5FBfBY57UrtS_8Gm7xA2ThpcbC3NNIobfhDAK4hJf_xeCSgPsJJIDWJ2q5W39AADPsJlkZAGsnl54gM76e5idQo2vSlx_f1-3HdBVv00_NppaQ",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Merkury astronaut with no rocket base; different brand and design"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Xtreme Lit Astronaut Galaxy Projector Night Light with Remote Control",
+                    "source": "Walmart",
+                    "price": 14.88,
+                    "link": "https://www.google.com/search?ibp=oshop&q=FlyLily+Astronaut+Galaxy+Light+Projector+%7C+Astronaut+Star+Projector+home+1+unit&prds=localAnnotatedOfferId:1,catalogid:4894582880079420681,gpcid:13172410453",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTDRpFz4x8DEm0pxmQugJV0dRJW6of4yxXh6h7SUDPJWwwFQsXOSPqpzKLu8mJK592ZG2-LRNMQ1V_QNt-3njvQUPSphQqYGmEa-ZSz7sY9FihcTi8Iss5y",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Xtreme Lit sitting astronaut with a glowing belly; different brand and design"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Astronaut Galaxy Projector Color Adjustable Night Lights LED Starry Projector for Bedroom Home Decor",
+                    "source": "Walmart - jinxiangqingmoshangmaoyouxiangongsi",
+                    "price": 79.98,
+                    "link": "https://www.google.com/search?ibp=oshop&q=FlyLily+Astronaut+Galaxy+Light+Projector+%7C+Astronaut+Star+Projector+home+1+unit&prds=localAnnotatedOfferId:1,catalogid:11776528302948544078,gpcid:7348556422",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRMRIvz_6ijoPGrSMCmdka-1SrWu-jnUDmdJi7GsA5TfDeaPDKXnYRFRGnxX_hTb-tsNbeMT7gly3O4ht4Pdrr8eF43OaRI7fxu9RqGXu-W",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "brand_veto",
+                    "why": "Astronaut standing on a blue rocket with a speaker grille on the chest and a backpack hose; same design as A, but the seller isn't FlyLily so the brand can't be"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 13291,
+                "purpose": "rebrand+retailer",
+                "confidence": "unverified",
+                "rank": 10,
+                "title": "Astronaut Galaxy Projector Color Adjustable Night Lights LED Starry Projector for Bedroom Home Decor",
+                "source": "Walmart - jinxiangqingmoshangmaoyouxiangongsi",
+                "price": 79.98,
+                "link": "https://www.google.com/search?ibp=oshop&q=FlyLily+Astronaut+Galaxy+Light+Projector+%7C+Astronaut+Star+Projector+home+1+unit&prds=localAnnotatedOfferId:1,catalogid:11776528302948544078,gpcid:7348556422",
+                "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRMRIvz_6ijoPGrSMCmdka-1SrWu-jnUDmdJi7GsA5TfDeaPDKXnYRFRGnxX_hTb-tsNbeMT7gly3O4ht4Pdrr8eF43OaRI7fxu9RqGXu-W"
+              },
+              {
+                "step": "identified",
+                "at": 13291,
+                "engineUsed": "lens_serper+priced_page",
+                "confidence": "exact",
+                "title": "FlyLily Astronaut Galaxy Light Projector | Astronaut Star ...",
+                "priced": true
+              },
+              {
+                "step": "market",
+                "at": 13301,
+                "asking": "USD",
+                "source": "USD",
+                "same": true
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "correct exact"
+      },
+      "costUsd": 0.028009
+    }
+  ],
+  "freeAllowance": {
+    "before": 2,
+    "after": 2
+  },
+  "serpapiLeftAfter": null,
+  "scanSpendUsd": 0.122729,
+  "finishedAt": "2026-12-26T14:13:05.250Z",
+  "spend": {
+    "claudeUsd": 0.096729,
+    "serpapiSearches": 1,
+    "serperCredits": 16,
+    "serpapiPerSearch": 0.01,
+    "searchUsd": 0.026000000000000002,
+    "totalUsd": 0.122729,
+    "spentBeforeUsd": 7.346400000000001,
+    "capUsd": 25
+  }
+}

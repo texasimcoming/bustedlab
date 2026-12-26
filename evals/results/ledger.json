@@ -91,7 +91,14 @@
       "claudeUsd": 0.149,
       "searchUsd": 0.04,
       "totalUsd": 0.189
+    },
+    {
+      "run": 14,
+      "at": "2026-12-26T14:13:05.250Z",
+      "claudeUsd": 0.0967,
+      "searchUsd": 0.026,
+      "totalUsd": 0.1227
     }
   ],
-  "totalUsd": 7.3464
+  "totalUsd": 7.4691
 }
