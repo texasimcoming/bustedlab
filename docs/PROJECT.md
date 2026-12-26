@@ -22,6 +22,8 @@ Google Lens already identifies products for free. The differentiator is the verd
   - $1 of daily budget is about 50 plain scans, or 17 to 22 escalated ones.
   - $5 of credit buys about 250 scans if none escalate, about 110 at $0.045 escalated, about 85 at $0.06; at the labelled set's mix (5 of 6 escalated, $0.041 on average) about 120.
   - `/api/stats` (scanCosts) and the weekly brief report the real split each week.
+  - At $0.041 a scan, one $4.99 sale ($4.24 net) pays for about 103 scans. A buyer who scans more than that over their lifetime costs more than they paid.
+- Commission on the cheaper listing (`src/lib/affiliate.ts`), off until its keys are set: eBay listings through eBay's own programme (`EBAY_CAMPAIGN_ID`), other shops through one network. It covers verdicts, closest matches and shared scans, says so beside the button, and cannot reach the engine. 11 of the 44 answers found in the stored evaluation runs were eBay listings. `deal_opened` counts the taps. Only a link a person taps may ever carry a commission: Phia was suspended from Impact.com in July 2026 for claiming sales it did not drive ([TechCrunch](https://techcrunch.com/2026/07/10/phia-accused-of-cookie-stuffing-taking-affiliate-credit-on-purchases-it-didnt-earn/)).
 
 ## Decided by the owner
 

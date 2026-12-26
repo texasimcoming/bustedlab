@@ -603,6 +603,9 @@ html:has(.menu[open]){overflow:hidden}
 .worth-count span:first-child{color:#2ee6b0}
 .worth-count span:last-child{color:#ff7a86}
 .worth-send{width:100%;min-height:50px;margin-top:16px;border-radius:14px;font-size:14.5px;font-weight:600}
+.deal-link{display:block;width:100%;padding:16px;margin-top:10px;border-radius:14px;border:1px solid var(--border-mid);background:rgba(255,255,255,0.02);font-size:14.5px;font-weight:500;text-align:center;text-decoration:none;color:var(--text-2)}
+.pays{font-size:13px;line-height:1.5;text-align:center;text-wrap:balance;color:var(--text-3)}
+.deal-link+.pays{margin-top:10px}
 .worth-failed{margin-top:12px;font-size:13px;color:#fbbf24}
 
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border-mid);border-bottom:1px solid var(--border-mid)}

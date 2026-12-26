@@ -33,6 +33,8 @@ interface ScanResult {
     title: string; price: number; currency: string;
     imageUrl: string; productUrl: string; affiliateUrl: string;
     linkIsDirect?: boolean;
+    /** The link can earn us a commission: said beside the button. */
+    linkPays?: boolean;
     platform: string;
   };
   analysis: {
@@ -414,7 +416,8 @@ export default function ResultsPage({
                 <a
                   href={sourceHref}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel={sp.linkPays ? "noopener sponsored" : "noopener noreferrer"}
+                  onClick={() => track("deal_opened")}
                   className={mode === "VERDICT" ? "btn-ghost res-go" : "btn-primary res-go"}
                 >
                   {mode === "VERDICT" ? `${searchLink ? "Search for it" : "See it"} at $${sp.price.toFixed(2)}` : (
@@ -427,6 +430,7 @@ export default function ResultsPage({
                   )}
                 </a>
             )}
+                {sp.linkPays && <p className="pays">If you buy there, we may earn a commission. It never changes a verdict.</p>}
                 {mode === "VERDICT" && an.retailOriginal && (
                   <p style={{ fontSize: "13px", color: "var(--text-2)", textAlign: "center", lineHeight: "1.5", textWrap: "balance" }}>
                     {conversionNote(an.retailOriginal)}

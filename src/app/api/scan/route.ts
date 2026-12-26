@@ -555,10 +555,10 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
       result, evaluation, isPaid, email, ip, browserId, servedFromCache, cacheKey, trace,
     }));
     const response = NextResponse.json({
-      // The "Go to this price" link is the only thing an affiliate network
-      // can wrap, and only here, on a result already decided, cached and
-      // recorded with the direct link. Off unless AFFILIATE_PROVIDER and
-      // AFFILIATE_KEY are set. See src/lib/affiliate.ts.
+      // The link to the cheaper listing is the only thing that can carry a
+      // commission, and it is added only here, on a result already decided,
+      // cached and recorded with the direct link. Off unless its settings
+      // are there. See src/lib/affiliate.ts.
       ...withAffiliateLink(result),
       scanId,
       // What "Wrong product? Tell us" reports against: the ledger id when the

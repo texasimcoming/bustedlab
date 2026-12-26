@@ -60,7 +60,7 @@ export default function TermsPage() {
 
         <section>
           <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: "19px", fontWeight: "700", lineHeight: "1.3", color: "var(--text)", marginBottom: "12px" }}>6. Affiliate Relationships</h2>
-          <p>BustedLab may participate in affiliate marketing programs. Where it does, and you follow a link from a scan result and make a purchase, BustedLab may receive a commission. This does not affect the price you pay. All affiliate relationships are disclosed on results pages in compliance with FTC guidelines and equivalent international regulations.</p>
+          <p>BustedLab may participate in affiliate marketing programs. Where it does, and you follow a link from a scan result and make a purchase, BustedLab may receive a commission. This does not affect the price you pay, which listing is shown or any verdict. All affiliate relationships are disclosed on results pages in compliance with FTC guidelines and equivalent international regulations.</p>
         </section>
 
         <section>

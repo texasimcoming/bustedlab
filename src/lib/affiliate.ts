@@ -1,12 +1,18 @@
 /**
  * AFFILIATE LINKS, OFF BY DEFAULT.
  *
- * Rewrites one link and nothing else: the final outbound "Go to this price"
- * link on a closest-match (FINDER) result, and only when AFFILIATE_PROVIDER
- * names a supported network and AFFILIATE_KEY has that network's shape.
+ * Rewrites one link and nothing else: the outbound link to the cheaper
+ * listing, on a verdict, on a closest match and on a shared scan's page. An
+ * eBay listing goes through eBay's own programme when EBAY_CAMPAIGN_ID is set
+ * (no network in between taking a share); every other shop goes through the
+ * network in AFFILIATE_PROVIDER when AFFILIATE_KEY has that network's shape.
  * Anything else, including a missing or malformed key, a link that is not a
  * direct merchant page, or a link already wrapped, goes out as the direct
  * URL, which is always the fallback.
+ *
+ * A commission is only ever claimed on a link a person tapped themselves, and
+ * the page says so beside the button. Nothing here opens, preloads or drops a
+ * cookie for a shop nobody chose to visit.
  *
  * Commission can never influence which listing is shown: this runs in the
  * scan route on a result the engine has already finished deciding, the
@@ -23,6 +29,11 @@
  *     https://go.skimresources.com/?id=<publisher id>X<domain id>&url=<URL-encoded destination>
  *     (the id is the domain-specific id from the Publisher Hub; the optional
  *     sref names the page the link sits on)
+ *   eBay Partner Network, parameters added to the listing's own address:
+ *     mkevt=1 (a click), mkcid=1 (the partner network), mkrid=<the site's
+ *     rotation id>, campid=<10-digit campaign id>, toolid=10001
+ *     (developer.ebay.com, ref-epn-link; checked 2026-12-26 for the three
+ *     sites below. A site not listed goes out direct.)
  */
 export type AffiliateProvider = "sovrn" | "skimlinks";
 
@@ -31,6 +42,13 @@ const KEY_SHAPE: Record<AffiliateProvider, RegExp> = {
   sovrn: /^[A-Za-z0-9]{16,64}$/,
   // "<publisher id>X<domain id>", e.g. 123456X1234567.
   skimlinks: /^\d{3,10}X\d{3,12}$/,
+};
+
+/** eBay's rotation id per site: a wrong one credits nobody, so only confirmed ones are here. */
+const EBAY_ROTATION: Record<string, string> = {
+  "ebay.com": "711-53200-19255-0",
+  "ebay.co.uk": "710-53481-19255-0",
+  "ebay.de": "707-53477-19255-0",
 };
 
 /** Hosts whose links are never wrapped: our own pages, search pages, and the networks' own redirects. */
@@ -49,23 +67,53 @@ export function affiliateConfig(env: Record<string, string | undefined> = proces
   return KEY_SHAPE[provider].test(key) ? { provider, key } : null;
 }
 
+/** The eBay Partner Network campaign, or null when it is off (the default) or malformed. */
+export function ebayCampaign(env: Record<string, string | undefined> = process.env): string | null {
+  const id = String(env.EBAY_CAMPAIGN_ID || "").trim();
+  return /^\d{10}$/.test(id) ? id : null;
+}
+
+/** The eBay listing's own address with our campaign on it, or null when it is not one we can credit. */
+export function ebayPartnerLink(url: string, campaign: string | null): string | null {
+  if (!campaign) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  const rotation = EBAY_ROTATION[parsed.hostname.toLowerCase().replace(/^(www|m)\./, "")];
+  // Someone else's campaign already on it: theirs, and never overwritten.
+  if (parsed.protocol !== "https:" || !rotation || parsed.searchParams.has("campid")) return null;
+  for (const [key, value] of [["mkevt", "1"], ["mkcid", "1"], ["mkrid", rotation], ["campid", campaign], ["toolid", "10001"]]) {
+    parsed.searchParams.set(key, value);
+  }
+  return parsed.toString();
+}
+
 /**
- * How the privacy page names each network: who it is, the host a wrapped
- * link passes through, and its own privacy policy (checked 2026-10-04).
+ * How the privacy page names each programme: who it is, the host a link
+ * passes through on the way (eBay's goes straight to eBay), and its own
+ * privacy policy (checked 2026-10-04; eBay's 2026-12-26).
  */
-export const AFFILIATE_NETWORKS: Record<AffiliateProvider, { name: string; redirectHost: string; policy: string }> = {
+export interface AffiliateNetwork { name: string; redirectHost?: string; policy: string }
+export const AFFILIATE_NETWORKS: Record<AffiliateProvider | "ebay", AffiliateNetwork> = {
   sovrn: { name: "Sovrn Commerce", redirectHost: "redirect.viglink.com", policy: "sovrn.com/privacy-policy/privacy-policy" },
   skimlinks: { name: "Skimlinks", redirectHost: "go.skimresources.com", policy: "skimlinks.com/privacy-policy" },
+  ebay: { name: "eBay Partner Network", policy: "ebay.com/privacy" },
 };
 
 /**
- * The network links are wrapped through right now, or null when they go out
- * direct (the default, and also when the key is malformed). The privacy page
- * names it from this, so the page says what the scan route does.
+ * The programmes links go through right now: none when they go out direct
+ * (the default, and also when a key is malformed). The privacy page names
+ * them from this, so the page says what the scan route does.
  */
-export function activeAffiliateNetwork(env: Record<string, string | undefined> = process.env) {
+export function activeAffiliateNetworks(env: Record<string, string | undefined> = process.env): AffiliateNetwork[] {
   const config = affiliateConfig(env);
-  return config ? AFFILIATE_NETWORKS[config.provider] : null;
+  return [
+    ...(ebayCampaign(env) ? [AFFILIATE_NETWORKS.ebay] : []),
+    ...(config ? [AFFILIATE_NETWORKS[config.provider]] : []),
+  ];
 }
 
 /** The wrapped link for a direct merchant URL, or the URL itself. */
@@ -84,18 +132,24 @@ export function wrapOutboundLink(url: string, config: AffiliateConfig | null, so
     : `https://go.skimresources.com/?id=${config.key}&url=${destination}&sref=${encodeURIComponent(sourcePage)}`;
 }
 
+/** Where a tap on the cheaper listing goes, and whether it can earn a commission. */
+export function outboundLink(url: string, env: Record<string, string | undefined> = process.env): { href: string; paid: boolean } {
+  const href = ebayPartnerLink(url, ebayCampaign(env)) ?? wrapOutboundLink(url, affiliateConfig(env));
+  return { href, paid: href !== url };
+}
+
 /**
- * The one place a result's outbound link is wrapped: a FINDER result's "Go to
- * this price" link, when it goes straight to a merchant. Everything else on
- * the result is returned untouched.
+ * The one place a result's outbound link is wrapped, when it goes straight to
+ * a merchant. The verdict is already decided, cached and recorded by then, and
+ * everything else on the result is returned untouched. linkPays tells the page
+ * to say so beside the button.
  */
 export function withAffiliateLink<T extends { mode: string; sourceProduct: { affiliateUrl: string; linkIsDirect?: boolean } }>(
   result: T,
   env: Record<string, string | undefined> = process.env
 ): T {
-  const config = affiliateConfig(env);
-  if (!config || result.mode !== "FINDER" || result.sourceProduct.linkIsDirect === false) return result;
-  const wrapped = wrapOutboundLink(result.sourceProduct.affiliateUrl, config);
-  if (wrapped === result.sourceProduct.affiliateUrl) return result;
-  return { ...result, sourceProduct: { ...result.sourceProduct, affiliateUrl: wrapped } };
+  if ((result.mode !== "FINDER" && result.mode !== "VERDICT") || result.sourceProduct.linkIsDirect === false) return result;
+  const { href, paid } = outboundLink(result.sourceProduct.affiliateUrl, env);
+  if (!paid) return result;
+  return { ...result, sourceProduct: { ...result.sourceProduct, affiliateUrl: href, linkPays: true } };
 }

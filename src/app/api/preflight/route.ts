@@ -4,7 +4,7 @@ import { checkoutReadiness, resolvePaymentProvider } from "@/lib/payment-provide
 import { emailFrom, emailFromDomain } from "@/lib/email";
 import { GLOBAL_DAILY_CAP, PAID_DAILY_SCAN_CEILING, redisRoundTrip } from "@/lib/redis";
 import { DAILY_MODEL_BUDGET_USD } from "@/lib/model-budget";
-import { affiliateConfig } from "@/lib/affiliate";
+import { affiliateConfig, ebayCampaign } from "@/lib/affiliate";
 
 /**
  * LAUNCH PREFLIGHT. One request that says whether this deployment can take
@@ -109,6 +109,11 @@ export async function GET(req: NextRequest) {
   if (process.env.AFFILIATE_PROVIDER) {
     if (affiliateConfig()) ok.push(`affiliate links (${affiliateConfig()!.provider})`);
     else warnings.push({ check: "affiliate", detail: `AFFILIATE_PROVIDER is "${process.env.AFFILIATE_PROVIDER}" but AFFILIATE_KEY is missing or not that network's shape, so links go out direct. Sovrn: the site's API key; Skimlinks: the "<publisher id>X<domain id>" id.` });
+  }
+
+  if (process.env.EBAY_CAMPAIGN_ID) {
+    if (ebayCampaign()) ok.push("affiliate links (eBay)");
+    else warnings.push({ check: "affiliate", detail: "EBAY_CAMPAIGN_ID is set but is not a 10-digit campaign id, so eBay links earn nothing." });
   }
 
   // ── Promises the site makes.

@@ -1,10 +1,11 @@
 /**
- * AFFILIATE PLUMBING, CONTRACT. Off by default; when on, only the final
- * "Go to this price" link of a closest-match result is wrapped, in each
- * network's documented format, with the direct URL as the fallback;
- * commission cannot reach the engine that chooses the listing; the existing
- * affiliate disclosure is on every result page; a misconfigured key is said
- * out loud by preflight and never echoed.
+ * AFFILIATE PLUMBING, CONTRACT. Off by default; when on, only the link to the
+ * cheaper listing is wrapped (on a verdict, a closest match and a shared
+ * scan's page), in each programme's documented format, with the direct URL as
+ * the fallback; commission cannot reach the engine that chooses the listing
+ * or the verdict; a link that pays says so beside its button, and nothing is
+ * claimed on a shop nobody tapped; a misconfigured key is said out loud by
+ * preflight and never echoed.
  *
  *   node --experimental-strip-types --no-warnings scripts/check-affiliate.mjs
  */
@@ -46,7 +47,26 @@ for (const [label, url] of [
   ["an empty link", ""],
 ]) check(`${label}: left as it is`, aff.wrapOutboundLink(url, aff.affiliateConfig(SOVRN)) === url);
 
-section("ONE LINK, ONE RESULT TYPE");
+section("EBAY, DIRECT");
+{
+  const ITEM = "https://www.ebay.com/itm/1234567890?hash=item1&var=2";
+  const CAMPAIGN = "5331234567";
+  const u = new URL(aff.ebayPartnerLink(ITEM, CAMPAIGN));
+  check("a US listing keeps its own address and carries the documented parameters",
+    u.origin + u.pathname === "https://www.ebay.com/itm/1234567890" && u.searchParams.get("var") === "2" &&
+    u.searchParams.get("mkevt") === "1" && u.searchParams.get("mkcid") === "1" && u.searchParams.get("mkrid") === "711-53200-19255-0" &&
+    u.searchParams.get("campid") === CAMPAIGN && u.searchParams.get("toolid") === "10001", String(u));
+  check("a UK listing carries the UK site's id", new URL(aff.ebayPartnerLink("https://www.ebay.co.uk/itm/1", CAMPAIGN)).searchParams.get("mkrid") === "710-53481-19255-0");
+  check("a site whose id is not confirmed goes out direct", aff.ebayPartnerLink("https://www.ebay.fr/itm/1", CAMPAIGN) === null);
+  check("a lookalike host is not eBay", aff.ebayPartnerLink("https://ebay.com.deals.example/itm/1", CAMPAIGN) === null);
+  check("another partner's campaign is never overwritten", aff.ebayPartnerLink(`${ITEM}&campid=5330000000`, CAMPAIGN) === null);
+  check("a malformed campaign id: off", aff.ebayCampaign({ EBAY_CAMPAIGN_ID: "12345" }) === null && aff.ebayCampaign({}) === null);
+  check("with both on, an eBay listing goes direct to eBay and every other shop through the network",
+    /^https:\/\/www\.ebay\.com\//.test(aff.outboundLink(ITEM, { ...SOVRN, EBAY_CAMPAIGN_ID: CAMPAIGN }).href) &&
+    /^https:\/\/redirect\.viglink\.com/.test(aff.outboundLink(MERCHANT, { ...SOVRN, EBAY_CAMPAIGN_ID: CAMPAIGN }).href));
+}
+
+section("ONE LINK, AND IT SAYS WHEN IT PAYS");
 {
   const finder = { mode: "FINDER", sourceProduct: { productUrl: MERCHANT, affiliateUrl: MERCHANT, linkIsDirect: true } };
   const wrapped = aff.withAffiliateLink(finder, SOVRN);
@@ -54,7 +74,17 @@ section("ONE LINK, ONE RESULT TYPE");
   check("and nothing else on it changes: the product link stays direct", wrapped.sourceProduct.productUrl === MERCHANT && wrapped.mode === "FINDER");
   check("the result the engine returned is not modified in place (the cache and ledger keep the direct link)", finder.sourceProduct.affiliateUrl === MERCHANT);
   const verdict = { mode: "VERDICT", sourceProduct: { productUrl: MERCHANT, affiliateUrl: MERCHANT, linkIsDirect: true } };
-  check("a verdict's link is not wrapped", aff.withAffiliateLink(verdict, SOVRN) === verdict);
+  const sold = aff.withAffiliateLink(verdict, SOVRN);
+  check("a verdict's cheaper listing is wrapped too, and marked as paying", sold.sourceProduct.affiliateUrl.startsWith("https://redirect.viglink.com?") && sold.sourceProduct.linkPays === true);
+  check("what the seller is shown and what is recorded stay direct", sold.sourceProduct.productUrl === MERCHANT && verdict.sourceProduct.affiliateUrl === MERCHANT);
+  const none = { mode: "UNRESOLVED", sourceProduct: { productUrl: "", affiliateUrl: "" } };
+  check("no result, nothing to wrap", aff.withAffiliateLink(none, SOVRN) === none);
+  const results = readFileSync(new URL("../src/components/ResultsPage.tsx", import.meta.url), "utf8");
+  const deal = readFileSync(new URL("../src/components/DealLink.tsx", import.meta.url), "utf8");
+  check("a link that pays says so beside its button, on a result and on a shared scan",
+    /sp\.linkPays && <p className="pays">If you buy there, we may earn a commission/.test(results) && /paid && <p className="pays">If you buy there, we may earn a commission/.test(deal));
+  check("no page opens, preloads or frames a paying link by itself: a commission needs a tap",
+    ![results, deal].some(code => /window\.open|<iframe|prefetch|location\.(href|assign|replace)/.test(code)));
   const search = { mode: "FINDER", sourceProduct: { productUrl: MERCHANT, affiliateUrl: MERCHANT, linkIsDirect: false } };
   check("a link that is not a direct merchant page is not wrapped", aff.withAffiliateLink(search, SOVRN) === search);
   check("with wrapping off, the direct URL goes out", aff.withAffiliateLink(finder, {}) === finder);
@@ -86,19 +116,19 @@ section("THE DISCLOSURE IS ON EVERY RESULT");
 }
 
 section("THE PRIVACY PAGE NAMES THE ACTIVE NETWORK, AND ONLY THEN");
-check("off by default: no network to name", aff.activeAffiliateNetwork({}) === null);
+check("off by default: no network to name", aff.activeAffiliateNetworks({}).length === 0);
 check("a malformed key: links go out direct, so no network is named",
-  aff.activeAffiliateNetwork({ AFFILIATE_PROVIDER: "skimlinks", AFFILIATE_KEY: "123456" }) === null);
+  aff.activeAffiliateNetworks({ AFFILIATE_PROVIDER: "skimlinks", AFFILIATE_KEY: "123456" }).length === 0);
 check("Sovrn on: named with the redirect host its links pass through",
-  /Sovrn/.test(aff.activeAffiliateNetwork(SOVRN)?.name || "") && aff.activeAffiliateNetwork(SOVRN)?.redirectHost === new URL(aff.wrapOutboundLink(MERCHANT, aff.affiliateConfig(SOVRN))).hostname);
+  /Sovrn/.test(aff.activeAffiliateNetworks(SOVRN)[0]?.name || "") && aff.activeAffiliateNetworks(SOVRN)[0]?.redirectHost === new URL(aff.wrapOutboundLink(MERCHANT, aff.affiliateConfig(SOVRN))).hostname);
 check("Skimlinks on: named with the redirect host its links pass through",
-  aff.activeAffiliateNetwork(SKIM)?.name === "Skimlinks" && aff.activeAffiliateNetwork(SKIM)?.redirectHost === new URL(aff.wrapOutboundLink(MERCHANT, aff.affiliateConfig(SKIM))).hostname);
+  aff.activeAffiliateNetworks(SKIM)[0]?.name === "Skimlinks" && aff.activeAffiliateNetworks(SKIM)[0]?.redirectHost === new URL(aff.wrapOutboundLink(MERCHANT, aff.affiliateConfig(SKIM))).hostname);
 {
   const page = readFileSync(new URL("../src/app/privacy/page.tsx", import.meta.url), "utf8");
-  check("the privacy page takes the network from the same switch the scan route uses", /const affiliate = activeAffiliateNetwork\(\);/.test(page));
-  check("and names no network itself, so it cannot claim one that is off", !/Sovrn|Skimlinks|viglink|skimresources/i.test(page));
+  check("the privacy page takes the network from the same switch the scan route uses", /const affiliates = activeAffiliateNetworks\(\);/.test(page));
+  check("and names no network itself, so it cannot claim one that is off", !/Sovrn|Skimlinks|viglink|skimresources|eBay Partner/i.test(page));
   check("both mentions render only when a network is on",
-    (page.match(/\{affiliate && /g) || []).length === 2 && (page.match(/affiliate\.name/g) || []).length >= 2);
+    /\{affiliates\.map\(/.test(page) && /\{affiliates\.length > 0 && /.test(page));
 }
 
 section("PREFLIGHT");
@@ -113,6 +143,10 @@ section("PREFLIGHT");
   const good = await run();
   check("a well-formed id is listed as on", (good?.ok || []).includes("affiliate links (skimlinks)") && !JSON.stringify(good).includes(SKIM_ID));
   env({ ANALYTICS_TOKEN: "op-token-affiliate-0123", AFFILIATE_PROVIDER: undefined, AFFILIATE_KEY: undefined }); reset();
+  env({ ANALYTICS_TOKEN: "op-token-affiliate-0123", EBAY_CAMPAIGN_ID: "bad-campaign" }); reset();
+  const badEbay = await run();
+  check("a malformed eBay campaign is a warning, not echoed", (badEbay?.warnings || []).some(w => w.check === "affiliate" && /earn nothing/.test(w.detail)) && !JSON.stringify(badEbay).includes("bad-campaign"));
+  env({ ANALYTICS_TOKEN: "op-token-affiliate-0123", EBAY_CAMPAIGN_ID: undefined }); reset();
   const off = await run();
   check("unset: nothing said, nothing wrapped", !(off?.warnings || []).some(w => w.check === "affiliate") && !(off?.ok || []).some(o => /affiliate/.test(o)));
 }

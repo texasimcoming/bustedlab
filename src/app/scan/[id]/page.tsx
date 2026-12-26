@@ -10,6 +10,8 @@ import { recordToVerdictData, recordHeadline, VERDICT_COLOR } from "@/lib/scan-r
 import SharedVerdict from "@/components/SharedVerdict";
 import WorthIt from "@/components/WorthIt";
 import ViewBeacon from "@/components/ViewBeacon";
+import DealLink from "@/components/DealLink";
+import { outboundLink } from "@/lib/affiliate";
 import { conversionNote } from "@/lib/verdict-copy";
 
 /**
@@ -199,18 +201,7 @@ export default async function ScanPage({ params }: Props) {
         </div>
 
         {record.sourceUrl && (
-          <a
-            href={record.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            style={{
-              display: "block", width: "100%", padding: "16px", borderRadius: "14px",
-              fontSize: "14.5px", textAlign: "center", textDecoration: "none", fontWeight: "500",
-              marginTop: "10px", color: "var(--text-2)", border: "1px solid var(--border-mid)", background: "rgba(255,255,255,0.02)",
-            }}
-          >
-            See the cheaper listing
-          </a>
+          <DealLink {...outboundLink(record.sourceUrl)} />
         )}
 
         {related.length > 0 && (
