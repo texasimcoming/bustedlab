@@ -12,7 +12,7 @@ A 73.5 second film: a 2.39:1 picture inside a 1920x1080 frame, with every subtit
 - `her.py`, `patch.py` the person in the hall (`pictures/woman.jpg`, supplied by the owner and not stored here): cut out, lit like the hall and stood in the finished frames of shots 2, 8, 11 and 12, so that only the part of the frame around her is rendered again. The two cut-out models are IS-Net and U2-Net (human), from the rembg project.
 - `clean.py` hides two helper lights that were mirrored in the polished stone behind $4.30 and $18.69, and renders only the stone again.
 - `phone_bars.mjs` the clock, signal and battery on the phone. The phone is a generic one: no maker's logo.
-- `web.py`, `hero.py`, `tower.py` make the website's own files from the same scenes: the caption track and cover, the phone in the first screen (`src/components/HeroScan.tsx`), and the tower that follows the scroll (`src/components/PriceTower.tsx`); `offer_still.py` then `offer.py` make the picture beside the offer.
+- `web.py`, `hero.py`, `tower.py` make the website's own files from the same scenes: the caption track and cover, the phone in the first screen (`src/components/HeroScan.tsx`), and the tower that follows the scroll (`src/components/PriceTower.tsx`); `og.cjs` makes the picture a shared link shows; `offer_still.py` then `offer.py` make the picture beside the offer.
 - The last shot (`s9`) is 40,000 blocks seen from above. After frame 56 it moves so slowly that only every third frame is rendered; `blend.py` mixes the two between.
 - `shot_ui.mjs` captures the site's own verdict card for the phone shot.
 

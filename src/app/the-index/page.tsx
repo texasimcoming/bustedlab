@@ -61,13 +61,13 @@ export const metadata: Metadata = {
     description: "The steepest product markups verified in the last 30 days. Every entry is a real scan.",
     url: "/the-index",
     type: "website",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "BustedLab. They built the price. We built the scanner." }],
+    images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "BustedLab. They built the price. We built the scanner." }],
   },
   twitter: {
     card: "summary_large_image",
     title: "The Index: every markup we have measured",
     description: "The steepest product markups verified in the last 30 days. Every entry is a real scan.",
-    images: ["/opengraph-image"],
+    images: ["/opengraph-image.jpg"],
   },
 };
 
@@ -240,23 +240,26 @@ export default async function IndexPage({ searchParams }: Props) {
           </div>
         )}
 
-        <div className="offer" style={{ marginTop: "26px", borderRadius: "20px", padding: "26px 20px 24px" }}>
-          <h2 style={{
-            fontFamily: "var(--font-display), sans-serif", fontSize: "21px", fontWeight: "750",
-            letterSpacing: "-0.03em", marginBottom: "6px", color: "var(--text)",
-          }}>
-            Your product is not on this list yet
-          </h2>
-          <p style={{ color: "var(--text-2)", fontSize: "13px", lineHeight: "1.6", marginBottom: "16px" }}>
-            Drop a link or a screenshot. Whatever it finds goes in the index.
-          </p>
-          <Link href="/" className="btn-primary" style={{
-            display: "inline-block", padding: "14px 32px", borderRadius: "14px",
-            fontSize: "15px", textDecoration: "none",
-          }}>
-            Run a scan
-          </Link>
-        </div>
+        {/* An empty index already asks for the first scan above; it does not ask twice. */}
+        {entries.length > 0 && (
+          <div className="offer-card" style={{ marginTop: "26px", borderRadius: "20px", padding: "26px 20px 24px" }}>
+            <h2 style={{
+              fontFamily: "var(--font-display), sans-serif", fontSize: "21px", fontWeight: "750",
+              letterSpacing: "-0.03em", marginBottom: "6px", color: "var(--text)",
+            }}>
+              Your product is not on this list yet
+            </h2>
+            <p style={{ color: "var(--text-2)", fontSize: "13px", lineHeight: "1.6", marginBottom: "16px" }}>
+              Drop a link or a screenshot. Whatever it finds goes in the index.
+            </p>
+            <Link href="/" className="btn-primary" style={{
+              display: "inline-block", padding: "14px 32px", borderRadius: "14px",
+              fontSize: "15px", textDecoration: "none",
+            }}>
+              Run a scan
+            </Link>
+          </div>
+        )}
 
         <p style={{ fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6", marginTop: "24px", textAlign: "center" }}>
           Every entry is a real scan record. Market analysis based on publicly available listings at the

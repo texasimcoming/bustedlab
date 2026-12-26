@@ -448,7 +448,7 @@ export default function ResultsPage({
             )}
 
             {!isPaid && (
-              <div className="offer" style={{ padding: "24px 20px 22px", borderRadius: "18px", marginTop: "8px" }}>
+              <div className="offer-card" style={{ padding: "24px 20px 22px", borderRadius: "18px", marginTop: "8px" }}>
                 <p style={{ fontWeight: "650", fontSize: "15px", marginBottom: "4px", color: "#f5f3ff" }}>Running low on scans?</p>
                 <p style={{ fontSize: "13.5px", color: "var(--text-2)", marginBottom: "16px", lineHeight: "1.55" }}>
                   One-time $4.99. Unlimited scans. Forever.

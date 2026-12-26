@@ -13,8 +13,8 @@ export const FILM = {
   seconds: 74,
   width: 1920,
   height: 804,
-  large: "/film/intro-v2-1080.mp4",
-  small: "/film/intro-v2-720.mp4",
+  large: "/film/intro-v1-1080.mp4",
+  small: "/film/intro-v1-720.mp4",
   captions: "/film/intro-v1.en.vtt",
   cover: { base: "/film/intro-v1-cover", sizes: [640, 1080, 1920] },
 } as const;

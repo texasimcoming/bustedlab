@@ -536,6 +536,11 @@ img[src^="data:image/gif"][width="1"][height="1"] { display: inline; }
 .quote figcaption{font-size:13.5px;color:var(--text-3);margin-top:12px}
 
 
+/* The same offer where there is no room for the picture: under a result, on a
+   shared scan, at the foot of The Index. */
+.offer-card{position:relative;overflow:hidden;border-radius:28px;padding:56px 22px 40px;text-align:center;background:radial-gradient(80% 80% at 50% 0%,rgba(138,111,240,0.2),transparent 72%),var(--bg-card);border:1px solid rgba(169,147,255,0.22);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 40px 120px -50px rgba(110,82,217,0.7)}
+.offer-card::before{content:'';position:absolute;top:0;left:18%;right:18%;height:1px;background:linear-gradient(90deg,transparent,rgba(239,233,255,0.95),transparent)}
+
 /* The offer is a place, edge to edge: the picture on one side, the words in
    its empty dark. Its edges are masked away, so there is no frame to see. */
 .offer{position:relative;margin:0 0 104px;scroll-margin-top:20px;text-align:center}

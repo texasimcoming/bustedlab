@@ -186,7 +186,7 @@ export default async function ScanPage({ params }: Props) {
 
         {/* The next step for someone who arrived on a shared card: their own
             scan, straight under the card they came for. */}
-        <div className="offer" style={{ marginTop: "16px", padding: "24px 20px 22px", borderRadius: "20px", position: "relative", zIndex: 1 }}>
+        <div className="offer-card" style={{ marginTop: "16px", padding: "24px 20px 22px", borderRadius: "20px", position: "relative", zIndex: 1 }}>
           <h2 className="balance" style={{
             fontSize: "21px", fontWeight: "750",
             letterSpacing: "-0.03em", marginBottom: "6px", color: "var(--text)",
