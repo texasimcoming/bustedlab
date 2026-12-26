@@ -1,10 +1,13 @@
 # the photographed-looking hand (the owner's own generated picture) with our two screens set into its phone. Writes site/ph_a.npy, ph_b.npy (BGR, 0..1) and ph_m.npy (matte), 1920 wide
-import cv2,numpy as np
-P=cv2.imread('pictures/hand.jpg'); K=2; print(P.shape,'bg',P[20:60,20:200].mean((0,1)).round(1))
+import cv2,os,numpy as np
+P=cv2.imread('site/user_hand.jpg'); K=2; print(P.shape,'bg',P[20:60,20:200].mean((0,1)).round(1))
 old=cv2.imread('site/n_b.png',-1).astype('f4')/65535; old=((old[...,:3]*old[...,3:]+np.array([9,4,5])/255*(1-old[...,3:]))*255).astype('u1')
-sf=cv2.SIFT_create(6000); k1,d1=sf.detectAndCompute(old,None); k2,d2=sf.detectAndCompute(P,None); m=[a for a,b in cv2.BFMatcher().knnMatch(d1,d2,k=2) if a.distance<.7*b.distance]
-s=np.float32([k1[a.queryIdx].pt for a in m]); d=np.float32([k2[a.trainIdx].pt for a in m]); H,I=cv2.findHomography(s,d,cv2.RANSAC,1.5); e=np.linalg.norm(cv2.perspectiveTransform(s[None],H)[0]-d,axis=1)[I.ravel()==1]; print('matches',len(m),'inliers',int(I.sum()),'err px',e.mean().round(2))
-np.save('site/H_old2photo.npy',H)
+sf=cv2.SIFT_create(6000)
+if os.path.exists('site/H_old2photo.npy'): H=np.load('site/H_old2photo.npy')          # found once, on the screens the picture was made with; it holds for any screen
+else:
+    k1,d1=sf.detectAndCompute(old,None); k2,d2=sf.detectAndCompute(P,None); m=[a for a,b in cv2.BFMatcher().knnMatch(d1,d2,k=2) if a.distance<.7*b.distance]
+    s=np.float32([k1[a.queryIdx].pt for a in m]); d=np.float32([k2[a.trainIdx].pt for a in m]); H,I=cv2.findHomography(s,d,cv2.RANSAC,1.5); e=np.linalg.norm(cv2.perspectiveTransform(s[None],H)[0]-d,axis=1)[I.ravel()==1]; print('matches',len(m),'inliers',int(I.sum()),'err px',e.mean().round(2))
+    np.save('site/H_old2photo.npy',H)
 rd=lambda n:(lambda A:(A[...,:3]*A[...,3:]+np.array([9,4,5])/255*(1-A[...,3:])).astype('f4'))(cv2.imread(f'site/n_{n}.png',-1).astype('f4')/65535)
 A,B=rd('a'),rd('b'); df=np.abs(A-B).max(-1); q=(df>.035).astype('u1'); q=cv2.morphologyEx(q,cv2.MORPH_OPEN,np.ones((3,3))); n,l,st,_=cv2.connectedComponentsWithStats(q); c=1+st[1:,4].argmax(); hull=cv2.convexHull(cv2.findNonZero((l==c).astype('u1')))
 gm=np.zeros(df.shape,'u1'); cv2.fillConvexPoly(gm,hull,255); gm=cv2.dilate(gm,np.ones((7,7))); print('glass',cv2.boundingRect(hull))

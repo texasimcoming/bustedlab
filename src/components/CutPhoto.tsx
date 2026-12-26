@@ -64,9 +64,13 @@ export default function CutPhoto({ data, palette, photo, height, radius, cut }: 
   const layer = (from: "top" | "bottom"): CSSProperties => ({
     position: "absolute", left: 0, right: 0, [from]: 0, height: `${height}px`,
     backgroundColor: "#15131c",
-    backgroundImage: photo ? `url("${photo}")` : "repeating-linear-gradient(135deg, #1d1a27 0px, #1d1a27 10px, #15131c 10px, #15131c 20px)",
-    backgroundSize: photo ? "cover" : "auto", backgroundPosition: "center",
+    backgroundImage: photo ? `url("${photo}")` : "none",
+    backgroundSize: "cover", backgroundPosition: "center",
+    // No photo: the product's name fills the space, and is cut like one.
+    overflow: "hidden", padding: "10px 18px", boxSizing: "border-box", wordBreak: "break-word",
+    fontFamily: "var(--font-display), sans-serif", fontWeight: 900, fontSize: `${Math.round(height / 5.4)}px`, lineHeight: 0.94, color: "rgba(255,255,255,0.17)",
   });
+  const name = photo ? null : Array(8).fill(data.productTitle).join(" ");
   const ruler = finder ? [] : marks(data.retailPrice).map((v, i) => ({ y: (v / data.retailPrice) * height, long: i % 5 === 4 }));
   const tick = (y: number, long: boolean, color: string) => (
     <div key={y} style={{ position: "absolute", right: 0, bottom: `${y}px`, width: long ? "18px" : "10px", height: "2px", background: color }} />
@@ -82,7 +86,7 @@ export default function CutPhoto({ data, palette, photo, height, radius, cut }: 
         position: "absolute", left: 0, right: 0, bottom: 0, height: `${off ? real : height}px`, overflow: "hidden",
         borderRadius: off ? 0 : `${radius}px ${radius}px 0 0`,
       }}>
-        <div style={layer("bottom")} />
+        <div style={layer("bottom")} aria-hidden="true">{name}</div>
         {ruler.filter((t) => !off || t.y < real).map((t) => tick(t.y, t.long, "rgba(255,255,255,0.75)"))}
       </div>
 
@@ -94,7 +98,7 @@ export default function CutPhoto({ data, palette, photo, height, radius, cut }: 
           transition: "transform 0.55s cubic-bezier(0.25, 1.5, 0.45, 1) 0.3s",
         }}>
           <div style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, overflow: "hidden", borderRadius: `${radius}px ${radius}px 0 0` }}>
-            <div style={layer("top")} />
+            <div style={layer("top")} aria-hidden="true">{name}</div>
             <div style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, background: palette.wash, opacity: cut ? 1 : 0, transition: "opacity 0.25s ease 0.2s" }} />
             {ruler.filter((t) => t.y > real).map((t) => tick(t.y - real, t.long, palette.ink))}
           </div>

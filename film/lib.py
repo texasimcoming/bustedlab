@@ -101,7 +101,7 @@ def lathe(name,prof,m,segs=256,closed=True,smooth_angle=30):
     bm.to_mesh(o.data); bm.free(); return o
 def ringprof(r0,r1,y0,y1,c=.02):
     return [(r0+c,y0),(r1-c,y0),(r1,y0+c),(r1,y1-c),(r1-c,y1),(r0+c,y1),(r0,y1-c),(r0,y0+c)]
-def text3d(name,s,size,m,font='Geist-500',extrude=.01,loc=(0,0,0),rot=(math.pi/2,0,0),align='CENTER'):
+def text3d(name,s,size,m,font='Archivo-disp',extrude=.01,loc=(0,0,0),rot=(math.pi/2,0,0),align='CENTER'):
     c=bpy.data.curves.new(name,'FONT'); c.body=s; c.size=size; c.extrude=extrude
     c.font=bpy.data.fonts.load(f'{S}/tex/{font}.ttf',check_existing=True); c.align_x=align; c.align_y='CENTER'
     o=bpy.data.objects.new(name,c); c.materials.append(m); o.location=loc; o.rotation_euler=rot; return link(o)

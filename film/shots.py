@@ -1,4 +1,5 @@
 from lib import *
+from astro import seated,astronaut
 import random
 SHOTS={}; IR0,IR1=-.80,.14
 def shot(n,samples):
@@ -6,21 +7,40 @@ def shot(n,samples):
     return d
 
 # ---------- 1. the object, macro ----------
+TINTS=dict(shell=(.78,.78,.80)); HALLT=dict(shell=(.20,.20,.22),laser=9)
+def studio(sc):
+    fl,_,_=mat('floor',color=(.010,.009,.014),rough=.20,coat=.6,coat_rough=.10); box('floor',(60,60,.1),(0,10,-1.35),fl); return fl
+@shot(120,16)
+def s00(n):
+    """the cold open: two of them, identical, and the two prices"""
+    sc=reset(); studio(sc); sc.world.mist_settings.start=6; sc.world.mist_settings.depth=40
+    for i,(x,t0,col) in enumerate(((-1.52,2.15,(1,.97,.93)),(1.52,3.20,GREEN))):
+        R,D=seated(f'a{i}',**TINTS); R.location=(x,0,0); R.rotation_euler=(0,0,.30 if x<0 else -.30); on=lambda t,t0=t0:ss(.12,.75,t)
+        key(D['lens'],'default_value',lambda t:5.5*ss(.30,.95,t),n); key(D['turn'],'default_value',lambda t:(.12*t,.05*t,.20*t),n); key(D['laser'],'default_value',lambda t:5*ss(.30,.6,t),n)
+        m,e=emis(f'n{i}',col,0); px=x*.80; tx=text3d(f'p{i}',('$59.99','$34.00')[i],.60,m,loc=(px,-3.4,-1.08),rot=(1.35,0,0),font='Archivo-disp',extrude=.02); key(tx,'location',lambda t,t0=t0,px=px:(px,-3.4,-1.08 if t>=t0 else -9),n); k=(3.4,3.0)[i]; key(e.inputs[1],'default_value',lambda t,t0=t0,k=k:k*ss(t0,t0+.30,t)*(1 if not t0+.10<t<t0+.15 else .25),n)
+        g=area(f'g{i}',(px,-3.0,-1.0),(x,-1.0,-.9),(1.6,.3),0,col); g.visible_glossy=False; key(g.data,'energy',lambda t,t0=t0:7*ss(t0,t0+.30,t),n)
+        projector(f'neb{i}',(x*.93,-.9,.62),(x*3.4,16,7.5) if 0 else (x*.4,14,5.0),2600,95,n,seed=2.3)
+    wl=pbr('wall','brushed_concrete_03',.22,(.5,.95),(.30,.30,.34),1.0); box('back',(60,.5,30),(0,9,8),wl)
+    for i,x in enumerate((-1.52,1.52)):                 # the same picture from both: it falls on the wall behind them
+        o=bpy.data.objects[f'neb{i}']; o.location=(x,1.1,.2); aim(o,(x*2.0,9,2.9)); key(o.data,'energy',lambda t:26000*ss(.45,1.25,t),n)
+        o=projector(f'st{i}',(x,1.1,.2),(x*2.0,9,2.9),0,110,n,seed=2.3,stars=17); key(o.data,'energy',lambda t:60000*ss(.55,1.35,t),n)
+    k=area('key',(-4.6,-4.6,4.4),(0,0,0),(1.0,3.0),0,(1,.97,.94)); key(k.data,'energy',lambda t:300*ss(.05,.9,t),n); k=area('soft',(3.4,-7.5,2.2),(1.2,0,.1),(1.6,2.4),0,(.90,.88,1)); k.visible_glossy=False; key(k.data,'energy',lambda t:170*ss(.05,.9,t),n); k=area('rim',(4.6,2.6,2.4),(0,0,.2),(.7,3.4),0,(.52,.40,1)); key(k.data,'energy',lambda t:330*ss(.05,.9,t),n); area('rim2',(-4.6,2.4,1.2),(0,0,.2),(.4,3),120,(1,.32,.45)); bpy.data.objects['rim'].visible_glossy=bpy.data.objects['rim2'].visible_glossy=False
+    def cam(t):
+        e=t/5; return dict(loc=(lerp(-.35,.25,e),lerp(-13.4,-11.9,ss(-1.5,5.5,t)),lerp(1.35,1.0,e)),look=(0,0,-.43),lens=46,fstop=3.2,focus=lerp(12.8,11.3,ss(-1.5,5.5,t)))
+    camera(cam,n)
+# ---------- 1. the object, macro ----------
 @shot(84,16)
 def s1(n):
-    sc=reset(); o,p=strip(); o.rotation_euler=(.1,0,0)
-    key(o,'rotation_euler',lambda t:(.12-.03*t,.02*t,.05*t),n)
-    area('top',(0,-1.2,3),(0,0,0),(5,.35),130,(1,.97,.94)); area('back',(0,2.6,.3),(0,0,0),(5,1.6),75,(.72,.62,1))
-    k=area('sweep',(-4,-1.6,1),(0,0,0),(.25,3),90,(1,1,1))
-    def kl(t): return (-4.5+2.3*t,-1.7,.9)
-    key(k,'location',kl,n)
-    area('edge',(3.6,.4,-1.2),(0,0,0),(.3,2),60,(1,.25,.3))
+    sc=reset(); studio(sc); R,D=seated('a',q=.62,**TINTS); key(R,'rotation_euler',lambda t:(0,0,.50-.13*t),n)
+    key(D['lens'],'default_value',lambda t:1.2+5.2*ss(.1,1.1,t),n); key(D['turn'],'default_value',lambda t:(.12*t,.05*t,.20*t),n)
+    area('top',(0,-1.2,4.2),(0,0,0),(5,.5),150,(1,.97,.94)); area('back',(0,3.0,1.2),(0,0,.2),(5,1.6),120,(.60,.46,1))
+    k=area('sweep',(-4,-2.6,1),(0,0,.3),(.25,3),130,(1,1,1)); key(k,'location',lambda t:(-4.8+2.6*t,-3.0,1.6),n); area('edge',(3.6,.4,-.4),(0,0,0),(.3,2),75,(1,.25,.3))
     def cam(t):
-        e=ss(-1.0,3.8,t); return dict(loc=(lerp(-1.25,.15,e),lerp(-.62,-4.9,e**1.6),lerp(.62,.75,e)),look=(lerp(-.55,0,e),0,lerp(.12,0,e)),lens=lerp(50,42,e),fstop=lerp(2.2,2.8,e))
+        e=ss(-1.0,3.8,t); return dict(loc=(lerp(-1.15,.25,e),lerp(-2.05,-8.5,e**1.5),lerp(.80,.62,e)),look=(lerp(-.10,0,e),lerp(-.6,0,e),lerp(.58,-.06,e)),lens=lerp(50,45,e),fstop=lerp(2.0,2.8,e),focus=None)
     camera(cam,n); return None
 
 # ---------- hall and tower ----------
-HT,WT=10.7,2.5; CUT=HT*4.30/22.99
+HT,WT=10.7,2.5; ASK,SRC=59.99,34.00; CUT=HT*SRC/ASK      # both read off two shops on 26 December 2026 (evals/results/run-15.json)
 def hall(tower=True):
     sc=reset(); sc.world.mist_settings.start=6; sc.world.mist_settings.depth=70
     fl=pbr('floor','concrete_floor_worn_001',.22,(.05,.55),(.16,.155,.18),1,puddle=True); box('floor',(90,130,.2),(0,30,-.1),fl)
@@ -54,22 +74,38 @@ def figure(loc,rz=0):
     f=un(f,ell((0,-.014,1.683),(.084,.103,.098)),.015); f=un(f,ell((0,-.045,1.61),(.058,.050,.06)),.02)
     v,fc,_,_=marching_cubes(f,0,spacing=(d,)*3); v+=np.array([xs[0],ys[0],zs[0]])
     m,_,_=mat('cloth',color=(.0018,.0018,.0028),rough=.85,spec=.12); o=meshobj('person',v,fc,m,True); o.location=loc; o.rotation_euler=(0,0,rz); return o
+def projector(name,loc,target,power,angle,n,seed=0.,stars=0,size=.02):
+    """what comes out of the visor: a lamp whose colour changes with direction. A nebula, or a field of green stars"""
+    o=spot(name,loc,target,power,angle,blend=.35,size=size); l=o.data; l.use_nodes=True; nt=l.node_tree; N=nt.nodes; L=nt.links; e=next(x for x in N if x.type=='EMISSION'); tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); L.new(tc.outputs['Normal'],mp.inputs[0]); key(mp.inputs['Rotation'],'default_value',lambda t:(.05*t+seed,.07*t,.11*t),n)
+    if stars:
+        v=N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value=stars; L.new(mp.outputs[0],v.inputs['Vector']); m=N.new('ShaderNodeMapRange'); m.interpolation_type='SMOOTHSTEP'; m.inputs['From Min'].default_value=.115; m.inputs['From Max'].default_value=.06; L.new(v.outputs['Distance'],m.inputs['Value'])
+        c=N.new('ShaderNodeSeparateColor'); L.new(v.outputs['Color'],c.inputs[0]); q=N.new('ShaderNodeMath'); q.operation='MULTIPLY'; L.new(m.outputs[0],q.inputs[0]); L.new(c.outputs[0],q.inputs[1]); e.inputs[0].default_value=(.06,1.,.28,1); L.new(q.outputs[0],e.inputs[1]); return o
+    w=N.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value=2.1; w.inputs['Detail'].default_value=7; w.inputs['Roughness'].default_value=.62; w.inputs['Distortion'].default_value=.9; L.new(mp.outputs[0],w.inputs['Vector'])
+    cr=N.new('ShaderNodeValToRGB'); el=cr.color_ramp.elements; st=[(.36,(0,0,0)),(.44,(.01,.05,.55)),(.52,(.03,.42,1.)),(.58,(.42,.10,1.)),(.66,(1.,.06,.46)),(.76,(1.,.42,.22))]
+    while len(el)<len(st): el.new(.5)
+    for q,(a,c) in zip(el,st): q.position=a; q.color=(*c,1)
+    L.new(w.outputs[0],cr.inputs[0]); L.new(cr.outputs[0],e.inputs[0]); e.inputs[1].default_value=1.; return o
 def dust(n,lo,hi,frames,seed=1,size=.011):
     rnd=np.random.default_rng(seed); c=rnd.uniform(lo,hi,(n,3)); r=size*rnd.uniform(.4,1.3,n); O=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]); T=[(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)]
     V=(c[:,None]+O[None]*r[:,None,None]).reshape(-1,3); F=np.concatenate([np.array(T)+6*i for i in range(n)]); m,_,_=mat('dust',color=(.9,.88,1.),rough=.5)
     o=meshobj('dust',V,F,m); o.visible_shadow=False; key(o,'location',lambda t:(.05*t,-.03*t,.045*t+.02*math.sin(t)),frames)
 def towermat():
     return pbr('stone','brushed_concrete_03',.21,(.05,.42),(.032,.031,.040),.9,coat=.5)
+ASC=1.12
+def aura(n,at,on):
+    """the nebula it throws over the hall: up at the walls and columns behind, and the ceiling of the shot"""
+    for i,(tx,ty,tz,p,ang) in enumerate(((-7,26,17,52000,92),(9,26,17,52000,92))):
+        o=projector(f'neb{i}',(0,0,0),(1,0,0),p,ang,n,seed=i*1.7,size=.05); key(o,'location',lambda t:(at(t)[0],at(t)[1]+1.2,at(t)[2]+.9),n); aim(o,(0,0,0)); o.rotation_mode='QUATERNION'; o.rotation_quaternion=quat((at(0)[0],1.2,at(0)[2]+.9),(tx,ty,tz)); key(o.data,'energy',lambda t,p=p:p*on(t),n)
+        o=projector(f'st{i}',(0,0,0),(1,0,0),p,ang+10,n,seed=i*1.7,stars=21,size=.01); key(o,'location',lambda t:(at(t)[0],at(t)[1]+1.2,at(t)[2]+.9),n); o.rotation_quaternion=quat((at(0)[0],1.2,at(0)[2]+.9),(tx,ty,tz)); key(o.data,'energy',lambda t,p=p:p*9*on(t),n)
 @shot(100,14)
 def s2(n):
     hall(); figure((-3.15,-4.2,0),-.28); dust(900,(-9,-22,0),(9,6,14),n); st=towermat(); box('tower',(WT,WT,HT),(0,0,HT/2),st,.05)
-    m,e=emis('num',(1,.97,.93),7); text3d('p','$22.99',.86,m,loc=(0,-WT/2-.012,HT*.78),font='Geist-500')
+    m,e=emis('num',(1,.97,.93),7); text3d('p','$59.99',1.04,m,loc=(0,-WT/2-.012,HT*.78),font='Archivo-disp')
     keysock(e.inputs[1],lambda t: 6*ss(1.7,2.2,t)*(1 if not(1.86<t<1.92 or 2.0<t<2.03) else .25),n)
-    o,p=strip(res=(500,160)); o.location=(0,0,HT+1.15); o.scale=(.95,)*3
-    key(o,'rotation_euler',lambda t:(.15,.06*math.sin(t),-.5+.22*t),n)
-    area('halo',(0,2.2,HT+1.4),(0,0,HT+1.1),(3,1.5),60,(.7,.6,1)); area('hf',(0,-2.5,HT+4),(0,0,HT+1.1),(3,.4),260,(1,1,1),spread=80)
+    o,D=seated('a',glow=9,**HALLT); o.scale=(ASC,)*3; o.location=(0,0,HT+1.3*ASC); key(o,'rotation_euler',lambda t:(0,0,-.42+.13*t),n); key(D['turn'],'default_value',lambda t:(.12*t,.05*t,.20*t),n); aura(n,lambda t:(0,0,HT+1.3*ASC),lambda t:ss(.0,1.2,t))
+    area('halo',(0,2.4,HT+1.6),(0,0,HT+1.1),(3,1.5),60,(.7,.6,1)); area('hf',(-1.5,-3.0,HT+4),(0,0,HT+1.1),(3,.5),260,(1,1,1),spread=80)
     def cam(t):
-        e=ss(-.4,5.2,t); return dict(loc=(lerp(2.3,-.9,e),lerp(-7,-25.5,e),lerp(.7,2.4,e)),look=(0,0,lerp(2.4,6.9,e)),lens=lerp(22,27,e))
+        e=ss(-.4,5.2,t); return dict(loc=(lerp(2.3,-.9,e),lerp(-7,-28,e),lerp(.7,2.4,e)),look=(0,0,lerp(2.4,7.35,e)),lens=lerp(22,27,e))
     camera(cam,n)
 
 # ---------- the machine ----------
@@ -213,9 +249,9 @@ def laserplane(size,strength,axis='x'):
     m2=N.new('ShaderNodeMath'); m2.operation='MULTIPLY'; L.new(mu.outputs[0],m2.inputs[0]); L.new(f.outputs[0],m2.inputs[1])
     L.new(m2.outputs[0],e.inputs[1]); L.new(e.outputs[0],a.inputs[0]); L.new(t.outputs[0],a.inputs[1]); L.new(a.outputs[0],o.inputs[0]); m.cycles.emission_sampling='NONE'
     h=size/2; ob=meshobj('sheet',[(-h,-h,0),(h,-h,0),(h,h,0),(-h,h,0)],[(0,1,2,3)],m); ob.visible_shadow=False; return ob,mu.inputs[1],nz.inputs['W']
-def scanmat():
+def scanmat(name='gel'):
     """laser line where the sheet meets the gel; contour lines left on everything already measured"""
-    nt=bpy.data.materials['gel'].node_tree; N=nt.nodes; L=nt.links; p=next(x for x in N if x.type=='BSDF_PRINCIPLED')
+    nt=bpy.data.materials[name].node_tree; N=nt.nodes; L=nt.links; p=next(x for x in N if x.type=='BSDF_PRINCIPLED')
     def M(op,a,b=None,c=None):
         n=N.new('ShaderNodeMath'); n.operation=op
         for i,x in enumerate((a,b,c)):
@@ -229,14 +265,14 @@ def scanmat():
     def lines(c,f,w): return M('LESS_THAN',M('FRACT',M('MULTIPLY',c,f)),w)
     grid=M('MAXIMUM',lines(M('ADD',z,10),17,.075),lines(M('ADD',so.outputs[0],10),17,.055)); fade=M('ADD',.35,M('MULTIPLY',2.2,M('EXPONENT',M('MULTIPLY',dz,-5.0))))
     gr=M('MULTIPLY',M('MULTIPLY',grid,above),fade); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(line,mx.inputs[0]); mx.inputs[6].default_value=(*LUM,1); mx.inputs[7].default_value=(*RED,1)
-    L.new(mx.outputs[2],p.inputs['Emission Color']); L.new(M('ADD',gr,M('MULTIPLY',line,38)),p.inputs['Emission Strength']); bpy.data.materials['gel'].cycles.emission_sampling='NONE'; return v.outputs[0]
+    L.new(mx.outputs[2],p.inputs['Emission Color']); L.new(M('ADD',gr,M('MULTIPLY',line,38)),p.inputs['Emission Strength']); bpy.data.materials[name].cycles.emission_sampling='NONE'; return v.outputs[0]
 @shot(90,16)
 def s6(n):
     sc=reset(); R=machine(False); mlights(.7)
     key(R['A'],'rotation_euler',lambda t:(0,.05*t,0),n); key(R['B'],'rotation_euler',lambda t:(0,-.5*t,0),n); key(R['C'],'rotation_euler',lambda t:(0,.35*t,0),n); key(R['D'],'rotation_euler',lambda t:(0,-.3*t,0),n)
-    o,p=strip(); o.scale=(.92,)*3; key(o,'rotation_euler',lambda t:(.1,0,-.35+.2*t),n)
+    o,D=seated('a',glow=3.5,q=.8,shell=(.46,.46,.49)); o.scale=(.84,)*3; key(o,'rotation_euler',lambda t:(0,0,-.75+.16*t),n)
     area('b',(0,3,1),(0,0,0),(4,1.5),160,(.7,.6,1)); area('t',(0,-1,3),(0,0,0),(4,.3),140)
-    zp=scanmat(); pl,st,w=laserplane(4.0,1.0); z=lambda t: 1.35-2.7*ss(.5,3.4,t)
+    zp=scanmat(); zq=scanmat('visor'); zt=scanmat('trim'); key(zq,'default_value',lambda t: 1.35-2.7*ss(.5,3.4,t),n); key(zt,'default_value',lambda t: 1.35-2.7*ss(.5,3.4,t),n); pl,st,w=laserplane(4.0,1.0); z=lambda t: 1.35-2.7*ss(.5,3.4,t)
     key(pl,'location',lambda t:(0,0,z(t)),n); key(st,'default_value',lambda t:.75*ss(.25,.6,t)*(1-ss(3.4,3.8,t)),n); key(w,'default_value',lambda t:t*.5,n)
     key(zp,'default_value',z,n)
     # the line where the light meets the object
@@ -246,16 +282,19 @@ def s6(n):
     camera(cam,n)
 
 # ---------- the search: thousands of candidates, one survivor ----------
-VAR=[dict(),dict(col=(.05,.10,.75)),dict(ribs=14),dict(col=(.75,.06,.30)),dict(col=(.62,.62,.66),trans=.3),dict(rh=0.0),dict(col=(.03,.42,.45)),dict(col=(.012,.012,.015),trans=0.),
-     dict(ribs=60,rh=.03),dict(pw=2),dict(col=(.35,.10,.60),ribs=22),dict(col=(.80,.25,.03)),dict(Ht=.6),dict(L=2.4,Ht=1.1),dict(col=(.10,.02,.42),pw=14),dict(col=(.55,.30,.85),ribs=44)]
+K=(.012,.012,.015); W_=(.78,.78,.80); N_=[(.35,(.02,.25,.05)),(.5,(.05,1.,.25)),(.7,(.7,1.,.2))]; O_=[(.35,(.35,.05,.0)),(.5,(1.,.25,.03)),(.7,(1.,.7,.2))]
+VAR=[(seated,dict(shell=W_)),(astronaut,dict()),(seated,dict(shell=K,trim=(.75,.02,.03),hue=O_)),(astronaut,dict(shell=(.05,.16,.55),trim=(.9,.9,.9))),(astronaut,dict(wave=False,moon=True)),(seated,dict(shell=(.85,.28,.42),hue=N_)),(astronaut,dict(shell=K,trim=(.9,.55,.05),hue=N_)),(seated,dict(shell=(.10,.34,.72),trim=(.9,.9,.9))),
+     (astronaut,dict(shell=(.62,.60,.50),trim=(.05,.35,.6),wave=False)),(seated,dict(shell=W_,visor=(.55,.22,.02),hue=O_)),(astronaut,dict(shell=(.80,.42,.05),trim=(.05,.05,.06))),(seated,dict(shell=W_,star=(1.,.62,.12))),(astronaut,dict(dark=(.75,.05,.06),trim=(.75,.05,.06))),(seated,dict(shell=(.22,.52,.36),hue=N_)),(astronaut,dict(shell=(.42,.20,.66),wave=False)),(seated,dict(shell=(.40,.40,.43),trim=(.05,.3,.9),hue=O_))]
+def cardone(k):
+    fn,kw=VAR[k]; sc=reset(); sc.render.resolution_x,sc.render.resolution_y=1024,768; R,D=fn('v',glow=4,**kw); R.rotation_euler=(0,0,.34)
+    area('top',(0,-1.6,4),(0,0,0),(4,.6),190,(1,.98,.96)); area('back',(0,3.0,1.6),(0,0,0),(5,1.6),110,(.8,.75,1)); area('f',(-4,-4.6,1.8),(0,0,0),(.9,3),260); area('g',(4,-3,.5),(0,0,0),(.4,3),60,(.6,.45,1))
+    camera(lambda t:dict(loc=(0,-9.2,.55),look=(0,0,-.02),lens=88),1); run(1,None,f'{S}/tex/w{k}',scale=50,samples=40)
 def cardtex():
     import cv2; from view import load
     big=np.zeros((1536,2048,3),'f')
-    for k,v in enumerate(VAR):
-        sc=reset(); sc.render.resolution_x,sc.render.resolution_y=1024,768; o,p=strip(res=(420,140),**v); o.rotation_euler=(.12,0,-.18)
-        area('top',(0,-1.2,3),(0,0,0),(5,.35),150,(1,.98,.96)); area('back',(0,2.6,.3),(0,0,0),(5,1.6),60,(.8,.75,1)); area('f',(-3,-4,1.5),(0,0,0),(.6,3),160)
-        camera(lambda t:dict(loc=(0,-6,.7),look=(0,0,0),lens=50),1); run(1,None,f'{S}/tex/v{k}',scale=50,samples=48)
-        r,_=load(f'{S}/tex/v{k}/0000.exr'); r=np.clip(r-.012,0,None); r=r/(1+r*.35); y,x=(k//4)*384,(k%4)*512; big[y:y+384,x:x+512]=r[:384,:512]
+    for k in range(16):
+        cardone(k) if not os.path.exists(f'{S}/tex/w{k}/0000.exr') else None
+        r,_=load(f'{S}/tex/w{k}/0000.exr'); r=np.clip(r-.004,0,None); r=r/(1+r*.35); y,x=(k//4)*384,(k%4)*512; big[y:y+384,x:x+512]=r[:384,:512]
     yy,xx=np.mgrid[0:384,0:512]; e=np.minimum(np.minimum(xx,511-xx),np.minimum(yy,383-yy)).astype('f'); edge=np.exp(-((e-7)/2.2)**2)*.30
     for k in range(16): y,x=(k//4)*384,(k%4)*512; big[y:y+384,x:x+512]=big[y:y+384,x:x+512]*np.clip((e-10)/40,0,1)[...,None]+edge[...,None]+.004
     big=np.clip(big,0,1)**(1/2.2); cv2.imwrite(f'{S}/tex/cards.png',(big[...,::-1]*255).astype('u1'))
@@ -333,12 +372,12 @@ def fracture(size,center,count,seed=3):
 def s8(n):
     hall(); figure((-3.15,-4.2,0),-.28); dust(900,(-9,-22,0),(9,6,14),n); st=towermat(); T0=2.35   # the cut
     box('stub',(WT,WT,CUT),(0,0,CUT/2),st,.03)
-    m,e=emis('num',(1,.97,.93),6); num=text3d('p','$22.99',.86,m,loc=(0,-WT/2-.012,HT*.78))
+    m,e=emis('num',(1,.97,.93),6); num=text3d('p','$59.99',1.04,m,loc=(0,-WT/2-.012,HT*.78))
     key(e.inputs[1],'default_value',lambda t: 6*(1-ss(T0+.05,T0+.5,t))*(1 if t<T0-.1 or int(t*24)%3 else .2),n)
-    key(num,'location',lambda t:(0,-WT/2-.012 if t<T0+.55 else 0,HT*.78),n)
-    g,ge=emis('src',GREEN,0); gt=text3d('g','$4.30',.86,g,loc=(0,-WT/2-.012,CUT*.52)); key(ge.inputs[1],'default_value',lambda t:0 if t<4.6 else 2.6*ss(4.6,5.0,t)*(1 if not 4.72<t<4.77 else .2),n)
+    key(num,'location',lambda t:(0,-WT/2-.012,HT*.78 if t<T0+.55 else -9),n)
+    g,ge=emis('src',GREEN,0); gt=text3d('g','$34.00',1.04,g,loc=(0,-WT/2-.012,CUT*.52)); key(ge.inputs[1],'default_value',lambda t:0 if t<4.6 else 2.6*ss(4.6,5.0,t)*(1 if not 4.72<t<4.77 else .2),n)
     key(gt,'location',lambda t:(0,-WT/2-.012 if t>4.55 else 0,CUT*.52),n)
-    gl=area('gl',(0,-WT/2-1.2,CUT*.5),(0,0,CUT*.5),(1.5,.5),0,GREEN); key(gl.data,'energy',lambda t:26*ss(4.6,5.0,t),n)
+    gl=area('gl',(0,-WT/2-1.2,CUT*.5),(0,0,CUT*.5),(1.5,.5),0,GREEN); gl.visible_glossy=False; key(gl.data,'energy',lambda t:26*ss(4.6,5.0,t),n)
     rnd=random.Random(8); hot,he=emis('hot',RED,0)
     for me,c in fracture((WT,WT,HT-CUT),(0,0,CUT+(HT-CUT)/2),620):
         o=bpy.data.objects.new('sh',me); me.materials.append(st); link(o); h=(c.z-CUT)/(HT-CUT)
@@ -357,20 +396,20 @@ def s8(n):
     for sgn in(-1,1): pass
     b=lathe('beamf',[(0,0)],lm,3) if False else box('beam',(WT+.05,WT+.05,.022),(0,0,0),lm); key(b,'location',lambda t:(0,0,z(t)),n); key(le.inputs[1],'default_value',lambda t:45*I(t),n)
     ll=area('lr',(0,-3.4,5),(0,0,5),(5,.05),0,RED); key(ll,'location',lambda t:(0,-3.6,z(t)),n); key(ll.data,'energy',lambda t:240*I(t),n)
-    o,p=strip(res=(500,160)); o.scale=(.95,)*3; key(o,'location',lambda t:(0,0,lerp(HT+1.15,CUT+1.0,ss(T0+.75,4.7,t))),n); key(o,'rotation_euler',lambda t:(.15,.06*math.sin(t),-.55+.09*t),n)
-    a1=area('halo',(0,2.2,0),(0,0,0),(3,1.5),14,(.7,.6,1)); a2=area('hf',(0,-2.0,0),(0,0,0),(3,.4),38,spread=90)
-    key(a1,'location',lambda t:(0,2.2,lerp(HT+1.15,CUT+1.0,ss(T0+.75,4.7,t))+.3),n); key(a2,'location',lambda t:(0,-2.0,lerp(HT+1.15,CUT+1.0,ss(T0+.75,4.7,t))+2.6),n); aim(a2,(0,0,a2.location.z-2.6))
+    o,D=seated('a',glow=9,**HALLT); o.scale=(ASC,)*3; key(o,'location',lambda t:(0,0,lerp(HT,CUT,ss(T0+.75,4.7,t))+1.3*ASC),n); key(o,'rotation_euler',lambda t:(0,0,-.10+.03*t),n); key(D['turn'],'default_value',lambda t:(.5+.12*t,.2+.05*t,.8+.20*t),n); aura(n,lambda t:(0,0,lerp(HT,CUT,ss(T0+.75,4.7,t))+1.3*ASC),lambda t:1.)
+    a1=area('halo',(0,2.2,0),(0,0,0),(3,1.5),20,(.7,.6,1)); a2=area('hf',(0,-3.0,0),(0,0,0),(3,.5),120,spread=90)
+    key(a1,'location',lambda t:(0,2.2,lerp(HT+1.15,CUT+1.0,ss(T0+.75,4.7,t))+.3),n); key(a2,'location',lambda t:(-1.2,-3.2,lerp(HT+1.15,CUT+1.0,ss(T0+.75,4.7,t))+2.6),n); aim(a2,(0,0,a2.location.z-2.6))
     def cam(t):
-        e=ss(T0+.5,6.6,t); d=ss(-.5,T0+.5,t); return dict(loc=(lerp(1.6,.5,e),lerp(-25.5+1.2*d,-11.6,e),lerp(2.4,1.7,e)),look=(0,0,lerp(6.7,2.35,e)),lens=lerp(27,33,e))
+        e=ss(T0+.5,6.6,t); d=ss(-.5,T0+.5,t); return dict(loc=(lerp(1.6,.6,e),lerp(-28+1.2*d,-16.4,e),lerp(2.4,2.6,e)),look=(lerp(0,1.25,e),0,lerp(7.35,5.3,e)),lens=lerp(27,31,e))
     camera(cam,n)
 
 # ---------- the offer: both prices built to the same scale as the first tower ----------
 @shot(164,9)
 def s11(n):
-    hall(); figure((.05,-1.5,0),-1.15); dust(900,(-9,-14,0),(9,6,12),n,5); bpy.data.objects['key'].visible_glossy=False; sh=area('sheen',(-6.5,-8,12),(-3.4,3,6),(2.2,10),330,(.98,.97,1),spread=60); key(sh.data,'energy',lambda t:lerp(330,38,ss(2.3,3.3,t)),n); st=towermat(); per=HT/22.99; A=18.69*per; B=4.99*per; TX,TY,BX=-3.4,3.0,2.35
-    box('tower',(WT,WT,A),(TX,TY,A/2),st,.05); m,e=emis('num',(1,.97,.93),0); text3d('p','$18.69',.86,m,loc=(TX,TY-WT/2-.012,A*.76)); key(e.inputs[1],'default_value',lambda t:5*ss(.45,.85,t)*(1 if not .62<t<.67 else .2),n)
+    hall(); figure((.05,-1.5,0),-1.15); dust(900,(-9,-14,0),(9,6,12),n,5); bpy.data.objects['key'].visible_glossy=False; sh=area('sheen',(-6.5,-8,12),(-3.4,3,6),(2.2,10),330,(.98,.97,1),spread=60); key(sh.data,'energy',lambda t:330*(1-ss(2.3,3.3,t)),n); sh=area('sheenb',(-6.5,-8,12),(-3.4,3,6),(2.2,10),0,(.98,.97,1),spread=60); sh.visible_glossy=False; key(sh.data,'energy',lambda t:44*ss(2.3,3.3,t),n); st=towermat(); per=HT/25.99; A=25.99*per; B=4.99*per; TX,TY,BX=-3.4,3.0,2.35
+    box('tower',(WT,WT,A),(TX,TY,A/2),st,.05); m,e=emis('num',(1,.97,.93),0); text3d('p','$25.99',1.04,m,loc=(TX,TY-WT/2-.012,A*.76)); key(e.inputs[1],'default_value',lambda t:5*ss(.45,.85,t)*(1 if not .62<t<.67 else .2),n)
     # the machine's own price is the one object in the film made of light
-    lit,le=emis('lumen',(.80,.74,1.),0); core=box('block',(WT,WT,B),(BX,0,B/2),lit,.04); ink,_,_=mat('ink',color=(.004,.003,.008),rough=.5); tx=text3d('q','$4.99',.92,ink,loc=(BX,-WT/2-.014,B*.52),font='Geist-600')
+    lit,le=emis('lumen',(.80,.74,1.),0); core=box('block',(WT,WT,B),(BX,0,B/2),lit,.04); ink,_,_=mat('ink',color=(.004,.003,.008),rough=.5); tx=text3d('q','$4.99',1.10,ink,loc=(BX,-WT/2-.014,B*.52),font='Archivo-disp')
     key(tx,'location',lambda t:(BX,-WT/2-.014 if t>2.72 else 0,B*.52),n)
     on=lambda t:ss(2.75,3.35,t)*(1 if not 2.95<t<3.0 else .35); key(le.inputs[1],'default_value',lambda t:.004+1.15*on(t),n)
     gl=area('spill',(BX,-WT/2-.3,B*.5),(BX,-6,0),(2.2,2.0),0,(.80,.74,1.)); key(gl.data,'energy',lambda t:150*on(t),n); g2=area('side',(BX-WT/2-.1,-.4,B*.5),(-4,-.8,.8),(1.8,2.0),0,(.80,.74,1.)); key(g2.data,'energy',lambda t:120*on(t),n)

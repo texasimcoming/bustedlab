@@ -6,7 +6,11 @@ def pad(t,d,notes,g,cut=700,at=1.2,rl=1.5,send=.5,bus='music'):
 A1=a('s1')
 # the entrance: black, one line, and then it opens
 ad('fx',tick(620,.3),.42,.55,1.3); ad('fx',laser(1.25,73.42),.42,.17,.5); ad('fx',riser(1.05,180,3000),.45,.16,.4); pad(.42,1.3,[36.71,73.42],.22,200,.9,.2)
-E0=a('s0'); ad('sub',boom(3.5,90,32,6,1.8),E0,.70,.3); ad('fx',whoosh(1.4,520),E0-.42,.34,.6)
+# the cold open: two of the same thing, and what each one costs
+Z0=a('s00'); ad('sub',boom(3.5,90,32,6,1.8),Z0,.70,.3); ad('fx',whoosh(1.4,520),Z0-.42,.34,.6); pad(Z0,5.0,[73.42,146.83,220.,293.66],.24,900,.5,.25,.8); pad(Z0+.5,4.4,[587.33,880.],.05,3000,1.2,.3,1.2)
+for t,f,g in((2.15,293.66,.13),(3.20,440.,.15)): ad('fx',clunk(),Z0+t,.42,.8); ad('sub',boom(2.2,74,36.7,7,1.4),Z0+t,.48,.25); ad('music',bell(f,5),Z0+t,g,1.2,-.35 if f<300 else .35); ad('music',bell(f*2,4),Z0+t+.02,g*.55,1.2,-.35 if f<300 else .35)
+[ad('music',bell(f,4),Z0+.45+d,.035,1.5,p) for d,f,p in((0,1174.66,-.6),(.22,1479.98,.6),(.47,1760.,0),(1.0,1318.5,.4))]; ad('fx',riser(.9,300,5200),Z0+4.12,.16,.3)
+E0=a('s0'); ad('sub',boom(2.0,70,34,7,1.2),E0,.35,.3)
 # the bedroom: warm, small, half asleep. The feed ticks by under the thumb
 pad(E0+.1,8.3,[146.83,220.,261.63,329.63],.20,620,1.6,1.0,.7); pad(E0+.1,8.3,[73.42],.16,300,1.6,.6,.2); ad('fx',lp(noise(int(9*SR)),900,2)*env(int(9*SR),1.2,.8)[:,None],E0,.05,.2)
 for q,f in enumerate((.55,1.0,1.42,1.82,2.28)): ad('fx',whoosh(.26,1500-120*q),E0+f-.05,.10,.25,.2); ad('fx',tick(1900-130*q,.03),E0+f+(.24 if q<4 else .5),.24,.35,.25)

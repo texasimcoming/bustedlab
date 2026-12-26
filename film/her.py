@@ -1,6 +1,5 @@
-# the owner's picture of a woman seen from behind, cut out, her legs carried on to the floor, lit like the hall. Writes tex/her.png, which patch.py stands in the shots
 import cv2,numpy as np,onnxruntime as ort
-I=cv2.imread('pictures/woman.jpg'); h,w=I.shape[:2]; E=np.clip((cv2.bilateralFilter(I,7,12,5)/255.)**.42,0,1)
+I=cv2.imread('/root/.claude/uploads/d3485e59-7d57-5c7d-9918-68914b70e155/cb4723c2-image.jpg'); h,w=I.shape[:2]; E=np.clip((cv2.bilateralFilter(I,7,12,5)/255.)**.42,0,1)
 out=[]
 for f,sz in(('isnet',1024),('u2h',320)):
     S=ort.InferenceSession(f'models/{f}.onnx',providers=['CPUExecutionProvider'])

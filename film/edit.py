@@ -5,9 +5,9 @@ FR=os.environ.get('FR',f'{S}/frames'); VOD=json.load(open('audio/vo.json')) if o
 # set as a title in the picture sits on one fixed baseline on the black band below it, never on the image.
 HOR=283; OH=1080; TOP=(OH-H)//2; BASE=1024; SUBSIZE=42
 ENDS=dict(L23=1.42)   # the rest of this line is the title
-C=[("It's late. You're scrolling. And then you find it.",'L21'),('Everyone has it. Only three left.','L22'),('And a quiet voice asks:','L23'),('Everything you buy has two prices.','L01'),('The one you are shown.','L02'),('So we built a machine to find the second one.','L04'),('Show it what you are about to buy. A screenshot, or a link.','L05'),('It identifies what it sees.','L06'),
-   ('It searches the market.','L07'),('And it would rather stay silent than be wrong.','L09'),('And this is what it sells for at the source.','L11'),('The gap is over $18.','L15'),('The machine costs $4.99. Once.','L16'),('Now look at everything else you buy.','L19'),('They hope you never do.','L20')]
-_f=ImageFont.truetype(f'{S}/tex/Geist-500.ttf',SUBSIZE*2); _s={}
+C=[('These two are identical.','L24'),('One costs almost $26 more.','L25'),("It's late. You're scrolling. And then you find it.",'L21'),('Everyone has it. Only three left.','L22'),('And a quiet voice asks:','L23'),('Everything you buy has two prices.','L01'),('The one you are shown.','L02'),('So we built a machine to find the second one.','L04'),('Show it what you are about to buy. A screenshot, or a link.','L05'),('It identifies what it sees.','L06'),
+   ('It searches the market.','L07'),('And it would rather stay silent than be wrong.','L09'),('The same astronaut. $34.','L26'),('One scan, and you keep the difference.','L27'),('The machine costs $4.99. Once.','L16'),('Now look at everything else you buy.','L19'),('They hope you never do.','L20')]
+_f=ImageFont.truetype(f'{S}/tex/Archivo-600.ttf',SUBSIZE*2); _s={}
 def submask(txt):
     if txt not in _s:
         im=Image.new('L',(W*2,276),0); ImageDraw.Draw(im).text((W,(BASE-TOP-H)*2),txt,font=_f,fill=255,anchor='ms'); _s[txt]=np.asarray(im.resize((W,138),Image.LANCZOS)).astype('f')/255
@@ -23,7 +23,7 @@ def deliver(o,T):
     return out
 def pair(a,b,size,fn,gap):   # where two halves of one line meet, so the whole line is centred
     f=ImageFont.truetype(f'{S}/tex/{fn}.ttf',size*4); w=lambda t:f.getlength(t)/4; return W/2+(w(a)-w(b))/2,gap/2
-TX_=pair('They built the price.','We built the scanner.',38,'Geist-400',20)
+TX_=pair('They built the price.','We built the scanner.',62,'Archivo-disp',22)
 def line(o,off,a,r):
     v=np.abs(np.abs(yy-HOR)-off); x=np.clip((r-np.abs(cxn))/.10,0,1); g=(np.exp(-(v/1.6)**2)*1.5+np.exp(-v/9)*.22+np.exp(-v/60)*.035)*a*x*(1-.35*np.clip(np.abs(cxn),0,1.2))
     return o+g[...,None]*np.array([1.,.16,.20])+(np.exp(-v**2)*.5*a*x)[...,None]
@@ -39,6 +39,7 @@ def frame(i,avail=None):
             if not c: return deliver(np.zeros((H,W,3),'u1'),T)
             p=f'{FR}/{s}/{min(c,key=lambda x:abs(x-q)):04d}.exr'
         ex=1.; sun=(W*.52,H*.42)
+        if s=='s00': ex=1-.0*t
         if s=='s1': ex=1+.9*(1-ss(0,.3,t))**2
         if s=='s0': ex=.35+.65*ss(0,.5,t)+.9*ss(10.92,11.27,t)**2
         if s=='s2': ex=ss(-.1,.35,t)
@@ -56,30 +57,30 @@ def frame(i,avail=None):
         if h>0: v=np.abs(yy-HOR); g=(np.exp(-(v/1.6)**2)*1.5+np.exp(-v/9)*.22+np.exp(-v/60)*.035)[...,None]*h*(1-.35*np.clip(np.abs(cxn),0,1.2))[...,None]; o=o+g*np.array([1.,.16,.20])+(np.exp(-(v/1.0)**2)*.5*h)[...,None]
     # the entrance: one line draws itself across the dark, then opens like an eye
     if s=='opn': r=1.35*ss(.02,.74,t)**1.5; o=line(o,0,ss(0,.14,t)*(1+.9*ss(.82,1.0,t)),r)
-    if s=='s0' and t<1.0:
+    if s=='s00' and t<1.0:
         q=ss(0,.95,t); gap=640*(clamp(t/.95)**2.2); y=np.abs(yy-HOR); lens=gap*(1.-.42*np.clip(np.abs(cxn),0,1.3)**2*(1-q)); o=o*np.clip((lens-y)/(1.5+gap*.10),0,1)[...,None]
         o=line(o,lens,1.9*(1-ss(.25,.95,t)),1.35)
     if START['blk']<=T<START['s4']:                       # the lights are out: this line is the whole picture
-        t0=VO['L03']-.05; a=ss(t0,t0+.4,T)*(1-ss(START['s4']-.30,START['s4']-.04,T)); o=word(o,'And the one you are not.',a,size=58,fn='Geist-400',track=-.008,x=W/2,y=420,blur=5*(1-ss(t0,t0+.45,T)))
+        t0=VO['L03']-.05; a=ss(t0,t0+.4,T)*(1-ss(START['s4']-.30,START['s4']-.04,T)); o=word(o,'And the one you are not.',a,size=86,fn='Archivo-disp',track=-.004,x=W/2,y=420,blur=5*(1-ss(t0,t0+.45,T)))
     if s=='s0' and t>8:                                   # the question. The film answers it later, in this same place
         t0=VO['L23']-START['s0']+1.50; a=ss(t0,t0+.3,t); b=ss(t0+.42,t0+.72,t); z=1-ss(10.38,10.66,t)
-        o=word(o,'Am I being',a*z,size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=400,shade=.5,blur=5*(1-a)); o=word(o,'ripped off?',b*z,(1.,.36,.42),size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=500,shade=.5,blur=5*(1-b))
+        o=word(o,'Am I being',a*z,size=132,fn='Archivo-disp',track=-.006,anchor='l',x=170,y=400,shade=.5,blur=5*(1-a)); o=word(o,'ripped off?',b*z,(1.,.36,.42),size=132,fn='Archivo-disp',track=-.006,anchor='l',x=170,y=530,shade=.5,blur=5*(1-b))
     if s=='s8' and t>4.7:
         R=(1.,.30,.36); D=(.62,.60,.70); b=ss(5.2,5.6,t); x=1310          # both prices are in the picture already: only the distance is written
-        o=word(o,'435%',b,R,size=150,fn='Geist-600',track=-.035,anchor='l',x=x-6,y=470,blur=6*(1-b)); o=word(o,'MARKUP',b,R,size=30,fn='GeistMono-500',track=.14,anchor='l',x=x,y=524)
-        o=word(o,'EXAMPLE',b*.8,D,size=24,fn='GeistMono-400',track=.12,anchor='l',x=x,y=576)
+        o=word(o,'76%',b,R,size=216,fn='Archivo-disp',track=-.008,anchor='l',x=x-6,y=470,blur=6*(1-b)); o=word(o,'markup',b,R,size=44,fn='Archivo-600',track=-.005,anchor='l',x=x,y=524)
+        o=word(o,'Real scan, 26 December 2026',b*.9,D,size=25,fn='Archivo-500',track=0,anchor='l',x=x,y=580); o=word(o,'Prices before shipping',b*.9,D,size=25,fn='Archivo-500',track=0,anchor='l',x=x,y=612)
     if s=='s10':
         t0=VO['L12']-START['s10']; a=ss(t0,t0+.4,t); b=ss(t0+.95,t0+1.4,t); z=1-ss(4.95,5.24,t)
-        o=word(o,'The real price.',a*z,size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=400,blur=6*(1-a)); o=word(o,'Before you pay.',b*z,(.72,.62,1.),size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=500,blur=6*(1-b))
+        o=word(o,'The real price.',a*z,size=132,fn='Archivo-disp',track=-.006,anchor='l',x=170,y=400,blur=6*(1-a)); o=word(o,'Before you pay.',b*z,(.72,.62,1.),size=132,fn='Archivo-disp',track=-.006,anchor='l',x=170,y=530,blur=6*(1-b))
     if s=='s11':
         D=(.66,.64,.74); out=1-ss(6.5,6.8,t); a=ss(.35,.7,t)*out; b=ss(.60,.95,t)*out; e=ss(.85,1.2,t)*out      # where the number comes from
-        o=word(o,'EXAMPLE',e*.85,D,size=24,fn='GeistMono-400',track=.12,anchor='l',x=152,y=236)
-        for j,(tx,t0) in enumerate((('Unlimited scans.',4.05),('One payment.',4.45),('No subscription.',4.85))): b=ss(t0,t0+.35,t); o=word(o,tx,b*out,(.93,.91,1.),size=36,fn='Geist-500',track=-.01,anchor='l',x=1325,y=604+j*52,blur=5*(1-b))
+        o=word(o,'$59.99 less $34.00',e*.9,D,size=30,fn='Archivo-500',track=0,anchor='l',x=152,y=236)
+        for j,(tx,t0) in enumerate((('Unlimited scans.',4.05),('One payment.',4.45),('No subscription.',4.85))): b=ss(t0,t0+.35,t); o=word(o,tx,b*out,(.93,.91,1.),size=54,fn='Archivo-disp',track=-.002,anchor='l',x=1325,y=604+j*58,blur=5*(1-b))
     if s=='s9':
         a=ss(1.15,1.7,t); t2=VO['L13a']-START['s9']; t3=VO['L13b']-START['s9']; t4=VO['L17']-START['s9']; q=1-ss(t4-.40,t4-.05,t); b=ss(t2,t2+.4,t)*q; c=ss(t3,t3+.4,t)*q; d=ss(t4,t4+.4,t); u=ss(t4+.45,t4+.95,t)
-        o=word(o,'BustedLab',a,size=66,fn='Geist-600',track=-.025,x=W/2,y=624,blur=5*(1-a))
-        o=word(o,'They built the price.',b*.92,(.80,.78,.88),size=38,fn='Geist-400',track=.004,anchor='r',x=TX_[0]-TX_[1],y=694); o=word(o,'We built the scanner.',c,size=38,fn='Geist-400',track=.004,anchor='l',x=TX_[0]+TX_[1],y=694)
-        o=word(o,'Your first scan is free.',d,size=38,fn='Geist-400',track=.004,x=W/2,y=688,blur=5*(1-d)); o=word(o,'bustedlab.com',u,(.80,.72,1.),size=48,fn='Geist-600',track=-.01,x=W/2,y=752,blur=6*(1-u))
+        o=word(o,'BustedLab',a,size=92,fn='Archivo-disp',track=-.004,x=W/2,y=630,blur=5*(1-a))
+        o=word(o,'They built the price.',b*.92,(.80,.78,.88),size=62,fn='Archivo-disp',track=-.002,anchor='r',x=TX_[0]-TX_[1],y=712); o=word(o,'We built the scanner.',c,size=62,fn='Archivo-disp',track=-.002,anchor='l',x=TX_[0]+TX_[1],y=712)
+        o=word(o,'Your first scan is free.',d,size=62,fn='Archivo-disp',track=-.002,x=W/2,y=704,blur=5*(1-d)); o=word(o,'bustedlab.com',u,(.80,.72,1.),size=62,fn='Archivo-disp',track=-.002,x=W/2,y=776,blur=6*(1-u))
         o=o*(1-ss(9.25,9.72,t))
     return deliver(finish(o,i),T)
 if __name__=='__main__':
