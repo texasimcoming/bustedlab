@@ -763,6 +763,56 @@
       },
       "expectCurrency": "USD",
       "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-astro-enca-3",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://www.encalife.com/products/astronaut-galaxy-star-projector-led-light-nebula-lamp",
+          "currency": "USD",
+          "image": 2
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "encalife.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "astronaut",
+          "spaceman"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "The same listing as dl-astro-enca-2, photographed on plain white: the seated astronaut holding a star, 125 by 85 mm, $59.99."
+    },
+    {
+      "id": "dl-astro-enca-4",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://www.encalife.com/products/astronaut-galaxy-star-projector-led-light-nebula-lamp",
+          "currency": "USD",
+          "image": 4
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "encalife.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "astronaut",
+          "spaceman"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "The same listing as dl-astro-enca-2, photographed on plain white: the seated astronaut holding a star, 125 by 85 mm, $59.99."
     }
   ]
 }

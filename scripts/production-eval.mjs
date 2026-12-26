@@ -209,7 +209,8 @@ async function resolveSource(src) {
   if (src.shopify) {
     const data = await (await get(`${src.shopify.replace(/\/$/, "")}.json`, { accept: "application/json" })).json();
     const product = data?.product;
-    const image = product?.images?.[0]?.src || product?.image?.src;
+    // `image` picks another of the listing's photos, as a shopper who swiped would see.
+    const image = product?.images?.[src.image || 0]?.src || product?.image?.src;
     if (!image) throw new Error(`no product image at ${src.shopify}`);
     return {
       imageUrl: absolute(image, src.shopify), title: product.title, page: src.shopify,

@@ -1,35 +1,25 @@
 {
-  "run": 14,
-  "note": "The astronaut galaxy projector, as four small stores sell it: the product for the introduction film, on the engine now live. Both prices in the film come from here. Hard cap $0.25 all-in.",
+  "run": 15,
+  "note": "The seated astronaut projector on plain-white photos of one listing: does a cheaper identical one have a priced listing? For the introduction film. Hard cap $0.15 all-in.",
   "steps": [
     "photos",
     "scan"
   ],
   "cases": [
-    "dl-astro-enca-1",
-    "dl-astro-enca-2",
-    "dl-astro-fly-1",
-    "dl-astro-fly-2"
+    "dl-astro-enca-3",
+    "dl-astro-enca-4"
   ],
   "plan": [
     [
-      "dl-astro-enca-1",
+      "dl-astro-enca-3",
       "verdict"
     ],
     [
-      "dl-astro-enca-2",
-      "verdict"
-    ],
-    [
-      "dl-astro-fly-1",
-      "verdict"
-    ],
-    [
-      "dl-astro-fly-2",
+      "dl-astro-enca-4",
       "verdict"
     ]
   ],
-  "maxUsd": 0.25,
-  "scanCapUsd": 0.25,
+  "maxUsd": 0.15,
+  "scanCapUsd": 0.15,
   "scanReserveUsd": 0.08
 }
