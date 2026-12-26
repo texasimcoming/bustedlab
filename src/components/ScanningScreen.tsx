@@ -26,6 +26,10 @@ interface Card extends LiveItem { status: Status; why: string; slot: number; ret
 
 const STAGES = ["Read", "Search", "Compare", "Price"] as const;
 const SLOTS = 12;
+/** The twelve places round the photo: the edge of a four by four sheet, [column, row]. No two can touch, whatever their labels say. */
+const SHEET = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1]] as const;
+/** The order they fill in, so a handful of listings still sits evenly round the photo. */
+const FILL = [0, 6, 3, 9, 4, 10, 1, 7, 2, 8, 5, 11];
 
 interface View {
   cards: Card[];
@@ -50,7 +54,7 @@ const START: View = {
 
 const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 
-/** Puts items on the ring: a listing already there keeps its place, a new one takes a free slot or the least useful one. */
+/** Puts items on the sheet: a listing already there keeps its place, a new one takes a free slot or the least useful one. */
 function place(cards: Card[], items: LiveItem[], status: Status): Card[] {
   const next = cards.map(c => {
     const again = items.some(i => i.id === c.id);
@@ -60,7 +64,7 @@ function place(cards: Card[], items: LiveItem[], status: Status): Card[] {
   for (const item of items) {
     if (!item.img || next.some(c => c.id === item.id)) continue;
     const live = next.filter(c => !c.retired);
-    let slot = Array.from({ length: SLOTS }, (_, i) => i).find(i => !live.some(c => c.slot === i));
+    let slot = FILL.find(i => !live.some(c => c.slot === i));
     if (slot === undefined) {
       const out = live.reduce((a, b) => (worth(b) < worth(a) ? b : a), live[0]);
       if (worth(out) >= 2) continue;
@@ -145,7 +149,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
 
   const hasRead = view.stage >= 1;
 
-  // Places every listing on the ring and draws the beams, once a frame.
+  // Places every listing on the sheet and draws the beams, once a frame.
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const at = new Map<string, { x: number; y: number; s: number; o: number; since: number; status: Status }>();
@@ -163,10 +167,9 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
       if (!ctx) return;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      const rx = Math.min(W / 2 - 43, 300), ry = Math.min(H / 2 - 46, 230);
-      // Everything on the ring shrinks together on a small phone.
+      const sheet = Math.min(W, 600), cellW = sheet / 4, cellH = H / 4;
+      // Everything on the sheet shrinks together on a small phone.
       const size = Math.min(1, W / 400, H / 430);
-      const spin = still ? 0 : now * 0.000045;
       const { cards, finished: over } = live.current;
       const winner = over ? [...cards].reverse().find(c => c.status === "same") : undefined;
       const order = new Map<Status, number>();
@@ -174,10 +177,12 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
       for (const card of cards) {
         const node = nodes.current.get(card.id);
         if (!node) continue;
-        const angle = (card.slot / SLOTS) * Math.PI * 2 - Math.PI / 2 + spin;
+        const [col, row] = SHEET[card.slot];
+        // A label hangs under each picture, so the picture sits a little high in its cell.
+        const homeX = cx + (col - 1.5) * cellW, homeY = cy + (row - 1.5) * cellH - 12 * size;
         let p = at.get(card.id);
         if (!p) {
-          p = { x: cx + Math.cos(angle) * rx * 2.1, y: cy + Math.sin(angle) * ry * 1.9, s: 0.3, o: 0, since: now, status: card.status };
+          p = { x: cx + (homeX - cx) * 2.1, y: cy + (homeY - cy) * 1.9, s: 0.3, o: 0, since: now, status: card.status };
           at.set(card.id, p);
         }
         if (p.status !== card.status) { p.status = card.status; p.since = now; }
@@ -186,13 +191,13 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
         const age = now - p.since - nth * 110;
         const judged = card.status === "no" || card.status === "close";
         const away = card.status === "skip" || (judged && age > 2600);
-        let reach = 1, scale = 0.86, opacity = 0.8;
-        if (card.status === "comparing") { reach = 0.95; scale = 1; opacity = 1; }
-        if (card.status === "same") { reach = 0.93; scale = 1.1; opacity = 1; }
+        let reach = 1, scale = 0.9, opacity = 0.8;
+        if (card.status === "comparing") { scale = 1; opacity = 1; }
+        if (card.status === "same") { scale = 1.08; opacity = 1; }
         if (judged && !away) { scale = 0.94; opacity = 1; }
-        if (away) { reach = 1.05; scale = 0.62; opacity = 0.3; }
+        if (away) { scale = 0.62; opacity = 0.3; }
         if (card.retired) { reach = 1.7; scale = 0.3; opacity = 0; }
-        let tx = cx + Math.cos(angle) * rx * reach, ty = cy + Math.sin(angle) * ry * reach;
+        let tx = cx + (homeX - cx) * reach, ty = cy + (homeY - cy) * reach;
         if (winner) {
           if (card.id === winner.id) { tx = cx + Math.min(92, W * 0.24); ty = cy; scale = 2.05; opacity = 1; }
           else { opacity = 0; }
@@ -210,7 +215,10 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
         const fade = judged && age > 0 ? 1 - age / 700 : 1;
         const dx = p.x - cx, dy = p.y - cy, len = Math.hypot(dx, dy) || 1;
         const from = Math.min(0.62, 74 / len);
-        const x0 = cx + dx * from, y0 = cy + dy * from, x1 = cx + dx * (1 - 34 / len), y1 = cy + dy * (1 - 34 / len);
+        // A picture above the photo has its label between the two, so the beam stops short of the words.
+        const reachIn = dy < 0 ? Math.min(((judged ? 66 : 54) * p.s) / Math.max(0.01, -dy / len), (52 * p.s) / Math.max(0.01, Math.abs(dx) / len)) : 34;
+        const stop = 1 - Math.min(len * 0.5, Math.max(34, reachIn)) / len;
+        const x0 = cx + dx * from, y0 = cy + dy * from, x1 = cx + dx * stop, y1 = cy + dy * stop;
         const line = ctx.createLinearGradient(x0, y0, x1, y1);
         line.addColorStop(0, `rgba(${colour},0)`);
         line.addColorStop(1, `rgba(${colour},${0.75 * fade})`);

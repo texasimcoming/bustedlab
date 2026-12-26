@@ -72,20 +72,19 @@ export const CLASSIFICATION_RULES = [
     label: "BUSTED",
     tone: "red" as const,
     rule:
-      `Gap of $${THRESHOLDS.BUSTED_SAVINGS} or more at ${THRESHOLDS.MIN_MARKUP_FOR_DOLLAR_RULE}%+ over market, ` +
-      `or ${THRESHOLDS.BUSTED_MARKUP}%+ over market with a gap of $${THRESHOLDS.BUSTED_MARKUP_SAVINGS} or more.`,
+      `At least ${THRESHOLDS.MIN_MARKUP_FOR_DOLLAR_RULE}% and $${THRESHOLDS.BUSTED_SAVINGS} more than it sells for elsewhere. ` +
+      `Or ${THRESHOLDS.BUSTED_MARKUP / 100 + 1} times the price, when that is at least $${THRESHOLDS.BUSTED_MARKUP_SAVINGS} more.`,
   },
   {
     label: "OVERPRICED",
     tone: "yellow" as const,
-    rule: "Priced above market, short of both BUSTED thresholds. Real gap, ordinary scale.",
+    rule: "More than it sells for elsewhere, but not by enough to be busted.",
   },
   {
     label: "FAIR PRICE",
     tone: "green" as const,
     rule:
-      `Under ${THRESHOLDS.FAIR_MARKUP}% over market and under $${THRESHOLDS.FAIR_SAVINGS} of gap. ` +
-      "Both small. Genuinely fair.",
+      `Less than ${THRESHOLDS.FAIR_MARKUP}% and less than $${THRESHOLDS.FAIR_SAVINGS} more than it sells for elsewhere.`,
   },
   {
     label: "NO CONFIRMED MATCH",

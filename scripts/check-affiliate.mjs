@@ -76,10 +76,10 @@ section("COMMISSION CANNOT CHOOSE THE LISTING");
 section("THE DISCLOSURE IS ON EVERY RESULT");
 {
   const page = readFileSync(new URL("../src/components/ResultsPage.tsx", import.meta.url), "utf8");
-  const at = page.indexOf("Affiliate Disclosure:");
+  const at = page.indexOf("Affiliate links:");
   // The box the disclosure sits in, and what comes right before it: a
   // conditional would end in "(" (an "&& (" or "? (" opening it).
-  const box = page.lastIndexOf("<div", page.lastIndexOf("Market Analysis Disclaimer:", at));
+  const box = page.lastIndexOf("<div", page.lastIndexOf("About these prices:", at));
   const lead = page.slice(0, box).trimEnd();
   check("the results page carries the affiliate disclosure", at > 0 && box > 0);
   check("and not behind any condition: its box opens straight after the closed result branches", !/\($/.test(lead) && /(\)\}|<\/div>)$/.test(lead), lead.slice(-120));

@@ -31,7 +31,7 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
       }}>
         <header style={{ position: "relative", width: "100%", maxWidth: "640px", margin: "0 auto", paddingTop: "18px" }}>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load on purpose: the layout that client navigation would reuse is what failed */}
-          <a href="/" style={{ color: "#f5f3ff", textDecoration: "none", fontWeight: 760, fontSize: "17px", letterSpacing: "-0.03em" }}>BustedLab</a>
+          <a href="/" style={{ color: "#f5f3ff", textDecoration: "none", fontWeight: 760, fontSize: "17px", letterSpacing: 0 }}>BustedLab</a>
         </header>
         <main style={{
           position: "relative", flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
@@ -45,7 +45,7 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
             <span style={{ fontSize: "40px", fontWeight: 900, color: "#ffffff" }}>ERR</span>
           </div>
           <div style={{ fontSize: "15px", fontWeight: 650, color: "#cfc0ff", marginBottom: "12px" }}>Signal lost</div>
-          <h1 style={{ fontSize: "32px", fontWeight: 760, letterSpacing: "-0.04em", lineHeight: 1.08, margin: "0 0 12px", textWrap: "balance" }}>Something broke on our side</h1>
+          <h1 style={{ fontSize: "32px", fontWeight: 760, lineHeight: 1.15, margin: "0 0 12px", textWrap: "balance" }}>Something broke on our side</h1>
           <p style={{ color: "rgba(245,243,255,0.72)", fontSize: "15px", lineHeight: 1.6, margin: "0 0 24px" }}>
             Not you, and nothing you did is lost. Try again in a moment.
           </p>

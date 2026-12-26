@@ -12,9 +12,9 @@ import {
 /**
  * The mute control.
  *
- * Present in the nav on every screen, which is the whole justification for the
- * tone defaulting on: nobody has to discover a settings panel to turn it off,
- * and the off switch is visible before the first scan rather than after it.
+ * In the bar of a wide screen, in the menu on a phone, and always beside the
+ * verdict itself, which is the one place the tone plays: nobody has to look
+ * for a settings panel to turn it off.
  *
  * Four bars lit is audio armed; one bar struck through is muted. The bars
  * alone read as a phone's signal strength, so the state is also written out:
@@ -26,7 +26,7 @@ export default function SoundToggle() {
   if (state === "unknown" || state === "unsupported") {
     // Reserve the footprint so the nav does not reflow when the real state
     // lands after hydration, and render nothing where Web Audio is absent.
-    return <div style={{ width: "80px", height: "24px" }} aria-hidden="true" />;
+    return <div style={{ width: "76px", height: "44px" }} aria-hidden="true" />;
   }
 
   const enabled = state === "on";
@@ -45,47 +45,20 @@ export default function SoundToggle() {
         border: "none",
         cursor: "pointer",
         padding: "10px 8px",
-        margin: "-6px -4px",
+        margin: "0 -8px",
         display: "flex",
         alignItems: "center",
         gap: "6px",
-        minHeight: "36px",
+        minHeight: "44px",
         transition: "opacity 0.18s ease",
         opacity: enabled ? 1 : 0.75,
       }}
     >
-      <span style={{ position: "relative", display: "flex", alignItems: "flex-end", gap: "1.5px", height: "12px" }}>
-        {[0, 1, 2, 3].map(i => (
-          <span
-            key={i}
-            style={{
-              display: "block",
-              width: "2.5px",
-              height: `${4 + i * 2.5}px`,
-              borderRadius: "1px",
-              background: enabled || i === 0 ? color : "rgba(245,243,255,0.12)",
-              transition: "background 0.18s ease",
-            }}
-          />
-        ))}
-        {!enabled && (
-          <span
-            style={{
-              position: "absolute",
-              left: "-2px",
-              right: "-2px",
-              top: "5px",
-              height: "1.5px",
-              background: "var(--text-3)",
-              transform: "rotate(-34deg)",
-              pointerEvents: "none",
-            }}
-          />
-        )}
-      </span>
-      {/* The bars alone read as a phone's signal strength. The word says
-          what the control is. */}
-      <span style={{ fontSize: "12px", color: enabled ? "var(--text-2)" : "var(--text-3)", whiteSpace: "nowrap", lineHeight: 1 }}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z" fill={color} />
+        {enabled ? <path d="M16.5 9a4.2 4.2 0 0 1 0 6M19.2 6.4a8 8 0 0 1 0 11.2" /> : <path d="M17 9.5l5 5M22 9.5l-5 5" />}
+      </svg>
+      <span className="sound-word" style={{ fontSize: "13.5px", color: enabled ? "var(--text-2)" : "var(--text-3)", whiteSpace: "nowrap", lineHeight: 1 }}>
         {enabled ? "Sound on" : "Sound off"}
       </span>
     </button>

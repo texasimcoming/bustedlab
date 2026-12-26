@@ -95,6 +95,10 @@ function clampTitle(title: string, compact: boolean): string {
   return clean.slice(0, max - 1).replace(/[\s,;:|-]+$/, "") + "\u2026";
 }
 
+/** The two facts share one line, so their size follows how long they are. */
+const pairSize = (compact: boolean, ...facts: string[]) =>
+  `min(${compact ? 29 : 39}px, calc((100cqw - ${compact ? 36 : 48}px) / ${(facts.join("").length * 0.42 + 0.7).toFixed(2)}))`;
+
 const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function VerdictCard({ data, animate = true, compact = false, finish = "color", cardRef, sound = false }: Props) {
@@ -158,6 +162,8 @@ export default function VerdictCard({ data, animate = true, compact = false, fin
   const black = finish === "black" && !isUnresolved;
   const ink = black ? "#ffffff" : cfg.ink;
   const hair = ink === INK ? "rgba(11,10,16,0.24)" : "rgba(255,255,255,0.34)";
+  const markup = `${data.markup > 9999 ? "9999+" : data.markup.toLocaleString("en-US")}% markup`;
+  const apart = data.verdict === "FAIR" ? `${usd(data.savings)} apart` : `Save ${usd(data.savings)}`;
   const show = (delay: number): React.CSSProperties => ({ opacity: cut ? 1 : 0, transition: `opacity 0.25s ease ${delay}s` });
 
   return (
@@ -198,15 +204,15 @@ export default function VerdictCard({ data, animate = true, compact = false, fin
             }}>{cfg.label}</div>
 
             {isUnresolved ? (
-              <div style={{ fontSize: compact ? "15px" : "17px", lineHeight: "1.5", marginTop: "10px", paddingBottom: "18px" }}>
-                Couldn&apos;t verify this one. Try a clearer screenshot or a direct product link.
+              <div style={{ fontSize: compact ? "15px" : "17px", lineHeight: "1.5", marginTop: "10px", paddingBottom: "18px", textWrap: "balance" }}>
+                We could not prove what this is, so we show no price.
               </div>
             ) : (
               <>
                 {isVerdict && (
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: compact ? "8px" : "12px", fontSize: compact ? "29px" : "39px", fontFamily: "var(--font-display), sans-serif", fontWeight: 900, letterSpacing: "-0.005em", lineHeight: "1.1", ...show(0.45) }}>
-                    <div>{data.markup > 9999 ? "9999+" : data.markup.toLocaleString("en-US")}% markup</div>
-                    <div>{data.verdict === "FAIR" ? `${usd(data.savings)} apart` : `Save ${usd(data.savings)}`}</div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: compact ? "8px" : "12px", fontSize: pairSize(compact, markup, apart), whiteSpace: "nowrap", fontFamily: "var(--font-display), sans-serif", fontWeight: 900, letterSpacing: "-0.005em", lineHeight: "1.1", ...show(0.45) }}>
+                    <div>{markup}</div>
+                    <div>{apart}</div>
                   </div>
                 )}
                 <div style={{ fontSize: compact ? "15px" : "17px", fontWeight: 500, lineHeight: "1.42", marginTop: compact ? "8px" : "10px", ...show(0.5) }}>
@@ -230,7 +236,7 @@ export default function VerdictCard({ data, animate = true, compact = false, fin
                 {/* The brand mark itself, same-origin so the saved image carries it. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/logo-120.webp" alt="" width={26} height={26} style={{ display: "block", width: "26px", height: "26px", borderRadius: "7px" }} />
-                <div style={{ fontSize: compact ? "20px" : "23px", fontFamily: "var(--font-display), sans-serif", fontWeight: 900, letterSpacing: "0", lineHeight: "26px" }}>bustedlab.com</div>
+                <div style={{ fontSize: compact ? "min(20px, 5.6cqw)" : "23px", fontFamily: "var(--font-display), sans-serif", fontWeight: 900, letterSpacing: "0", lineHeight: "26px" }}>bustedlab.com</div>
               </div>
               {/* The results page pins its moment in a state initialiser, which
                   runs once on the server and once on the client and can

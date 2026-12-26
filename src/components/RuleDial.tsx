@@ -70,9 +70,9 @@ export default function RuleDial() {
   const take = () => { touched.current = true; };
 
   return (
-    <section className="band rulebook reveal" style={{ "--tone": toneOf(name) } as React.CSSProperties}>
+    <section id="rules" className="band rulebook reveal" style={{ "--tone": toneOf(name) } as React.CSSProperties}>
       <h2 className="h-big">The rules are public</h2>
-      <p className="lede">Every verdict is produced by these thresholds and nothing else. No shop can pay to move one.</p>
+      <p className="lede">Drag the price and watch the verdict change. These rules decide every scan, and no shop can pay to move one.</p>
 
       <div className="dial" ref={rootRef}>
         <p className="dial-say">Say it sells for ${SOURCE} elsewhere.<br />They ask <b className="tnum">${ask.toFixed(2)}</b></p>
@@ -85,7 +85,7 @@ export default function RuleDial() {
           onChange={e => { take(); setAsk(Number(e.target.value)); }}
         />
         <p className="dial-math tnum" aria-hidden="true">
-          <span>{result.markup}% over</span><span>${result.savings.toFixed(2)} gap</span>
+          <span>{result.markup}% more</span><span>${result.savings.toFixed(2)} more</span>
         </p>
       </div>
 

@@ -155,7 +155,7 @@ function NotifyCapture() {
         <p style={{
           fontSize: "13px", color: "var(--green)",
         }}>
-          Logged. You will hear from us when the index expands.
+          Done. We will write when there is something new.
         </p>
       </div>
     );
@@ -163,10 +163,10 @@ function NotifyCapture() {
 
   return (
     <div style={{ marginTop: "14px", paddingTop: "14px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-      <p style={{
+      <p style={{ textWrap: "balance",
         fontSize: "13px", color: "var(--text-2)", marginBottom: "8px",
       }}>
-        Not ready? Get notified as the index grows
+        Not today? Leave your email and we will tell you what is new.
       </p>
       <form onSubmit={submit} style={{ display: "flex", gap: "6px" }}>
         <input
@@ -191,8 +191,8 @@ function NotifyCapture() {
           {state === "sending" ? "..." : "Notify"}
         </button>
       </form>
-      <p style={{
-        fontSize: "11px", color: "var(--text-3)", marginTop: "7px",
+      <p style={{ textWrap: "balance",
+        fontSize: "12.5px", color: "var(--text-3)", marginTop: "7px",
         lineHeight: "1.5",
       }}>
         {state === "failed" ? "That did not save. Check the address and try again." : "Product updates only. No sharing, no selling, unsubscribe any time."}

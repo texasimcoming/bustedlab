@@ -27,7 +27,8 @@ import StickyBar from "@/components/StickyBar";
 import HeroScan from "@/components/HeroScan";
 import IntroFilm from "@/components/IntroFilm";
 import PriceTower from "@/components/PriceTower";
-import SoundToggle from "@/components/SoundToggle";
+import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import Leaderboards from "@/components/Leaderboards";
 import { fetchLive } from "@/lib/live-client";
 import type { Shot } from "@/components/ShopCamera";
@@ -585,13 +586,13 @@ export default function Home() {
       }
       if (res.status === 413) {
         setState("landing");
-        setScanNotice("That image is too large. Under 12MB.");
+        setScanNotice("That picture is too large. Use one under 12 MB, or take a screenshot of it.");
         return;
       }
       if (res.status === 503) {
         // Daily uncached-scan ceiling reached
         setState("landing");
-        setAuthMessage("Capacity reached for today. Unlimited access scans immediately.");
+        setAuthMessage("Today's free scans are used up for everyone. They are back at midnight UTC, and unlimited access works now.");
         openPaywall("capacity");
         return;
       }
@@ -791,43 +792,14 @@ export default function Home() {
         else startScan();
       }} hasFile={!!preview || !!urlInput.trim()} onUpgrade={() => openPaywall("wall")} />
 
-      {/* One light, above the headline. Painted once, scrolls with the page. */}
-
       {/* Nav */}
-      <nav className="site-nav">
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo-120.webp"
-            alt="BustedLab"
-            width={36}
-            height={36}
-            className="brand-mark"
-            style={{ borderRadius: "9px", display: "block", objectFit: "cover" }}
-          />
-          <span className="brand-wordmark nav-wordmark">BustedLab</span>
-        </div>
-        <div className="nav-links">
-          <a href="#film">The film</a>
-          <a href="#how">How it works</a>
-          <a href="/the-index">The Index</a>
-          <a href="#price">$4.99</a>
-        </div>
-        <div className="nav-right-group" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          {/* Desktop only - the same live count moves to the hero anchor
-              on mobile instead of duplicating here. */}
-          <div className="nav-scan-count live-count">
-            <span className="live-dot animate-pulse" />
-            <span className="tnum">{totalScans.toLocaleString("en-US")} scanned</span>
-          </div>
-          <div className="nav-sound-toggle"><SoundToggle /></div>
-          {userStatus.isPaid ? (
-            <span className="pill-unlimited">Unlimited</span>
-          ) : (
-            <button onClick={openLogin} className="btn-ghost" style={{ borderRadius: "10px", padding: "10px 14px", fontSize: "13px", fontWeight: 550 }}>Sign in</button>
-          )}
-        </div>
-      </nav>
+      <SiteNav
+        onScan={startScan}
+        count={`${totalScans.toLocaleString("en-US")} scanned`}
+        account={userStatus.isPaid
+          ? <span className="pill-unlimited">Unlimited</span>
+          : <button type="button" onClick={openLogin} className="nav-text">Sign in</button>}
+      />
 
       {/* Auth messages */}
       {authMessage && (
@@ -979,16 +951,29 @@ export default function Home() {
       {/* ═══ HOW IT WORKS ═══
           The hero already says what to do. This says what comes back, with the
           thing itself where the noun would be. */}
-      <section className="band how reveal" id="how" aria-label="How it works">
-        <p className="how-line">
-          <span>Price in the shot? <i className="how-chip how-want">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/film/chip-want.webp" alt="" width={132} height={88} loading="lazy" decoding="async" />
-          </i> You get a verdict.</span>{" "}
-          <span>Price on the shelf? Type it in. <i className="how-chip how-tag tnum" aria-hidden="true">$59.99</i></span>{" "}
-          <span>No price at all? You get the closest match and its cheapest link.</span>{" "}
-          <span>Busted? Hold the proof up to the seller, or send it to the friend who is about to buy.</span>
-        </p>
+      <section className="band reveal" id="how">
+        <h2 className="h-big">How it works</h2>
+        <dl className="how">
+          <div>
+            <dt>A price in your screenshot? <span className="how-want">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/film/chip-want.webp" alt="" width={132} height={88} loading="lazy" decoding="async" />
+            </span></dt>
+            <dd>We tell you if it is fair, overpriced or busted.</dd>
+          </div>
+          <div>
+            <dt>In a shop? <span className="how-tag tnum" aria-hidden="true">$59.99</span></dt>
+            <dd>Point the camera at it, then type what they ask.</dd>
+          </div>
+          <div>
+            <dt>No price at all?</dt>
+            <dd>You get the closest match we can find, and its cheapest link.</dd>
+          </div>
+          <div>
+            <dt>Busted?</dt>
+            <dd>Show the seller the proof, or send it to the friend about to buy.</dd>
+          </div>
+        </dl>
       </section>
 
       {/* ═══ THE TOWER ═══ */}
@@ -1029,7 +1014,7 @@ export default function Home() {
 
       {/* ═══ REACTIONS ═══ */}
       <section className="band reveal">
-        <h2 className="h-big">What it sounds like when the math lands</h2>
+        <h2 className="h-big">What it feels like to find out</h2>
         <div className="quotes">
           {REACTIONS.quotes.map(r => (
             <figure key={r.name} className="quote">
@@ -1088,27 +1073,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="site-footer">
-        <div style={{ marginBottom: "8px" }}>
-          <div style={{ fontWeight: 700, fontSize: "13px", color: "var(--text-2)", marginBottom: "4px", letterSpacing: "-0.01em" }}>BustedLab</div>
-          <div className="balance" style={{ color: "var(--text-3)", fontSize: "12px" }}>The price was always real. Now you can see it.</div>
-        </div>
-        <div style={{ display: "flex", justifyContent: "center", gap: "4px 8px", flexWrap: "wrap" }}>
-          {[
-            { label: "The Index", href: "/the-index" },
-            { label: "Terms", href: "/terms" },
-            { label: "Privacy", href: "/privacy" },
-            { label: "DMCA", href: "/dmca" },
-          ].map(link => (
-            <a key={link.href} href={link.href} className="footer-link">
-              {link.label}
-            </a>
-          ))}
-        </div>
-        <p style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "12px", lineHeight: "1.6", maxWidth: "560px", marginLeft: "auto", marginRight: "auto" }}>
-          All markup data represents editorial analysis of publicly available listings for similar products. Results are market intelligence, not verified facts about specific products.
-        </p>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

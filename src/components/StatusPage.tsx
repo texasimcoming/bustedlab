@@ -1,4 +1,4 @@
-import BrandHomeLink from "@/components/BrandHomeLink";
+import { Brand } from "@/components/SiteNav";
 
 /**
  * The frame for every one-message page: not found, a broken page, signing
@@ -21,7 +21,7 @@ export default function StatusPage({
   return (
     <main className="status-page">
       <div className="page-light" aria-hidden="true" />
-      <header className="status-head"><BrandHomeLink /></header>
+      <header className="status-head"><Brand /></header>
       <div className="status-body">
         {readout && (
           <div className="status-reticle" aria-hidden="true">

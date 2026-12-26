@@ -69,7 +69,7 @@ export default function WhatWeCatch() {
   return (
     <section className="band reveal">
       <h2 className="h-big">What we catch</h2>
-      <p className="lede">Eight {real ? "scans" : "examples"} on one scale. The green is what each one sells for elsewhere.</p>
+      <p className="lede">Eight {real ? "scans" : "examples"}. The whole bar is the price asked. The green is what the same thing sells for elsewhere.</p>
       <ol className="sky" ref={rootRef} data-cut={cut || undefined}>
         {pillars.map(p => {
           const inside = (
@@ -83,7 +83,7 @@ export default function WhatWeCatch() {
                   <b className="sky-gap tnum">{money(p.ask - p.source)}<small>extra</small></b>
                 </span>
               </span>
-              <span className="sky-asked tnum"><s>{p.asked}</s></span>
+              <span className="sky-asked tnum"><s>{/^\S+/.exec(p.asked)?.[0]}</s>{p.asked.replace(/^\S+/, "")}</span>
               <span className="sky-src tnum">{p.real}</span>
             </>
           );

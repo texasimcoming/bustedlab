@@ -41,7 +41,7 @@ export default function StickyBar({
             }} />
           ))}
         </div>
-        <span style={{ fontSize: "11px", color: "var(--text-3)" }}>
+        <span style={{ fontSize: "12.5px", color: "var(--text-3)" }}>
           {remaining > 0 ? `${remaining} free scan${remaining !== 1 ? "s" : ""} left today` : "Free scans used"}
         </span>
       </div>

@@ -242,8 +242,9 @@ function betterDelivery(asking: OfferFacts | undefined, found: OfferFacts | unde
   return sides.length === 0 ? null : ahead.length === 0 ? "same" : ahead.length === 1 ? ahead[0] : "mixed";
 }
 
-function deliveryText(f: OfferFacts | undefined): string {
-  const fee = f?.deliveryFee === undefined ? "" : f.deliveryFee === 0 ? "Free" : `$${f.deliveryFee.toFixed(2)}`;
+/** The found price is a landed one, so its fee is already in it; the asking price is the shop's own tag, so its fee comes on top. */
+function deliveryText(f: OfferFacts | undefined, feeIs: "included" | "extra"): string {
+  const fee = f?.deliveryFee === undefined ? "" : f.deliveryFee === 0 ? "Free" : `$${f.deliveryFee.toFixed(2)} ${feeIs}`;
   const time = f?.deliveryDays ? daysText(f.deliveryDays) : "";
   return [fee, time].filter(Boolean).join(", ") || UNSTATED;
 }
@@ -254,7 +255,7 @@ export function compareOffers(asking: OfferFacts | undefined, found: OfferFacts 
   const reviews = (f: OfferFacts | undefined) => (f?.rating === undefined ? UNSTATED : `${f.rating.toFixed(1)} of 5${f.reviews ? ` (${f.reviews.toLocaleString("en-US")})` : ""}`);
   const rows: OfferRow[] = [
     {
-      what: "Delivery", asking: deliveryText(asking), found: deliveryText(found),
+      what: "Delivery", asking: deliveryText(asking, "extra"), found: deliveryText(found, "included"),
       better: betterDelivery(asking, found),
     },
     { what: "Returns", asking: returns(asking), found: returns(found), better: pickBetter(asking?.returnDays, found?.returnDays, true) },

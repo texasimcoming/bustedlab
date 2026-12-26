@@ -203,7 +203,7 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
           <div style={{ fontSize: "12px", fontWeight: "600", color: "var(--text)", lineHeight: "1.3" }}>
             {finding.headline}
           </div>
-          <div style={{ fontSize: "11px", color: "var(--text-3)", marginTop: "1px" }}>
+          <div style={{ fontSize: "12.5px", color: "var(--text-3)", marginTop: "1px" }}>
             {finding.detail}
           </div>
         </div>
@@ -231,7 +231,7 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
         <div style={{ fontSize: "12px", fontWeight: "600", color: "var(--text)", lineHeight: "1.3" }}>
           {current.name} from {current.city}
         </div>
-        <div style={{ fontSize: "11px", color: "var(--text-3)", marginTop: "1px" }}>
+        <div style={{ fontSize: "12.5px", color: "var(--text-3)", marginTop: "1px" }}>
           {current.action}
         </div>
       </div>

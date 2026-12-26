@@ -2,6 +2,7 @@
 
 import { useState, Suspense } from "react";
 import Link from "next/link";
+import { Brand } from "@/components/SiteNav";
 
 function LoginInner() {
   const [email, setEmail] = useState("");
@@ -47,12 +48,8 @@ function LoginInner() {
           {/* The same mark as every other page. This one used to draw its
               own magnifier glyph, so the one page that asks for an email
               address was the one page wearing a different logo. */}
-          <Link href="/" aria-label="BustedLab home" style={{ display: "inline-flex", alignItems: "center", gap: "10px", marginBottom: "8px", textDecoration: "none" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-120.webp" alt="" width={36} height={36} style={{ borderRadius: "9px", display: "block", objectFit: "cover" }} />
-            <span className="brand-wordmark" style={{ fontSize: "21px", color: "var(--text)" }}>BustedLab</span>
-          </Link>
-          <p style={{ fontSize: "14px", color: "var(--text-2)", lineHeight: "1.5" }}>
+          <Brand className="brand-center" />
+          <p style={{ fontSize: "15px", color: "var(--text-2)", lineHeight: "1.5" }}>
             Sign in to access your unlimited scans
           </p>
         </div>
@@ -70,12 +67,12 @@ function LoginInner() {
                 ✓
               </div>
               <h2 style={{
-                fontSize: "22px", fontWeight: "750", letterSpacing: "-0.03em", marginBottom: "8px",
+                fontFamily: "var(--font-display), sans-serif", fontSize: "34px", fontWeight: "900", lineHeight: "1", marginBottom: "14px",
               }}>Check your inbox</h2>
               <p style={{ color: "var(--text-2)", fontSize: "14px", lineHeight: "1.6" }}>
                 If <strong style={{ color: "var(--text)" }}>{email}</strong> has access, a sign-in link is on its way. Tap it to get in.
               </p>
-              <p style={{ color: "var(--text-3)", fontSize: "12px", marginTop: "16px" }}>
+              <p style={{ color: "var(--text-3)", fontSize: "13px", marginTop: "20px" }}>
                 Expires in 15 minutes. Check spam if it does not arrive.
               </p>
             </div>
@@ -119,8 +116,8 @@ function LoginInner() {
         </div>
 
         <p style={{
-          textAlign: "center", fontSize: "12px",
-          color: "var(--text-3)", marginTop: "20px", lineHeight: "1.6",
+          textAlign: "center", fontSize: "13px",
+          color: "var(--text-3)", marginTop: "24px", lineHeight: "1.6",
         }}>
           Only paid users can sign in.{" "}
           <Link href="/" style={{ color: "var(--accent-bright)", textDecoration: "none", display: "inline-block", padding: "10px 2px", margin: "-10px 0" }}>
@@ -129,8 +126,8 @@ function LoginInner() {
         </p>
 
         <p style={{
-          textAlign: "center", fontSize: "12px",
-          color: "var(--text-3)", marginTop: "4px",
+          textAlign: "center", fontSize: "13px",
+          color: "var(--text-3)", marginTop: "14px",
         }}>
           <Link href="/terms" style={{ color: "var(--text-2)", textDecoration: "none", display: "inline-block", padding: "12px 10px" }}>Terms</Link>
           &middot;

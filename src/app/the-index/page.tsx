@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import { unstable_cache } from "next/cache";
 import { getIndexEntries, getRecordsSince, countByCategory, CATEGORIES, type IndexEntry } from "@/lib/redis";
 import { VERDICT_COLOR, VERDICT_LABEL } from "@/lib/scan-record-view";
@@ -76,54 +78,17 @@ type Props = { searchParams: Promise<{ category?: string }> };
 function Row({ entry, rank }: { entry: IndexEntry; rank: number }) {
   const color = VERDICT_COLOR[entry.verdict];
   return (
-    <Link
-      href={`/scan/${entry.id}`}
-      className="card panel"
-      style={{
-        display: "flex", alignItems: "center", gap: "12px",
-        padding: "14px 15px", borderRadius: "14px", textDecoration: "none",
-      }}
-    >
-      <div style={{
-        fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-        color: "var(--text-3)", width: "22px", flexShrink: 0, textAlign: "right",
-      }}>
-        {rank}
-      </div>
-
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{
-          fontSize: "13px", color: "var(--text)", lineHeight: "1.4", marginBottom: "4px",
-          overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis",
-        }}>
-          {entry.title}
-        </div>
-        <div style={{
-          display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap",
-          fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-          color: "var(--text-3)", letterSpacing: "0.5px",
-        }}>
+    <Link href={`/scan/${entry.id}`} className="row">
+      <span className="row-n">{rank}</span>
+      <span className="row-t">
+        {entry.title}
+        <small>
           <span style={{ color }}>{VERDICT_LABEL[entry.verdict]}</span>
-          <span>{entry.category}</span>
-          <span>${entry.wholesalePrice.toFixed(2)} vs ${entry.retailPrice.toFixed(2)}</span>
-          {entry.scanCount > 1 && <span>scanned {entry.scanCount}x</span>}
-        </div>
-      </div>
-
-      <div style={{ textAlign: "right", flexShrink: 0 }}>
-        <div style={{
-          fontFamily: "var(--font-display), sans-serif", fontSize: "17px", fontWeight: "800",
-          color, letterSpacing: "-0.5px", lineHeight: "1.15",
-        }}>
-          {entry.markup.toLocaleString()}%
-        </div>
-        <div style={{
-          fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-          color: "var(--text-3)", marginTop: "2px",
-        }}>
-          ${entry.savings.toFixed(2)}
-        </div>
-      </div>
+          <span className="tnum">${entry.retailPrice.toFixed(2)} asked, ${entry.wholesalePrice.toFixed(2)} elsewhere</span>
+          {entry.scanCount > 1 && <span>scanned {entry.scanCount} times</span>}
+        </small>
+      </span>
+      <span className="row-v" style={{ color }}>{entry.markup.toLocaleString("en-US")}%<small>markup</small></span>
     </Link>
   );
 }
@@ -143,25 +108,11 @@ export default async function IndexPage({ searchParams }: Props) {
   return (
     <main style={{ position: "relative", zIndex: 1, minHeight: "100vh", fontFamily: "var(--font-sans), sans-serif" }}>
       <div className="page-light" aria-hidden="true" />
-      <nav className="site-nav">
-        <Link href="/" style={{ display: "flex", alignItems: "center", gap: "9px", textDecoration: "none" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-120.webp" alt="" width={36} height={36} style={{ borderRadius: "9px", display: "block", objectFit: "cover" }} />
-          <span className="brand-wordmark" style={{ color: "var(--text)" }}>BustedLab</span>
-        </Link>
-        {/* No sound toggle here: the verdict tone only ever plays on a scan
-            result, so the control did nothing on this page and crowded the
-            one action it has. Same nav as a shared verdict page. */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <Link href="/" className="btn-primary" style={{
-            borderRadius: "12px", padding: "11px 16px", fontSize: "14px", textDecoration: "none", whiteSpace: "nowrap",
-          }}>
-            Scan a product
-          </Link>
-        </div>
-      </nav>
+      <SiteNav here="index">
+        <Link href="/" className="btn-primary nav-scan">Scan a product</Link>
+      </SiteNav>
 
-      <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 20px 70px", position: "relative", zIndex: 2 }}>
+      <div className="page">
         <div className="label">
           The Index, last {WINDOW_DAYS} days
         </div>
@@ -169,67 +120,42 @@ export default async function IndexPage({ searchParams }: Props) {
         <h1 className="balance" style={{
           fontFamily: "var(--font-display), sans-serif", fontSize: "clamp(42px,11vw,72px)",
           fontWeight: "900", letterSpacing: "-0.008em", lineHeight: "0.96",
-          color: "var(--text)", marginBottom: "12px",
+          color: "var(--text)", marginBottom: "18px",
         }}>
           Everything we have caught
         </h1>
 
-        <p style={{ fontSize: "14.5px", color: "var(--text-2)", lineHeight: "1.65", marginBottom: "20px" }}>
+        <p style={{ fontSize: "17px", color: "var(--text-2)", lineHeight: "1.55", marginBottom: "28px", maxWidth: "46ch" }}>
           {total > 0
-            ? `${total.toLocaleString()} measurements in the last ${WINDOW_DAYS} days, ranked by how far the asking price sits above the market. Every row links to the record behind it.`
-            : `Measurements appear here the moment they are made. Nothing on this page is seeded, estimated or illustrative, so it stays empty until the scans are real.`}
+            ? `${total.toLocaleString()} scan${total === 1 ? "" : "s"} in the last ${WINDOW_DAYS} days, highest markup first. Open any row to see the proof.`
+            : `Every scan with a verdict lands here. Nothing on this page is made up, so it stays empty until there is one.`}
         </p>
 
         {available.length > 0 && (
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "18px" }}>
-            <Link
-              href="/the-index"
-              className="panel"
-              style={{
-                borderRadius: "999px", padding: "9px 14px", textDecoration: "none",
-                fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-                letterSpacing: "0.6px",
-                color: !category ? "var(--accent-bright)" : "var(--text-3)",
-                borderColor: !category ? "var(--accent-2)" : "var(--border-mid)",
-              }}
-            >
-              All {total}
-            </Link>
+          <div className="chips" style={{ marginBottom: "24px" }}>
+            <Link href="/the-index" className="chip" data-on={!category || undefined}>All {total}</Link>
             {available.map(c => (
-              <Link
-                key={c}
-                href={`/the-index?category=${c}`}
-                className="panel"
-                style={{
-                  borderRadius: "999px", padding: "9px 14px", textDecoration: "none",
-                  fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-                  letterSpacing: "0.6px",
-                  color: category === c ? "var(--accent-bright)" : "var(--text-3)",
-                  borderColor: category === c ? "var(--accent-2)" : "var(--border-mid)",
-                }}
-              >
-                {c} {counts[c]}
-              </Link>
+              <Link key={c} href={`/the-index?category=${c}`} className="chip" data-on={category === c || undefined}>{c} {counts[c]}</Link>
             ))}
           </div>
         )}
 
         {entries.length > 0 ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          <div className="rows">
             {entries.map((e, i) => <Row key={e.id} entry={e} rank={i + 1} />)}
           </div>
         ) : (
           <div className="card" style={{ borderRadius: "18px", padding: "34px 24px", textAlign: "center" }}>
             <div style={{
-              fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-              color: "var(--text-3)", marginBottom: "10px",
+              fontFamily: "var(--font-display), sans-serif", fontWeight: 900, fontSize: "28px", lineHeight: 1,
+              color: "var(--text)", marginBottom: "12px",
             }}>
-              No records yet
+              Nothing here yet
             </div>
-            <p style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: "1.6", marginBottom: "18px" }}>
+            <p style={{ fontSize: "15px", color: "var(--text-2)", lineHeight: "1.5", marginBottom: "24px" }}>
               {category
-                ? "Nothing measured in this category yet."
-                : "The index fills itself. Every confirmed verdict lands here automatically."}
+                ? "No scans in this category yet."
+                : "The first confirmed verdict will open the list."}
             </p>
             <Link href="/" className="btn-primary" style={{
               display: "inline-block", padding: "13px 28px", borderRadius: "14px",
@@ -242,32 +168,33 @@ export default async function IndexPage({ searchParams }: Props) {
 
         {/* An empty index already asks for the first scan above; it does not ask twice. */}
         {entries.length > 0 && (
-          <div className="offer-card" style={{ marginTop: "26px", borderRadius: "20px", padding: "26px 20px 24px" }}>
+          <div className="offer-card" style={{ marginTop: "48px", borderRadius: "20px", padding: "40px 20px 36px" }}>
             <h2 style={{
-              fontFamily: "var(--font-display), sans-serif", fontSize: "21px", fontWeight: "750",
-              letterSpacing: "-0.03em", marginBottom: "6px", color: "var(--text)",
+              fontFamily: "var(--font-display), sans-serif", fontSize: "36px", fontWeight: "900", lineHeight: "1",
+              marginBottom: "12px", textWrap: "balance", color: "var(--text)",
             }}>
               Your product is not on this list yet
             </h2>
-            <p style={{ color: "var(--text-2)", fontSize: "13px", lineHeight: "1.6", marginBottom: "16px" }}>
-              Drop a link or a screenshot. Whatever it finds goes in the index.
+            <p style={{ color: "var(--text-2)", fontSize: "15px", lineHeight: "1.5", marginBottom: "24px" }}>
+              Drop a link or a screenshot. If it finds a markup, it lands here.
             </p>
             <Link href="/" className="btn-primary" style={{
               display: "inline-block", padding: "14px 32px", borderRadius: "14px",
               fontSize: "15px", textDecoration: "none",
             }}>
-              Run a scan
+              Scan a product
             </Link>
           </div>
         )}
 
-        <p style={{ fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6", marginTop: "24px", textAlign: "center" }}>
+        <p style={{ fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6", marginTop: "36px", maxWidth: "72ch" }}>
           Every entry is a real scan record. Market analysis based on publicly available listings at the
           time of each scan; prices change. Results are editorial market analysis, not verified statements
           about any specific product or brand.{" "}
           <Link href="/terms" style={{ color: "var(--accent-bright)", textDecoration: "underline" }}>Terms</Link>
         </p>
       </div>
+      <SiteFooter />
     </main>
   );
 }

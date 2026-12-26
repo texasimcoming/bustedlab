@@ -104,10 +104,10 @@ export default function PriceTower() {
         </div>
         <div className="tower-words">
           <h2 className="tower-beat" data-n="0">This is the price they show you.</h2>
-          <p className="tower-beat" data-n="1">Take away the story.</p>
+          <p className="tower-beat" data-n="1">Now watch the cut.</p>
           <div className="tower-beat" data-n="2">
-            <p>What is left is what another shop asks for the same one.</p>
-            <p className="tower-rest">The other <span className="tnum">{money(ex.savings)}</span> was the story.</p>
+            <p>This is what another shop asks for the same one.</p>
+            <p className="tower-rest">The other <span className="tnum">{money(ex.savings)}</span> was markup.</p>
             <p className="tower-note">{ex.scanned
               ? `Real scan, ${ex.scanned}: ${ex.label.toLowerCase()}, two shops, before shipping.`
               : `Example: ${ex.label.toLowerCase()}, from two listings we checked.`}</p>

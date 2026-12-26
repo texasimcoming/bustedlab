@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import { unstable_cache } from "next/cache";
 import { getScanRecord, getProductAggregate, getRecentRecords, type ScanRecord } from "@/lib/redis";
 import { recordToVerdictData, recordHeadline, VERDICT_COLOR, VERDICT_LABEL } from "@/lib/scan-record-view";
@@ -97,14 +99,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <div className="card" style={{ borderRadius: "14px", padding: "13px 15px" }}>
+    <div className="card" style={{ borderRadius: "14px", padding: "18px 18px 16px" }}>
       <div style={{
-        fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-        color: "var(--text-3)", marginBottom: "6px",
+        fontSize: "13px", color: "var(--text-3)", marginBottom: "8px",
       }}>{label}</div>
       <div style={{
-        fontFamily: "var(--font-display), sans-serif", fontSize: "20px", fontWeight: "750",
-        color: color || "var(--text)", letterSpacing: "-0.03em", lineHeight: "1.15", fontVariantNumeric: "tabular-nums",
+        fontFamily: "var(--font-display), sans-serif", fontSize: "28px", fontWeight: "900",
+        color: color || "var(--text)", lineHeight: "1", fontVariantNumeric: "tabular-nums",
       }}>{value}</div>
     </div>
   );
@@ -112,31 +113,9 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
 
 function RelatedRow({ record }: { record: ScanRecord }) {
   return (
-    <Link
-      href={`/scan/${record.id}`}
-      className="card panel"
-      style={{
-        display: "flex", alignItems: "center", gap: "12px", padding: "13px 14px",
-        borderRadius: "12px", textDecoration: "none",
-      }}
-    >
-      <div style={{
-        width: "6px", height: "6px", borderRadius: "50%", flexShrink: 0,
-        background: VERDICT_COLOR[record.verdict],
-        
-      }} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{
-          fontSize: "13px", color: "var(--text)", lineHeight: "1.4",
-          overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis",
-        }}>{record.title}</div>
-      </div>
-      <div style={{
-        fontFamily: "var(--font-sans), sans-serif", fontSize: "13px", fontWeight: "700",
-        color: VERDICT_COLOR[record.verdict], flexShrink: 0, letterSpacing: "-0.3px",
-      }}>
-        {record.verdict === "FAIR" ? "FAIR" : `$${record.savings.toFixed(2)}`}
-      </div>
+    <Link href={`/scan/${record.id}`} className="row">
+      <span className="row-t">{record.title}</span>
+      <span className="row-v" style={{ color: VERDICT_COLOR[record.verdict] }}>{record.verdict === "FAIR" ? "Fair" : <>${record.savings.toFixed(2)}<small>too much</small></>}</span>
     </Link>
   );
 }
@@ -163,24 +142,13 @@ export default async function ScanPage({ params }: Props) {
   return (
     <main style={{ position: "relative", zIndex: 1, minHeight: "100vh", fontFamily: "var(--font-sans), sans-serif" }}>
       <div className="page-light" aria-hidden="true" />
-      <nav className="site-nav">
-        <Link href="/" aria-label="BustedLab home" style={{ display: "flex", alignItems: "center", gap: "9px", textDecoration: "none" }}>
-          {/* Fixed 32px mark; next/image would add an optimizer round trip for
-              an asset never rendered at another size. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-120.webp" alt="" width={36} height={36} style={{ borderRadius: "9px", display: "block", objectFit: "cover" }} />
-          <span className="nav-wordmark brand-wordmark" style={{ color: "var(--text)" }}>BustedLab</span>
-        </Link>
-        <Link href="/" className="btn-primary" style={{
-          borderRadius: "12px", padding: "11px 16px", fontSize: "14px", textDecoration: "none",
-        }}>
-          Scan a product
-        </Link>
-      </nav>
+      <SiteNav>
+        <Link href="/" className="btn-primary nav-scan">Scan a product</Link>
+      </SiteNav>
 
-      <div style={{ maxWidth: "520px", margin: "0 auto", padding: "20px 20px 64px", position: "relative", zIndex: 2 }}>
-        <div className="label">
-          Archived scan
+      <div style={{ maxWidth: "520px", margin: "0 auto", padding: "28px 20px 72px", position: "relative", zIndex: 2 }}>
+        <div className="label" style={{ marginBottom: "20px" }}>
+          Someone scanned this
         </div>
 
         <SharedVerdict data={recordToVerdictData(record)} />
@@ -196,47 +164,47 @@ export default async function ScanPage({ params }: Props) {
 
         {/* The next step for someone who arrived on a shared card: their own
             scan, straight under the card they came for. */}
-        <div className="offer-card" style={{ marginTop: "16px", padding: "24px 20px 22px", borderRadius: "20px", position: "relative", zIndex: 1 }}>
+        <div className="offer-card" style={{ marginTop: "20px", padding: "32px 20px 20px", borderRadius: "20px", position: "relative", zIndex: 1 }}>
           <h2 className="balance" style={{
-            fontSize: "21px", fontWeight: "750",
-            letterSpacing: "-0.03em", marginBottom: "6px", color: "var(--text)",
+            fontFamily: "var(--font-display), sans-serif", fontSize: "32px", fontWeight: "900", lineHeight: "1",
+            marginBottom: "12px", color: "var(--text)",
           }}>
             Check the one you were about to buy
           </h2>
-          <p style={{ color: "var(--text-2)", fontSize: "14px", lineHeight: "1.55", marginBottom: "16px" }}>
+          <p style={{ color: "var(--text-2)", fontSize: "15px", lineHeight: "1.5", marginBottom: "22px" }}>
             Drop a link or a screenshot. Two free scans a day, no account.
           </p>
           <Link href="/" className="btn-primary" style={{
             display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: "54px",
             padding: "15px 30px", borderRadius: "16px", fontSize: "16px", textDecoration: "none",
           }}>
-            Run a scan
+            Scan a product
           </Link>
         </div>
 
         {/* Its own layer, so the card's drop shadow does not paint over it. */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginTop: "16px", position: "relative", zIndex: 1 }}>
-          <Stat label={record.priceTyped ? "Asking price, typed in" : "Asking price"} value={`$${record.retailPrice.toFixed(2)}`} color="#ff6b79" />
-          <Stat label="Market price" value={`$${record.wholesalePrice.toFixed(2)}`} color="#10d9a0" />
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "20px", position: "relative", zIndex: 1 }}>
+          <Stat label={record.priceTyped ? "They ask, typed in" : "They ask"} value={`$${record.retailPrice.toFixed(2)}`} color="#ff6b79" />
+          <Stat label="Sells for elsewhere" value={`$${record.wholesalePrice.toFixed(2)}`} color="#10d9a0" />
           <Stat label="Markup" value={`${record.markup.toLocaleString()}%`} color={VERDICT_COLOR[record.verdict]} />
-          <Stat label="Gap" value={`$${record.savings.toFixed(2)}`} color={VERDICT_COLOR[record.verdict]} />
+          <Stat label="Difference" value={`$${record.savings.toFixed(2)}`} color={VERDICT_COLOR[record.verdict]} />
         </div>
         {record.retailOriginal && (
-          <p style={{ fontSize: "11px", color: "var(--text-3)", textAlign: "center", marginTop: "10px", lineHeight: 1.5 }}>
+          <p style={{ fontSize: "13px", color: "var(--text-3)", textAlign: "center", marginTop: "14px", lineHeight: 1.5 }}>
             {conversionNote(record.retailOriginal)}
           </p>
         )}
 
         <div style={{
-          marginTop: "10px", padding: "14px 16px", borderRadius: "14px",
+          marginTop: "10px", padding: "20px 18px", borderRadius: "14px",
           background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)",
-          display: "flex", flexDirection: "column", gap: "7px",
+          display: "flex", flexDirection: "column", gap: "12px",
         }}>
           {[
             ["Verdict", VERDICT_LABEL[record.verdict]],
-            ["Category", record.category],
-            ["Source", record.platform || "unknown"],
-            ["Recorded", timestamp],
+            ["Category", record.category ? record.category[0].toUpperCase() + record.category.slice(1) : "Other"],
+            ["Found on", record.platform || "Another shop"],
+            ["Scanned", timestamp],
             ...(repeatScans
               ? ([[
                   "Times scanned",
@@ -244,10 +212,9 @@ export default async function ScanPage({ params }: Props) {
                 ]] as [string, string][])
               : []),
           ].map(([label, value]) => (
-            <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: "14px", fontSize: "12.5px" }}>
+            <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: "14px", fontSize: "14px" }}>
               <span style={{
-                fontFamily: "var(--font-mono), ui-monospace, monospace",
-                color: "var(--text-3)", fontSize: "11px", paddingTop: "1px",
+                color: "var(--text-3)",
               }}>{label}</span>
               <span style={{ color: "var(--text-2)", textAlign: "right" }}>{value}</span>
             </div>
@@ -260,21 +227,21 @@ export default async function ScanPage({ params }: Props) {
             target="_blank"
             rel="noopener noreferrer nofollow"
             style={{
-              display: "block", width: "100%", padding: "13px", borderRadius: "14px",
-              fontSize: "13.5px", textAlign: "center", textDecoration: "none", fontWeight: "500",
+              display: "block", width: "100%", padding: "16px", borderRadius: "14px",
+              fontSize: "14.5px", textAlign: "center", textDecoration: "none", fontWeight: "500",
               marginTop: "10px", color: "var(--text-2)", border: "1px solid var(--border-mid)", background: "rgba(255,255,255,0.02)",
             }}
           >
-            View the listing this was measured against
+            See the cheaper listing
           </a>
         )}
 
         {related.length > 0 && (
-          <div style={{ marginTop: "26px" }}>
+          <div style={{ marginTop: "48px" }}>
             <div className="label">
-              Recent findings
+              Scanned lately
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <div className="rows">
               {related.map(r => <RelatedRow key={r.id} record={r} />)}
             </div>
           </div>
@@ -282,7 +249,7 @@ export default async function ScanPage({ params }: Props) {
 
         <p style={{
           fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6",
-          marginTop: "26px", textAlign: "center",
+          marginTop: "36px", textAlign: "center",
         }}>
           Market analysis based on publicly available listings for the identified product at the
           time of the scan. Prices change. Results are editorial market analysis, not verified
@@ -290,6 +257,7 @@ export default async function ScanPage({ params }: Props) {
           <Link href="/terms" style={{ color: "var(--accent-bright)", textDecoration: "underline" }}>Terms</Link>
         </p>
       </div>
+      <SiteFooter />
     </main>
   );
 }

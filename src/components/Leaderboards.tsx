@@ -39,43 +39,17 @@ const TABS: { key: BoardKey; label: string }[] = [
   { key: "category", label: "By category" },
 ];
 
-function Rank({ n }: { n: number }) {
-  return (
-    <span style={{
-      fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-      color: n <= 3 ? "var(--accent-bright)" : "var(--text-3)",
-      width: "18px", flexShrink: 0, textAlign: "right",
-    }}>{n}</span>
+function Row({ n, title, note, value, unit, color, href }: {
+  n: number; title: string; note?: string; value: string; unit?: string; color?: string; href?: string;
+}) {
+  const inside = (
+    <>
+      <span className="row-n">{n}</span>
+      <span className="row-t">{title}{note && <small>{note}</small>}</span>
+      <span className="row-v" style={{ color }}>{value}{unit && <small>{unit}</small>}</span>
+    </>
   );
-}
-
-function RowShell({ children, href }: { children: React.ReactNode; href?: string }) {
-  const style: React.CSSProperties = {
-    display: "flex", alignItems: "center", gap: "10px",
-    padding: "12px 14px", borderRadius: "12px", textDecoration: "none",
-    background: "rgba(255,255,255,0.022)", border: "1px solid var(--border)",
-  };
-  return href
-    ? <Link href={href} className="panel" style={style}>{children}</Link>
-    : <div style={style}>{children}</div>;
-}
-
-function Title({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{
-      flex: 1, minWidth: 0, fontSize: "13px", color: "var(--text)", lineHeight: "1.4",
-      overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis",
-    }}>{children}</span>
-  );
-}
-
-function Value({ children, color }: { children: React.ReactNode; color?: string }) {
-  return (
-    <span style={{
-      fontFamily: "var(--font-sans), sans-serif", fontSize: "14px", fontWeight: "700",
-      color: color || "var(--text)", flexShrink: 0, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums",
-    }}>{children}</span>
-  );
+  return href ? <Link href={href} className="row">{inside}</Link> : <div className="row">{inside}</div>;
 }
 
 export default function Leaderboards() {
@@ -104,81 +78,35 @@ export default function Leaderboards() {
 
   return (
     <section className="band reveal">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "14px" }}>
-        <div className="label" style={{ marginBottom: 0, flex: 1 }}>
-          THE BOARDS
-        </div>
-        <Link href="/the-index" style={{
-          fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-          color: "var(--accent-bright)", textDecoration: "none",
-          // A 15px-tall link was the smallest target on the page; the padding
-          // makes it tappable without moving the label.
-          padding: "14px 0 14px 12px", margin: "-14px 0",
-        }}>
-          Full index &rarr;
-        </Link>
-      </div>
-
-      <div style={{ display: "flex", gap: "6px", marginBottom: "10px", flexWrap: "wrap" }}>
+      <h2 className="h-big">The leaderboard</h2>
+      <p className="lede">
+        {active === "trending"
+          ? "Most checked this week. Resets Monday."
+          : active === "category"
+            ? "The average markup in each category, once it has five scans."
+            : "The highest markups we have ever found. Each product once."}
+      </p>
+      <div className="chips" style={{ margin: "32px 0 20px" }}>
         {usable.map(t => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className="panel"
-            aria-pressed={active === t.key}
-            style={{
-              borderRadius: "999px", padding: "10px 16px", cursor: "pointer",
-              fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-              letterSpacing: "0.6px",
-              color: active === t.key ? "#ece5ff" : "var(--text-3)",
-              borderColor: active === t.key ? "rgba(169,147,255,0.6)" : "var(--border-mid)",
-              background: active === t.key ? "rgba(138,111,240,0.16)" : undefined,
-            }}
-          >
+          <button key={t.key} type="button" onClick={() => setTab(t.key)} className="chip" style={{ textTransform: "none" }} data-on={active === t.key || undefined} aria-pressed={active === t.key}>
             {t.label}
           </button>
         ))}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+      <div className="rows">
         {active === "markup" && boards.topMarkup.map((r, i) => (
-          <RowShell key={r.id} href={`/scan/${r.id}`}>
-            <Rank n={i + 1} />
-            <Title>{r.title}</Title>
-            <Value color="#ff6b79">{r.markup.toLocaleString("en-US")}%</Value>
-          </RowShell>
+          <Row key={r.id} n={i + 1} href={`/scan/${r.id}`} title={r.title} value={`${r.markup.toLocaleString("en-US")}%`} color="#ff5a6b" />
         ))}
-
         {active === "trending" && boards.trending.map((r, i) => (
-          <RowShell key={r.id || r.title} href={r.id ? `/scan/${r.id}` : undefined}>
-            <Rank n={i + 1} />
-            <Title>{r.title}</Title>
-            <Value>{r.scans.toLocaleString("en-US")}<span style={{ color: "var(--text-3)", fontWeight: 400 }}> scans</span></Value>
-          </RowShell>
+          <Row key={r.id || r.title} n={i + 1} href={r.id ? `/scan/${r.id}` : undefined} title={r.title} value={r.scans.toLocaleString("en-US")} unit={r.scans === 1 ? "scan" : "scans"} />
         ))}
-
         {active === "category" && boards.categories.map((r, i) => (
-          <RowShell key={r.category}>
-            <Rank n={i + 1} />
-            <Title>
-              <span style={{ textTransform: "capitalize" }}>{r.category}</span>
-              <span style={{ color: "var(--text-3)", fontSize: "11px" }}> &middot; {r.count} measured</span>
-            </Title>
-            <Value color="#f59e0b">{r.averageMarkup.toLocaleString("en-US")}% avg</Value>
-          </RowShell>
+          <Row key={r.category} n={i + 1} title={r.category[0].toUpperCase() + r.category.slice(1)} note={`${r.count} measured`} value={`${r.averageMarkup.toLocaleString("en-US")}%`} unit="average" />
         ))}
       </div>
 
-      <p style={{
-        fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-        color: "var(--text-2)", marginTop: "10px", lineHeight: "1.6",
-      }}>
-        {active === "trending"
-          ? "Most checked this week. Resets Monday."
-          : active === "category"
-            ? "Average measured markup. Minimum five scans per category."
-            : "Steepest markups ever measured. One row per product."}
-      </p>
+      <p className="fine"><Link href="/the-index" className="link-btn" style={{ fontSize: "14.5px" }}>See the full index</Link></p>
     </section>
   );
 }

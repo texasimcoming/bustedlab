@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import VerdictCard, { VerdictData, VerdictType, CardMode, MatchConfidence } from "@/components/VerdictCard";
 import CardFinish, { savedFinish, type Finish } from "@/components/CardFinish";
 import SoundToggle from "@/components/SoundToggle";
+import { Brand } from "@/components/SiteNav";
 import EvidencePanel from "@/components/EvidencePanel";
 import OfferCompare from "@/components/OfferCompare";
 import MatchIt from "@/components/MatchIt";
@@ -177,8 +178,9 @@ export default function ResultsPage({
 
   // The Stories export: 1080 x 1920, the size Instagram and TikTok stories
   // use, so the card is not letterboxed into a square or cropped. The card
-  // sits centred on the page colour with the address underneath, large
-  // enough to read on a phone held at arm's length.
+  // sits on the page colour and nothing else: it already carries the address.
+  // It stays inside the middle 1,400 pixels, clear of what both apps lay over
+  // the top and the bottom of a story.
   const generateStoryImage = async (): Promise<File | null> => {
     try {
       const card = await captureCard();
@@ -190,31 +192,15 @@ export default function ResultsPage({
       if (!ctx) return null;
       ctx.fillStyle = "#050409";
       ctx.fillRect(0, 0, W, H);
-      const glow = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, W * 0.9);
-      glow.addColorStop(0, "rgba(138,111,240,0.22)");
-      glow.addColorStop(1, "rgba(138,111,240,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-
       const cardW = 920;
       const cardH = Math.round(card.height * (cardW / card.width));
-      const maxCardH = 1440;
+      const maxCardH = 1400;
       const scale = cardH > maxCardH ? maxCardH / cardH : 1;
       const drawW = Math.round(cardW * scale), drawH = Math.round(cardH * scale);
       const x = Math.round((W - drawW) / 2);
-      const y = Math.round((H - drawH) / 2) - 90;
+      const y = Math.round((H - drawH) / 2) - 40;
       ctx.drawImage(card, x, y, drawW, drawH);
 
-      const display = getComputedStyle(document.documentElement).getPropertyValue("--font-black").trim() || "sans-serif";
-      const sans = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim() || "sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "rgba(245,243,255,0.72)";
-      ctx.font = `500 38px ${sans}`;
-      ctx.fillText("Scan yours at", W / 2, y + drawH + 150);
-      ctx.fillStyle = "#e2d8ff";
-      ctx.font = `900 78px ${display}`;
-      ctx.fillText("bustedlab.com", W / 2, y + drawH + 230);
       return toPng(story, "bustedlab-verdict-story.png");
     } catch {
       return null;
@@ -347,19 +333,12 @@ export default function ResultsPage({
     <main style={{ position: "relative", zIndex: 1, minHeight: "100vh", paddingBottom: "40px", fontFamily: "var(--font-sans), sans-serif" }}>
       <div className="page-light" aria-hidden="true" />
       <nav className="site-nav">
-        <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
-          {/* Fixed 32px mark. next/image would add an optimizer round trip
-              and a srcset for an asset that is never rendered at another size.
-              eslint-disable-next-line @next/next/no-img-element */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-120.webp" alt="" width={32} height={32} style={{ borderRadius: "8px", display: "block", objectFit: "cover" }} />
-          <span className="nav-wordmark brand-wordmark" style={{ fontSize: "18px", color: "#f5f3ff" }}>BustedLab</span>
-        </div>
+        <Brand />
         {/* Sized so the labelled sound toggle and this button fit beside the
             wordmark on a 390px phone without wrapping. */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div className="nav-right nav-result">
           <SoundToggle />
-          <button onClick={onReset} className="btn-ghost" style={{ borderRadius: "10px", padding: "10px 13px", fontSize: "13px", fontWeight: 550, whiteSpace: "nowrap" }}>
+          <button onClick={onReset} className="nav-menu nav-keep">
             {/* One label for every result: a no-match ends in its own full
                 "Try another scan" button, and the longer label pushed the
                 nav past the edge of a 390px phone. */}
@@ -368,7 +347,8 @@ export default function ResultsPage({
         </div>
       </nav>
 
-      <div style={{ maxWidth: "520px", margin: "0 auto", padding: "16px 20px 60px", zIndex: 2, position: "relative" }}>
+      <div className="res" data-wide={!isUnresolved || undefined}>
+        <div className="res-card">
         <div style={{ marginBottom: "12px" }}>
           <VerdictCard data={verdictData} animate={true} compact={isMobile} finish={finish} cardRef={cardRef} sound />
         </div>
@@ -392,37 +372,81 @@ export default function ResultsPage({
         </p>
         )}
 
+        {!isUnresolved && (
+          <>
+            {/* Its own layer: the card above is positioned, so its drop shadow
+                otherwise paints on top of this row and greys the buttons out. */}
+            <div className="res-actions">
+              <button onClick={handleSave} disabled={saving} className={mode === "VERDICT" ? "btn-primary" : "btn-ghost"} style={{ flex: 1, padding: "15px 8px", whiteSpace: "nowrap", borderRadius: "14px", fontSize: "15px", opacity: saving ? 0.6 : 1 }}>
+                {saving ? "Saving..." : saved ? "Saved" : "Save to photos"}
+              </button>
+              {/* 9:16, for Stories. */}
+              <button onClick={handleStory} disabled={storySaving} aria-label="Save for Stories" className="btn-ghost" style={{ padding: "15px 14px", borderRadius: "14px", fontSize: "14px", fontWeight: 550, cursor: storySaving ? "default" : "pointer", opacity: storySaving ? 0.5 : 1, whiteSpace: "nowrap" }}>
+                {storySaving ? "Saving..." : "Stories"}
+              </button>
+              <button onClick={handleShare} disabled={sharing} className="btn-ghost" style={{ padding: "15px 16px", borderRadius: "14px", fontSize: "14px", fontWeight: 550, color: copied ? "#10d9a0" : undefined, borderColor: copied ? "rgba(16,217,160,0.3)" : undefined, cursor: sharing ? "default" : "pointer", opacity: sharing ? 0.5 : 1 }}>
+                {sharing ? "One moment" : copied ? "Copied" : "Share"}
+              </button>
+            </div>
+          </>
+        )}
+        </div>
+
+        <div className="res-rest">
         {isUnresolved ? (
           // A no-match is the one result with nothing to do on it, so it
           // ends in the next step rather than in a dead end: the retry used
           // to live only in the nav corner.
           <div style={{ textAlign: "center", padding: "8px 0 20px" }}>
-            <p style={{ fontSize: "13px", color: "var(--text-2)", lineHeight: "1.6", margin: "0 4px 16px" }}>
-              Try a screenshot with the product more centered and in focus, or paste a direct product link instead.
+            <p style={{ fontSize: "15px", color: "var(--text-2)", lineHeight: "1.5", margin: "0 4px 20px", textWrap: "balance" }}>
+              A sharp picture with the product in the middle works best. So does a link to the product&apos;s own page.
             </p>
             <button onClick={onReset} className="btn-primary" style={{ width: "100%", padding: "16px", borderRadius: "14px", fontSize: "16px" }}>
-              Try another scan
+              Scan another
             </button>
             {result.evidence && <div style={{ textAlign: "left", marginTop: "20px" }}><EvidencePanel evidence={result.evidence} matched={false} /></div>}
           </div>
         ) : (
           <>
-            {/* Its own layer: the card above is positioned, so its drop shadow
-                otherwise paints on top of this row and greys the buttons out. */}
-            <div style={{ display: "flex", gap: "8px", marginBottom: "8px", position: "relative", zIndex: 1 }}>
-              <button onClick={handleSave} disabled={saving} className="btn-primary" style={{ flex: 1, padding: "15px 14px", borderRadius: "14px", fontSize: "15px", opacity: saving ? 0.6 : 1 }}>
-                {saving ? "Generating..." : saved ? "Saved" : "Save to photos"}
-              </button>
-              {/* 9:16, for Stories. */}
-              <button onClick={handleStory} disabled={storySaving} aria-label="Save for Stories" className="btn-ghost" style={{ padding: "15px 14px", borderRadius: "14px", fontSize: "14px", fontWeight: 550, cursor: storySaving ? "default" : "pointer", opacity: storySaving ? 0.5 : 1, whiteSpace: "nowrap" }}>
-                {storySaving ? "Rendering" : "Stories"}
-              </button>
-              <button onClick={handleShare} disabled={sharing} className="btn-ghost" style={{ padding: "15px 16px", borderRadius: "14px", fontSize: "14px", fontWeight: 550, color: copied ? "#10d9a0" : undefined, borderColor: copied ? "rgba(16,217,160,0.3)" : undefined, cursor: sharing ? "default" : "pointer", opacity: sharing ? 0.5 : 1 }}>
-                {sharing ? "Rendering" : copied ? "Copied" : "Share"}
-              </button>
-            </div>
-
             <OfferCompare offers={result.offers} prices={mode === "VERDICT" ? { asking: an.retailEstimate, found: sp.price } : undefined} />
+
+            {sourceHref && (
+                <a
+                  href={sourceHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={mode === "VERDICT" ? "btn-ghost res-go" : "btn-primary res-go"}
+                >
+                  {mode === "VERDICT" ? `${searchLink ? "Search for it" : "See it"} at $${sp.price.toFixed(2)}` : (
+                    <>
+                      {searchLink ? "Search this listing" : "Go to this price"}
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </>
+                  )}
+                </a>
+            )}
+                {mode === "VERDICT" && an.retailOriginal && (
+                  <p style={{ fontSize: "13px", color: "var(--text-2)", textAlign: "center", lineHeight: "1.5", textWrap: "balance" }}>
+                    {conversionNote(an.retailOriginal)}
+                  </p>
+                )}
+                {mode === "VERDICT" && an.priceTyped && (
+                  <p style={{ fontSize: "13px", color: "var(--text-2)", textAlign: "center", lineHeight: "1.5", textWrap: "balance" }}>
+                    Asking price typed in by you.
+                  </p>
+                )}
+                {result.priceNote && (
+                  <p style={{ fontSize: "13px", color: "var(--text-2)", textAlign: "center", lineHeight: "1.5", textWrap: "balance" }}>
+                    {result.priceNote}
+                  </p>
+                )}
+                {result.shippingNote && (
+                  <p style={{ fontSize: "13px", color: "var(--text-2)", textAlign: "center", lineHeight: "1.5", textWrap: "balance" }}>
+                    {result.shippingNote}
+                  </p>
+                )}
 
             {proof && (
               <button type="button" className="record-link match-open" onClick={() => setMatching(true)}>
@@ -436,68 +460,12 @@ export default function ResultsPage({
                 href={`/scan/${result.scanId}`}
                 className="record-link"
               >
-                {mode === "VERDICT" && <b>On the record.</b>}
-                <span>{mode !== "VERDICT" ? "Permanent link to this result"
+                <b>{mode === "VERDICT" ? "On the record." : "Keep this one."}</b>
+                <span>{mode !== "VERDICT" ? "It has its own page. Come back to it, or send it to someone."
                   : an.verdict === "FAIR" ? "They played it straight, and now it says so. Open the page."
                   : `Send the page to anyone about to pay $${an.retailEstimate.toFixed(2)}.`}</span>
               </a>
             )}
-
-            {sourceHref && (
-                <a
-                  href={sourceHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={mode === "VERDICT" ? {
-                    display: "block", width: "100%", padding: "13px", borderRadius: "14px",
-                    fontSize: "13.5px", textAlign: "center", textDecoration: "none", fontWeight: "500",
-                    marginBottom: "8px", color: "var(--text-2)",
-                    border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.02)",
-                    transition: "all 0.18s ease", fontFamily: "var(--font-sans), sans-serif",
-                  } : {
-                    // FINDER mode's whole purpose is reaching this exact
-                    // link fast, so it gets a real button here in the page
-                    // itself - not inside the card, which also renders as a
-                    // static shareable image where a button would be a dead
-                    // click waiting to happen.
-                    display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-                    width: "100%", padding: "15px", borderRadius: "14px",
-                    background: "#bba6ff",
-                    color: "#0b0a10", fontWeight: "700", fontSize: "15px",
-                    fontFamily: "var(--font-sans), sans-serif", textDecoration: "none",
-                    marginBottom: "8px",
-                  }}
-                >
-                  {mode === "VERDICT" ? `${searchLink ? "Search for it" : "See it"} at $${sp.price.toFixed(2)}` : (
-                    <>
-                      {searchLink ? "Search this listing" : "Go to this price"}
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M7 17L17 7M17 7H9M17 7V15" stroke="#0b0a10" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </>
-                  )}
-                </a>
-            )}
-                {mode === "VERDICT" && an.retailOriginal && (
-                  <p style={{ fontSize: "11px", color: "var(--text-2)", textAlign: "center", marginBottom: "8px", lineHeight: "1.5" }}>
-                    {conversionNote(an.retailOriginal)}
-                  </p>
-                )}
-                {mode === "VERDICT" && an.priceTyped && (
-                  <p style={{ fontSize: "12px", color: "var(--text-2)", textAlign: "center", marginBottom: "8px", lineHeight: "1.5" }}>
-                    Asking price typed in by you.
-                  </p>
-                )}
-                {result.priceNote && (
-                  <p style={{ fontSize: "11px", color: "var(--text-2)", textAlign: "center", marginBottom: "8px", lineHeight: "1.5" }}>
-                    {result.priceNote}
-                  </p>
-                )}
-                {result.shippingNote && (
-                  <p style={{ fontSize: "11px", color: "var(--text-2)", textAlign: "center", marginBottom: "16px", lineHeight: "1.5" }}>
-                    {result.shippingNote}
-                  </p>
-                )}
 
             {result.evidence && <EvidencePanel evidence={result.evidence} matched={result.matchConfidence !== "unverified"} />}
 
@@ -520,14 +488,15 @@ export default function ResultsPage({
 
         <div style={{ marginTop: "24px", padding: "14px 16px", borderRadius: "14px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)" }}>
           <p style={{ fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6", marginBottom: "6px" }}>
-            <strong style={{ color: "var(--text-2)" }}>Market Analysis Disclaimer:</strong> All pricing data shown reflects publicly available listings for similar or comparable products. Results are editorial market analysis, not verified statements about any specific product or brand.
+            <strong style={{ color: "var(--text-2)" }}>About these prices:</strong> All pricing data shown reflects publicly available listings for similar or comparable products. Results are editorial market analysis, not verified statements about any specific product or brand.
           </p>
           <p style={{ fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6" }}>
-            <strong style={{ color: "var(--text-2)" }}>Affiliate Disclosure:</strong> Some outbound links may be affiliate links. Where they are, BustedLab may earn a commission at no additional cost to you.{" "}
+            <strong style={{ color: "var(--text-2)" }}>Affiliate links:</strong> Some outbound links may be affiliate links. Where they are, BustedLab may earn a commission at no additional cost to you.{" "}
             <a href="/terms" style={{ color: "var(--accent-bright)", textDecoration: "underline" }}>Terms</a>
             {" "}&middot;{" "}
             <a href="/privacy" style={{ color: "var(--accent-bright)", textDecoration: "underline" }}>Privacy</a>
           </p>
+        </div>
         </div>
       </div>
       {matching && proof && <MatchIt proof={proof} onClose={() => setMatching(false)} />}

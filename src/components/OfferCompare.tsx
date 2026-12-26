@@ -15,6 +15,8 @@ interface Props {
 }
 
 const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** "Free, 3 to 5 days" breaks after the comma, never inside the days. */
+const Said = ({ text }: { text: string }) => text.split(", ").map((part, i, all) => <span key={part} style={{ display: "inline-block" }}>{part}{i < all.length - 1 && ","}&nbsp;</span>);
 const unknown = (text: string) => text === UNSTATED || undefined;
 
 export default function OfferCompare({ offers, prices }: Props) {
@@ -45,8 +47,8 @@ export default function OfferCompare({ offers, prices }: Props) {
               {rows.map((r) => (
                 <tr key={r.what}>
                   <th scope="row">{r.what}</th>
-                  <td data-better={r.better === "asking" || undefined} data-unknown={unknown(r.asking)}>{r.asking}</td>
-                  <td data-better={r.better === "found" || undefined} data-unknown={unknown(r.found)}>{r.found}</td>
+                  <td data-better={r.better === "asking" || undefined} data-unknown={unknown(r.asking)}><Said text={r.asking} /></td>
+                  <td data-better={r.better === "found" || undefined} data-unknown={unknown(r.found)}><Said text={r.found} /></td>
                 </tr>
               ))}
             </tbody>

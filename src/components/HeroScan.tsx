@@ -81,7 +81,7 @@ export default function HeroScan() {
         <span className="sc-line" aria-hidden="true" />
       </button>
 
-      <p className="sc-note" aria-hidden="true">{ex.scanned ? `Real scan, ${ex.scanned}. Prices before shipping.` : `Example: ${ex.label.toLowerCase()}`}</p>
+      <p className="sc-note" aria-hidden="true">{ex.scanned ? <><span>Real scan, {ex.scanned}.</span> <span>Prices before shipping.</span></> : `Example: ${ex.label.toLowerCase()}`}</p>
 
       <figcaption className="sr-only">
         {ex.scanned ? `A real scan from ${ex.scanned}` : "Example scan"} of {ex.title}: asking {money(ex.asking)}, sold elsewhere for {money(ex.source)}, a {ex.markup}% markup, verdict busted. Prices before shipping.

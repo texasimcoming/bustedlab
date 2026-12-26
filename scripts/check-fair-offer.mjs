@@ -79,7 +79,7 @@ check("no returns against 30 days is a worse deal", !!facts.clearlyWorse({ retur
 {
   const rows = facts.compareOffers({ deliveryFee: 0, deliveryDays: { min: 2, max: 4 }, returnDays: 30 }, { deliveryFee: 5, deliveryDays: { min: 10, max: 14 } });
   check("the rows say what is known, and what is not stated",
-    rows.length === 2 && rows[0].asking === "Free, 2 to 4 days" && rows[0].found === "$5.00, 10 to 14 days" && rows[0].better === "asking" && rows[1].found === "Not stated" && rows[1].better === null, rows);
+    rows.length === 2 && rows[0].asking === "Free, 2 to 4 days" && rows[0].found === "$5.00 included, 10 to 14 days" && rows[0].better === "asking" && rows[1].found === "Not stated" && rows[1].better === null, rows);
 }
 
 {

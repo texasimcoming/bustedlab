@@ -42,12 +42,12 @@ function SuccessInner() {
           </svg>
         </div>
         <h1 style={{
-          fontSize: "34px", fontWeight: "760",
-          color: "#f5f3ff", letterSpacing: "-0.04em", marginBottom: "12px"
+          fontFamily: "var(--font-display), sans-serif", fontSize: "60px", fontWeight: "900", lineHeight: "0.95",
+          color: "#f5f3ff", marginBottom: "18px"
         }}>
           You&apos;re in.
         </h1>
-        <p style={{ color: "var(--text-2)", fontSize: "15.5px", lineHeight: "1.6" }}>
+        <p style={{ color: "var(--text-2)", fontSize: "16px", lineHeight: "1.55", textWrap: "balance" }}>
           Unlimited scans are unlocking on this device. Your access link is in your inbox too, for any other device.
         </p>
         <p style={{
