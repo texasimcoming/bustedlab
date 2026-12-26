@@ -1,5 +1,6 @@
 import { Redis } from "@upstash/redis";
 import crypto from "crypto";
+import type { OfferFacts } from "./offer-facts";
 
 /**
  * CROSS-USER IDENTIFICATION CACHE.
@@ -63,6 +64,8 @@ export interface CachedIdentity {
   productUrl: string;
   source: string;
   productId?: string;
+  /** What the listing stated about buying it (offer-facts.ts). */
+  facts?: OfferFacts;
   engineUsed: string;
   /** Only "exact" is ever stored. A weaker match is not worth reusing. */
   confidence: "exact";

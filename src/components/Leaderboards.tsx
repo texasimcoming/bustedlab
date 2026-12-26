@@ -72,7 +72,7 @@ function Title({ children }: { children: React.ReactNode }) {
 function Value({ children, color }: { children: React.ReactNode; color?: string }) {
   return (
     <span style={{
-      fontFamily: "var(--font-display), sans-serif", fontSize: "14px", fontWeight: "700",
+      fontFamily: "var(--font-sans), sans-serif", fontSize: "14px", fontWeight: "700",
       color: color || "var(--text)", flexShrink: 0, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums",
     }}>{children}</span>
   );
@@ -110,7 +110,7 @@ export default function Leaderboards() {
         </div>
         <Link href="/the-index" style={{
           fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-          letterSpacing: "1px", color: "var(--accent-bright)", textDecoration: "none", textTransform: "uppercase",
+          color: "var(--accent-bright)", textDecoration: "none",
           // A 15px-tall link was the smallest target on the page; the padding
           // makes it tappable without moving the label.
           padding: "14px 0 14px 12px", margin: "-14px 0",
@@ -129,7 +129,7 @@ export default function Leaderboards() {
             style={{
               borderRadius: "999px", padding: "10px 16px", cursor: "pointer",
               fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-              letterSpacing: "0.6px", textTransform: "uppercase",
+              letterSpacing: "0.6px",
               color: active === t.key ? "#ece5ff" : "var(--text-3)",
               borderColor: active === t.key ? "rgba(169,147,255,0.6)" : "var(--border-mid)",
               background: active === t.key ? "rgba(138,111,240,0.16)" : undefined,
@@ -171,13 +171,13 @@ export default function Leaderboards() {
 
       <p style={{
         fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-        color: "var(--text-2)", marginTop: "10px", letterSpacing: "0.4px", lineHeight: "1.6",
+        color: "var(--text-2)", marginTop: "10px", lineHeight: "1.6",
       }}>
         {active === "trending"
-          ? "MOST CHECKED THIS WEEK. RESETS MONDAY."
+          ? "Most checked this week. Resets Monday."
           : active === "category"
-            ? "AVERAGE MEASURED MARKUP. MINIMUM FIVE SCANS PER CATEGORY."
-            : "STEEPEST MARKUPS EVER MEASURED. ONE ROW PER PRODUCT."}
+            ? "Average measured markup. Minimum five scans per category."
+            : "Steepest markups ever measured. One row per product."}
       </p>
     </section>
   );

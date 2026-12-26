@@ -190,7 +190,7 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
       <div className="toast" style={{ maxWidth: "300px" }}>
         <div style={{
           width: "32px", height: "32px", borderRadius: "9px",
-          background: "linear-gradient(135deg, var(--accent-2), var(--accent))",
+          background: "#bba6ff",
           display: "flex", alignItems: "center", justifyContent: "center",
           flexShrink: 0,
         }}>
@@ -210,7 +210,7 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
         <div style={{
           width: "6px", height: "6px", borderRadius: "50%",
           background: "var(--green)", flexShrink: 0,
-          boxShadow: "0 0 6px rgba(16,217,160,0.6)",
+          
         }} />
       </div>
     );
@@ -220,10 +220,10 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
     <div className="toast" style={{ maxWidth: "280px" }}>
       <div style={{
         width: "32px", height: "32px", borderRadius: "50%",
-        background: "linear-gradient(135deg, var(--accent-2), var(--accent))",
+        background: "#bba6ff",
         display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: "13px", fontWeight: "700", color: "white", flexShrink: 0,
-        fontFamily: "var(--font-display), sans-serif",
+        fontFamily: "var(--font-sans), sans-serif",
       }}>
         {current.name[0]}
       </div>
@@ -238,7 +238,7 @@ export default function LiveToast({ telemetry }: { telemetry?: Telemetry }) {
       <div style={{
         width: "6px", height: "6px", borderRadius: "50%",
         background: "var(--green)", flexShrink: 0,
-        boxShadow: "0 0 6px rgba(16,217,160,0.6)",
+        
       }} />
     </div>
   );

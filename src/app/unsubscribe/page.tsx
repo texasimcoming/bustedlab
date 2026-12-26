@@ -54,7 +54,7 @@ export default async function UnsubscribePage({
   }
 
   return (
-    <StatusPage label="PRODUCT UPDATES">
+    <StatusPage label="Product updates">
       {content}
     </StatusPage>
   );

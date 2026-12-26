@@ -17,7 +17,7 @@ export default function PageError({ error, retry }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <StatusPage readout="ERR" label="SIGNAL LOST">
+    <StatusPage readout="ERR" label="Signal lost">
       <h1 className="status-title balance">Something broke on our side</h1>
       <p className="status-text">Not you, and nothing you did is lost. Try again in a moment.</p>
       <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>

@@ -118,7 +118,7 @@ export function buildMessage(data: CopyInput): string {
     `Somebody's rent got paid with your $${s}.`,
     `The product is $${source}. The other $${s} is the ad you fell for.`,
     `$${s} above another listing for it. They were betting you would not check.`,
-    `${m}x markup, $${s} deep, and the ad had soft lighting.`,
+    `${m}x the price, $${s} deep, and the ad had soft lighting.`,
     `A $${source} item in a $${retail} costume. The costume runs $${s}.`,
     `$${s} of that price is not the product. It never was.`,
     `Same item, $${source}, publicly listed. Yours was $${retail}. The logo cost $${s}.`,

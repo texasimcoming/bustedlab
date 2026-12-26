@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // that still looks like the product and offers the one thing it does.
 export default function NotFound() {
   return (
-    <StatusPage readout="404" label="NOTHING AT THIS ADDRESS">
+    <StatusPage readout="404" label="Nothing at this address">
       <h1 className="status-title balance">This page does not exist</h1>
       <p className="status-text">The link may be mistyped or cut short. The scanner is one tap away.</p>
       <Link href="/" className="btn-primary status-cta">Run a scan</Link>

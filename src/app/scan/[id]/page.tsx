@@ -98,7 +98,7 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
     <div className="card" style={{ borderRadius: "14px", padding: "13px 15px" }}>
       <div style={{
         fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-        letterSpacing: "1px", color: "var(--text-3)", textTransform: "uppercase", marginBottom: "6px",
+        color: "var(--text-3)", marginBottom: "6px",
       }}>{label}</div>
       <div style={{
         fontFamily: "var(--font-display), sans-serif", fontSize: "20px", fontWeight: "750",
@@ -121,7 +121,7 @@ function RelatedRow({ record }: { record: ScanRecord }) {
       <div style={{
         width: "6px", height: "6px", borderRadius: "50%", flexShrink: 0,
         background: VERDICT_COLOR[record.verdict],
-        boxShadow: `0 0 6px ${VERDICT_COLOR[record.verdict]}`,
+        
       }} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{
@@ -130,7 +130,7 @@ function RelatedRow({ record }: { record: ScanRecord }) {
         }}>{record.title}</div>
       </div>
       <div style={{
-        fontFamily: "var(--font-display), sans-serif", fontSize: "13px", fontWeight: "700",
+        fontFamily: "var(--font-sans), sans-serif", fontSize: "13px", fontWeight: "700",
         color: VERDICT_COLOR[record.verdict], flexShrink: 0, letterSpacing: "-0.3px",
       }}>
         {record.verdict === "FAIR" ? "FAIR" : `$${record.savings.toFixed(2)}`}
@@ -178,7 +178,7 @@ export default async function ScanPage({ params }: Props) {
 
       <div style={{ maxWidth: "520px", margin: "0 auto", padding: "20px 20px 64px", position: "relative", zIndex: 2 }}>
         <div className="label">
-          ARCHIVED SCAN RECORD
+          Archived scan
         </div>
 
         <SharedVerdict data={recordToVerdictData(record)} />
@@ -240,7 +240,7 @@ export default async function ScanPage({ params }: Props) {
             <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: "14px", fontSize: "12.5px" }}>
               <span style={{
                 fontFamily: "var(--font-mono), ui-monospace, monospace",
-                color: "var(--text-3)", letterSpacing: "0.5px", textTransform: "uppercase", fontSize: "11px", paddingTop: "1px",
+                color: "var(--text-3)", fontSize: "11px", paddingTop: "1px",
               }}>{label}</span>
               <span style={{ color: "var(--text-2)", textAlign: "right" }}>{value}</span>
             </div>
@@ -265,7 +265,7 @@ export default async function ScanPage({ params }: Props) {
         {related.length > 0 && (
           <div style={{ marginTop: "26px" }}>
             <div className="label">
-              RECENT FINDINGS
+              Recent findings
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               {related.map(r => <RelatedRow key={r.id} record={r} />)}

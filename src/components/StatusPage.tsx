@@ -25,10 +25,6 @@ export default function StatusPage({
       <div className="status-body">
         {readout && (
           <div className="status-reticle" aria-hidden="true">
-            <span className="hi-corner hi-tl" />
-            <span className="hi-corner hi-tr" />
-            <span className="hi-corner hi-bl" />
-            <span className="hi-corner hi-br" />
             <span className="status-readout">{readout}</span>
           </div>
         )}

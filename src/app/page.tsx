@@ -13,10 +13,13 @@ const BlankScreen = () => <div style={{ minHeight: "100vh", background: "var(--b
 const loadScanningScreen = () => import("@/components/ScanningScreen");
 const loadResultsPage = () => import("@/components/ResultsPage");
 const ScanningScreen = dynamic(loadScanningScreen, { ssr: false, loading: BlankScreen });
+const loadShopCamera = () => import("@/components/ShopCamera");
+const ShopCamera = dynamic(loadShopCamera, { ssr: false });
 const ResultsPage = dynamic(loadResultsPage, { ssr: false, loading: BlankScreen });
 import PaywallModal from "@/components/PaywallModal";
 import LiveToast from "@/components/LiveToast";
 import RuleDial from "@/components/RuleDial";
+import FakeOffer from "@/components/FakeOffer";
 import WhatWeCatch from "@/components/WhatWeCatch";
 import { REACTIONS } from "@/content/reactions";
 import { loadLemonJs, openLemonOverlay } from "@/lib/lemon-overlay";
@@ -27,11 +30,16 @@ import PriceTower from "@/components/PriceTower";
 import SoundToggle from "@/components/SoundToggle";
 import Leaderboards from "@/components/Leaderboards";
 import { fetchLive } from "@/lib/live-client";
+import type { Shot } from "@/components/ShopCamera";
+import { currencyHere, nextCurrency } from "@/lib/viewfinder";
 import type { LiveEvent, ScanEvidence } from "@/lib/live-events";
 import type { CardMode, MatchConfidence, VerdictType } from "@/components/VerdictCard";
 import { QUESTIONS } from "@/content/questions";
 import { armAudio } from "@/lib/sound";
 import { track } from "@/lib/track";
+
+/** A phone or tablet whose browser lets a page show the camera. Everything else gets the file picker. */
+const hasPhoneCamera = () => !!navigator.mediaDevices?.getUserMedia && window.matchMedia("(pointer: coarse)").matches;
 
 type AppState = "landing" | "scanning" | "results";
 
@@ -169,6 +177,11 @@ export default function Home() {
   const [userIntent, setUserIntent] = useState<"verdict" | "finder">("verdict");
   const [result, setResult] = useState<ScanResult | null>(null);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [allReal, setAllReal] = useState(false);
+  // An asking price typed by hand, for a photo that does not show one.
+  const [asked, setAsked] = useState("");
+  const [askedCurrency, setAskedCurrency] = useState(currencyHere);
   const [urlInput, setUrlInput] = useState("");
   const [userStatus, setUserStatus] = useState<UserStatus>({ isPaid: false, remaining: FREE_SCAN_ALLOWANCE, authenticated: false });
   const [showPaywall, setShowPaywall] = useState(false);
@@ -340,7 +353,7 @@ export default function Home() {
 
   // Fetch the post-scan screens once the landing page has settled.
   useEffect(() => {
-    const preload = () => { void loadScanningScreen(); void loadResultsPage(); };
+    const preload = () => { void loadScanningScreen(); void loadResultsPage(); if (hasPhoneCamera()) void loadShopCamera(); };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(preload, { timeout: 3000 });
       return () => window.cancelIdleCallback(id);
@@ -380,6 +393,7 @@ export default function Home() {
       // anything at all and the counter is purely real from then on.
       if (typeof data.totalScans === "number") {
         const displayed = Math.max(SCAN_BASELINE, data.totalScans);
+        setAllReal(data.totalScans >= SCAN_BASELINE && Number(data.totalSavings) >= 290000 && Number(data.maxMarkup) > 435 && !REACTIONS.illustrative);
         setTotalScans(prev => {
           const next = Math.max(prev, displayed, storedScanCount());
           try { sessionStorage.setItem("bl_scans", String(next)); } catch { /* storage blocked */ }
@@ -482,9 +496,26 @@ export default function Home() {
   // the tick above adds 1 to 3 every 20 to 45 seconds in this browser. The
   // server's real figure is telemetry.totalScans.
 
-  const runScan = async (type: "image" | "url") => {
+  // "Scan a product": the camera on a phone, the file picker elsewhere.
+  const startScan = () => {
+    if (hasPhoneCamera()) setCameraOpen(true);
+    else fileInputRef.current?.click();
+  };
+  const takeShot = (shot: Shot) => {
+    setCameraOpen(false);
+    if (!inputTracked.current.photo) { inputTracked.current.photo = true; track("photo_selected"); }
+    // Kept on the page too, so a scan that cannot run leaves the photo ready.
+    setUploadedFile(shot.file);
+    setPreview(shot.preview);
+    setUserIntent(shot.intent);
+    if (shot.asked) { setAsked(shot.asked.amount); setAskedCurrency(shot.asked.currency); }
+    void runScan("image", shot);
+  };
+
+  const runScan = async (type: "image" | "url", shot?: Shot) => {
+    const photo = shot?.file ?? uploadedFile;
     if (!userStatus.isPaid && userStatus.remaining <= 0) { openPaywall("wall"); return; }
-    if (type === "image" && !uploadedFile) return;
+    if (type === "image" && !photo) return;
 
     // Unlock the audio context HERE, inside the click that starts the scan.
     // Browsers only allow a suspended AudioContext to resume from within a
@@ -518,7 +549,9 @@ export default function Home() {
           signal: controller.signal,
         }, onLive);
       } else {
-        const fd = new FormData(); fd.append("image", uploadedFile!); fd.append("intent", userIntent);
+        const fd = new FormData(); fd.append("image", photo!); fd.append("intent", shot?.intent ?? userIntent);
+        const price = shot ? shot.asked : userIntent === "verdict" && Number(asked) >= 0.5 ? { amount: asked, currency: askedCurrency } : undefined;
+        if (price) { fd.append("asked", price.amount); fd.append("askedCurrency", price.currency); }
         res = await fetchLive("/api/scan", { method: "POST", body: fd, signal: controller.signal }, onLive);
       }
       if (res.status === 429) {
@@ -673,7 +706,7 @@ export default function Home() {
     }
   };
 
-  const handleReset = () => { setState("landing"); setPreview(null); setResult(null); setUploadedFile(null); setUrlInput(""); setScanNotice(null); };
+  const handleReset = () => { setState("landing"); setPreview(null); setResult(null); setUploadedFile(null); setUrlInput(""); setAsked(""); setScanNotice(null); };
 
   // What the visitor wants to know. Asked once there is something to ask it
   // about: directly above the scan button when a photo is picked, and under the
@@ -681,27 +714,36 @@ export default function Home() {
   // the first screen holds one example and one action, and nothing else.
   const intentPanel = (
     <div className="intent-panel">
-      <p className="intent-rule">
-        PRICE IN THE SHOT = A VERDICT.<br className="warning-break" /> NO PRICE = THE CHEAPEST MATCH.
-      </p>
       <p id="intent-label" className="intent-q">
         What do you want to know about this product?
       </p>
       <div role="group" aria-labelledby="intent-label" className="intent-options">
         {([
-          ["verdict", "Am I overcharged?", "Get the full verdict card", "Needs the price visible"],
-          ["finder", "Where is it cheapest?", "Just the cheapest link", "No verdict, just the price and link"],
-        ] as const).map(([key, title, sub, note]) => {
+          ["verdict", "Am I overcharged?", "The verdict card. Needs their price."],
+          ["finder", "Where is it cheapest?", "The lowest price and its link."],
+        ] as const).map(([key, title, sub]) => {
           const on = userIntent === key;
           return (
             <button key={key} onClick={() => setUserIntent(key)} aria-pressed={on} className="intent-option">
-              <span className="intent-title">{on ? "✓ " : ""}{title}</span>
+              <span className="intent-title">{title}</span>
               <span className="intent-sub">{sub}</span>
-              <span className="intent-note">{note}</span>
             </button>
           );
         })}
       </div>
+      {/* A photo of the thing itself often has no price in it. */}
+      {preview && userIntent === "verdict" && (
+        <div className="intent-ask">
+          <label htmlFor="asking">Price not in the photo? Type it.</label>
+          <div>
+            <button type="button" onClick={() => setAskedCurrency(nextCurrency)} aria-label={`Currency: ${askedCurrency}. Change it`}>{askedCurrency}</button>
+            <input
+              id="asking" className="field tnum" inputMode="decimal" autoComplete="off" placeholder="0.00" value={asked}
+              onChange={e => { const next = e.target.value.replace(",", "."); if (/^\d{0,5}(\.\d{0,2})?$/.test(next)) setAsked(next); }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -736,15 +778,18 @@ export default function Home() {
         />
       )}
 
+      {cameraOpen && (
+        <ShopCamera onShot={takeShot} onClose={() => setCameraOpen(false)} onLibrary={() => { setCameraOpen(false); fileInputRef.current?.click(); }} />
+      )}
+
       <LiveToast telemetry={telemetry} />
       <StickyBar hidden={heroActionInView} remaining={userStatus.remaining} isPaid={userStatus.isPaid} onScan={() => {
         if (preview) runScan("image");
         else if (urlInput.trim()) runScan("url");
-        else fileInputRef.current?.click();
+        else startScan();
       }} hasFile={!!preview || !!urlInput.trim()} onUpgrade={() => openPaywall("wall")} />
 
       {/* One light, above the headline. Painted once, scrolls with the page. */}
-      <div className="hero-light" aria-hidden="true" />
 
       {/* Nav */}
       <nav className="site-nav">
@@ -827,7 +872,7 @@ export default function Home() {
           </div>
 
           <div className="hero-eyebrow balance">
-            SEARCHING 50,000,000,000+ LIVE PRODUCT LISTINGS
+            Searching 50,000,000,000+ live product listings
           </div>
 
           <h1 className="hero-title">
@@ -836,7 +881,7 @@ export default function Home() {
           </h1>
 
           <p className="hero-hook">
-            Screenshot anything you are about to buy. See what it sells for at the source, before you pay.
+            Screenshot it, or point your phone at it. See what the same thing sells for, before you pay.
           </p>
         </div>
 
@@ -858,14 +903,8 @@ export default function Home() {
                   through the optimizer for nothing. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={preview} alt="" />
-              {/* The brackets lock onto the photo: it has been received and
-                  is ready to measure. */}
-              <span className="hi-corner hi-tl" aria-hidden="true" />
-              <span className="hi-corner hi-tr" aria-hidden="true" />
-              <span className="hi-corner hi-bl" aria-hidden="true" />
-              <span className="hi-corner hi-br" aria-hidden="true" />
               <div className="preview-foot">
-                <span className="preview-ready" aria-hidden="true"><span className="hi-hud-dot" />READY TO MEASURE</span>
+                <span className="preview-ready" aria-hidden="true">Ready to scan</span>
                 <button onClick={() => { setPreview(null); setUploadedFile(null); }} className="btn-ghost" style={{ borderRadius: "10px", padding: "10px 16px", fontSize: "13px", background: "rgba(5,4,9,0.7)" }}>Change</button>
               </div>
             </div>
@@ -886,16 +925,12 @@ export default function Home() {
           <>
             {notice}
             <button
-              className="btn-primary cta-big cta-sheen"
-              onClick={() => fileInputRef.current?.click()}>
-              <svg width="20" height="20" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <path d="M1.5 5.5V2.5a1 1 0 0 1 1-1h3M12.5 1.5h3a1 1 0 0 1 1 1v3M16.5 12.5v3a1 1 0 0 1-1 1h-3M5.5 16.5h-3a1 1 0 0 1-1-1v-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                <circle cx="9" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.7" />
-              </svg>
+              className="btn-primary cta-big"
+              onClick={startScan}>
               Scan a product
             </button>
             <p className="hero-help">
-              Photo or screenshot. Keep the price in the shot for a verdict.
+              Works on a screen, on a shelf, in your hand.
             </p>
 
             {/* The secondary path: a link. */}
@@ -937,7 +972,7 @@ export default function Home() {
       </div>
 
       {/* ═══ THE FILM ═══ */}
-      <IntroFilm onScan={() => fileInputRef.current?.click()} />
+      <IntroFilm onScan={startScan} />
 
       {/* ═══ HOW IT WORKS ═══
           The hero already says what to do. This says what comes back, with the
@@ -948,8 +983,9 @@ export default function Home() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/film/chip-want.webp" alt="" width={132} height={88} loading="lazy" decoding="async" />
           </i> You get a verdict.</span>{" "}
-          <span>No price? <i className="how-chip how-shot" aria-hidden="true"><b className="hi-corner hi-tl" /><b className="hi-corner hi-tr" /><b className="hi-corner hi-bl" /><b className="hi-corner hi-br" /></i> You get the closest match and its cheapest link.</span>{" "}
-          <span>Either way, it saves as an image. Send it to the friend who is about to buy.</span>
+          <span>Price on the shelf? Type it in. <i className="how-chip how-tag tnum" aria-hidden="true">$59.99</i></span>{" "}
+          <span>No price at all? You get the closest match and its cheapest link.</span>{" "}
+          <span>Every bust goes on the public record. Send yours to the friend who is about to buy.</span>
         </p>
       </section>
 
@@ -1005,6 +1041,11 @@ export default function Home() {
 
       {/* ═══ THE RULES ═══ */}
       <RuleDial />
+
+      {/* ═══ HOW URGENCY IS MADE ═══
+          Shown once every number on this page is a real one, and not before:
+          a page cannot call out made-up figures while it has any. */}
+      {allReal && <FakeOffer />}
 
       {/* ═══ THE OFFER ═══
           The film's own picture of the price: a white block a person can

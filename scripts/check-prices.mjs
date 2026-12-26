@@ -177,7 +177,7 @@ async function run(next, how = "photo") {
   try {
     return how === "link"
       ? await engine.scanProductUrl("https://shop.test/lumo-lamp", "us", "verdict")
-      : await engine.scanProduct(Buffer.from("LAMP").toString("base64"), "image/jpeg", "us", "verdict");
+      : await engine.scanProduct(Buffer.from("LAMP").toString("base64"), "image/jpeg", "us", "verdict", undefined, scenario.asked && engine.readAsked(...scenario.asked));
   } catch (err) {
     return { mode: "ERROR", analysis: {}, sourceProduct: {}, error: String(err?.message || err) };
   }
@@ -247,6 +247,37 @@ for (const [label, run_] of [
 {
   const r = await run({ shot: { amount: 120, currency: "USD" }, lensPrice: "$30.00" });
   check("control: $120 against $30 (4 times) is still a verdict, with no note", r.mode === "VERDICT" && !r.priceNote, describe(r));
+}
+
+// ════════════════════════════════════════════════════════════════
+// TYPED PRICES. An object on a shelf has no price in its photo, so the person
+// holding the phone types it. Their number is the asking price, and every
+// rule above still applies to it.
+// ════════════════════════════════════════════════════════════════
+section("A PRICE TYPED IN BY THE PERSON SCANNING");
+for (const [args, want] of [
+  [["59.99", "USD"], { amount: 59.99, currency: "USD" }], [["1249.5", "GBP"], { amount: 1249.5, currency: "GBP" }],
+  [["59.", "USD"], { amount: 59, currency: "USD" }], [["0", "USD"], undefined], [["1,000", "USD"], undefined], [["", "USD"], undefined], [["-5", "USD"], undefined], [["1e9", "USD"], undefined], [[null, null], undefined],
+]) check(`${JSON.stringify(args)} is ${JSON.stringify(want)}`, JSON.stringify(attempt(() => engine.readAsked(...args))) === JSON.stringify(want), JSON.stringify(engine.readAsked(...args)));
+{
+  const r = await run({ shot: null, asked: ["120", "USD"], lensPrice: "$30.00" });
+  check("no price in the photo, $120 typed, $30 found: a verdict, marked as typed", r.mode === "VERDICT" && r.analysis.retailEstimate === 120 && r.analysis.priceTyped === true, describe(r));
+}
+{
+  const r = await run({ shot: { amount: 45, currency: "USD" }, asked: ["120", "USD"], lensPrice: "$30.00" });
+  check("the typed price wins over one read off the photo", r.mode === "VERDICT" && r.analysis.retailEstimate === 120, describe(r));
+}
+{
+  const r = await run({ shot: null, asked: ["120", "EUR"], lensPrice: "$30.00" });
+  check("a typed euro price against a dollar listing is no verdict", r.mode === "FINDER", describe(r));
+}
+{
+  const r = await run({ shot: null, asked: ["3000", "USD"], lensPrice: "$30.00" });
+  check("a slip of the thumb, $3,000 against $30, is no verdict", noted(r), describe(r));
+}
+{
+  const r = await run({ shot: { amount: 120, currency: "USD" }, lensPrice: "$30.00" });
+  check("a price read off the photo is not marked as typed", r.mode === "VERDICT" && !r.analysis.priceTyped, describe(r));
 }
 
 console.error = quiet;

@@ -32,13 +32,13 @@ function SuccessInner() {
       minHeight: "100vh", display: "flex", alignItems: "center", position: "relative",
       justifyContent: "center", background: "var(--bg)", padding: "24px"
     }}>
-      <div className="page-light" aria-hidden="true" style={{ background: "radial-gradient(55% 55% at 50% 0%, rgba(16,217,160,0.14) 0%, transparent 75%)" }} />
+      <div className="page-light" aria-hidden="true" />
       <div style={{ textAlign: "center", maxWidth: "400px", position: "relative", zIndex: 1 }}>
         {/* The end of the purchase is its peak: the mark locks in once, in
             the colour the site keeps for a real, confirmed price. */}
         <div className="success-mark" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 12 12" fill="none">
-            <path d="M2 6.2L4.6 9L10 2.5" stroke="#10d9a0" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M2 6.2L4.6 9L10 2.5" stroke="#0b0a10" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
         <h1 style={{

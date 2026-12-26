@@ -580,6 +580,8 @@ export interface ScanRecord {
    * measurement of the price.
    */
   cached: boolean;
+  /** The asking price was typed in. It has its own page and link, and never enters a public board. */
+  priceTyped?: boolean;
   /**
    * The asking price as the seller showed it, when it was not in US dollars.
    * retailPrice above is always the USD conversion; this is what the page
@@ -648,7 +650,7 @@ export async function recordScan(record: ScanRecord): Promise<boolean> {
 
     pipeline.set(keys.scanRecord(record.id), JSON.stringify(record));
     pipeline.zadd(keys.recordIndex(), { score: record.ts, member: record.id });
-    if (record.verdict === "HIGH_MARKUP") {
+    if (record.verdict === "HIGH_MARKUP" && !record.priceTyped) {
       pipeline.zadd(keys.bustedIndex(), { score: record.ts, member: record.id });
     }
 
@@ -663,7 +665,7 @@ export async function recordScan(record: ScanRecord): Promise<boolean> {
     // Category averages likewise. Neither takes cached repeats: a single viral
     // product would otherwise colonise the leaderboard with copies of itself
     // and drag its whole category's average along with it.
-    if (!record.cached) {
+    if (!record.cached && !record.priceTyped) {
       pipeline.zadd(keys.markupIndex(), { score: record.markup, member: record.id });
       const catKey = keys.categoryStats(record.category || "other");
       pipeline.hincrby(catKey, "count", 1);

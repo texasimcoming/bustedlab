@@ -72,10 +72,10 @@ export default function RuleDial() {
   return (
     <section className="band rulebook reveal" style={{ "--tone": toneOf(name) } as React.CSSProperties}>
       <h2 className="h-big">The rules are public</h2>
-      <p className="lede">Every verdict is produced by these thresholds and nothing else. No manual review. No exceptions.</p>
+      <p className="lede">Every verdict is produced by these thresholds and nothing else. No shop can pay to move one.</p>
 
       <div className="dial" ref={rootRef}>
-        <p className="dial-say">Say it sells for ${SOURCE} at the source.<br />They ask <b className="tnum">${ask.toFixed(2)}</b></p>
+        <p className="dial-say">Say it sells for ${SOURCE} elsewhere.<br />They ask <b className="tnum">${ask.toFixed(2)}</b></p>
         <p className="dial-verdict" aria-hidden="true">{name}</p>
         <input
           type="range" className="dial-range" min={LOW} max={HIGH} step={0.5} value={ask}

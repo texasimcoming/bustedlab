@@ -43,9 +43,9 @@ export const VERDICT_LABEL: Record<ScanRecord["verdict"], string> = {
 };
 
 export const VERDICT_COLOR: Record<ScanRecord["verdict"], string> = {
-  HIGH_MARKUP: "#ef4444",
-  OVERPRICED: "#f59e0b",
-  FAIR: "#10d9a0",
+  HIGH_MARKUP: "#ff2f45",
+  OVERPRICED: "#ffc414",
+  FAIR: "#12d596",
 };
 
 /**

@@ -72,7 +72,7 @@ export default function HeroScan() {
         onPointerMove={hold}
         onPointerLeave={release}
         onClick={e => { if ((e.nativeEvent as PointerEvent).pointerType !== "mouse") replay(); }}
-        aria-label="Run the example scan again"
+        aria-label="Run this scan again"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${PHOTO}-a-840.webp`} srcSet={srcSet("a")} sizes={SIZES} width={1560} height={1560} alt="" fetchPriority="high" decoding="async" />
@@ -81,31 +81,10 @@ export default function HeroScan() {
         <span className="sc-line" aria-hidden="true" />
       </button>
 
-      <div className="hi-measure" key={run} aria-hidden="true">
-        <div className="hi-price hi-ask">
-          <span className="hi-plabel">Asking</span>
-          <span className="hi-pval"><span className="hi-strike">{money(ex.asking)}</span></span>
-        </div>
-        <div className="hi-line">
-          <span className="hi-readout">
-            <span className="hi-num"><span className="hi-count" style={{ "--to": ex.markup } as React.CSSProperties} />%</span>
-            <span className="hi-readout-label">markup</span>
-          </span>
-          <span className="hi-track">
-            <span className="hi-beam" />
-            <span className="hi-node hi-node-a" />
-            <span className="hi-node hi-node-b" />
-          </span>
-        </div>
-        <div className="hi-price hi-src">
-          <span className="hi-plabel">Source</span>
-          <span className="hi-pval">{money(ex.source)}</span>
-        </div>
-      </div>
-      <p className="sc-note" aria-hidden="true">Example: {ex.label.toLowerCase()}</p>
+      <p className="sc-note" aria-hidden="true">{ex.scanned ? `Real scan, ${ex.scanned}. Prices before shipping.` : `Example: ${ex.label.toLowerCase()}`}</p>
 
       <figcaption className="sr-only">
-        Example scan of {ex.title}: asking {money(ex.asking)}, source {money(ex.source)}, a {ex.markup}% markup, verdict busted.
+        {ex.scanned ? `A real scan from ${ex.scanned}` : "Example scan"} of {ex.title}: asking {money(ex.asking)}, sold elsewhere for {money(ex.source)}, a {ex.markup}% markup, verdict busted. Prices before shipping.
       </figcaption>
     </figure>
   );

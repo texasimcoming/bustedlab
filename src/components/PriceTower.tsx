@@ -7,8 +7,8 @@ import { EXAMPLE_SCANS } from "@/content/examples";
  * THE PRICE TOWER.
  *
  * A shot from the film, driven by the visitor's thumb: scrolling lowers the
- * line through $22.99, the part of the price that was never the product
- * breaks away, and what is left is $4.30. The words are the page's, so they
+ * line through $59.99, the part of the price that was never the product
+ * breaks away, and what is left is $34.00. The words are the page's, so they
  * stay sharp and can be read by anything that reads pages.
  *
  * 56 stills (film/tower.py), wide or tall, fetched only as the section comes
@@ -16,7 +16,7 @@ import { EXAMPLE_SCANS } from "@/content/examples";
  * every fourth is enough. Reduced motion gets the last still and the result.
  */
 const FRAMES = 56;
-const src = (tall: boolean, i: number) => `/film/tower-v1/${tall ? "t" : "w"}${String(i).padStart(2, "0")}.webp`;
+const src = (tall: boolean, i: number) => `/film/tower-v2/${tall ? "t" : "w"}${String(i).padStart(2, "0")}.webp`;
 const BEATS = [0.4, 0.66];
 const money = (n: number) => `$${n.toFixed(2)}`;
 
@@ -106,9 +106,11 @@ export default function PriceTower() {
           <h2 className="tower-beat" data-n="0">This is the price they show you.</h2>
           <p className="tower-beat" data-n="1">Take away the story.</p>
           <div className="tower-beat" data-n="2">
-            <p>What is left is what it sells for at the source.</p>
+            <p>What is left is what another shop asks for the same one.</p>
             <p className="tower-rest">The other <span className="tnum">{money(ex.savings)}</span> was the story.</p>
-            <p className="tower-note">Example: {ex.label.toLowerCase()}, from two listings we checked.</p>
+            <p className="tower-note">{ex.scanned
+              ? `Real scan, ${ex.scanned}: ${ex.label.toLowerCase()}, two shops, before shipping.`
+              : `Example: ${ex.label.toLowerCase()}, from two listings we checked.`}</p>
           </div>
         </div>
       </div>

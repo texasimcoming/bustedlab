@@ -101,7 +101,7 @@ function Row({ entry, rank }: { entry: IndexEntry; rank: number }) {
         <div style={{
           display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap",
           fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-          color: "var(--text-3)", letterSpacing: "0.5px", textTransform: "uppercase",
+          color: "var(--text-3)", letterSpacing: "0.5px",
         }}>
           <span style={{ color }}>{VERDICT_LABEL[entry.verdict]}</span>
           <span>{entry.category}</span>
@@ -163,12 +163,12 @@ export default async function IndexPage({ searchParams }: Props) {
 
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 20px 70px", position: "relative", zIndex: 2 }}>
         <div className="label">
-          THE INDEX &middot; LAST {WINDOW_DAYS} DAYS
+          The Index, last {WINDOW_DAYS} days
         </div>
 
         <h1 className="balance" style={{
-          fontFamily: "var(--font-display), sans-serif", fontSize: "clamp(30px,7vw,48px)",
-          fontWeight: "760", letterSpacing: "-0.04em", lineHeight: "1.04",
+          fontFamily: "var(--font-display), sans-serif", fontSize: "clamp(42px,11vw,72px)",
+          fontWeight: "900", letterSpacing: "-0.008em", lineHeight: "0.96",
           color: "var(--text)", marginBottom: "12px",
         }}>
           Everything we have caught
@@ -188,7 +188,7 @@ export default async function IndexPage({ searchParams }: Props) {
               style={{
                 borderRadius: "999px", padding: "9px 14px", textDecoration: "none",
                 fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-                letterSpacing: "0.6px", textTransform: "uppercase",
+                letterSpacing: "0.6px",
                 color: !category ? "var(--accent-bright)" : "var(--text-3)",
                 borderColor: !category ? "var(--accent-2)" : "var(--border-mid)",
               }}
@@ -203,7 +203,7 @@ export default async function IndexPage({ searchParams }: Props) {
                 style={{
                   borderRadius: "999px", padding: "9px 14px", textDecoration: "none",
                   fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-                  letterSpacing: "0.6px", textTransform: "uppercase",
+                  letterSpacing: "0.6px",
                   color: category === c ? "var(--accent-bright)" : "var(--text-3)",
                   borderColor: category === c ? "var(--accent-2)" : "var(--border-mid)",
                 }}
@@ -222,9 +222,9 @@ export default async function IndexPage({ searchParams }: Props) {
           <div className="card" style={{ borderRadius: "18px", padding: "34px 24px", textAlign: "center" }}>
             <div style={{
               fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "11px",
-              letterSpacing: "2px", color: "var(--text-3)", textTransform: "uppercase", marginBottom: "10px",
+              color: "var(--text-3)", marginBottom: "10px",
             }}>
-              NO RECORDS IN THIS WINDOW
+              No records yet
             </div>
             <p style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: "1.6", marginBottom: "18px" }}>
               {category

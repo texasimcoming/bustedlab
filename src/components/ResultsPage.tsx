@@ -2,8 +2,11 @@
 
 import { useRef, useState, useEffect } from "react";
 import VerdictCard, { VerdictData, VerdictType, CardMode, MatchConfidence } from "@/components/VerdictCard";
+import CardFinish, { savedFinish, type Finish } from "@/components/CardFinish";
 import SoundToggle from "@/components/SoundToggle";
 import EvidencePanel from "@/components/EvidencePanel";
+import OfferCompare from "@/components/OfferCompare";
+import type { OfferFacts } from "@/lib/offer-facts";
 import type { ScanEvidence } from "@/lib/live-events";
 import { track } from "@/lib/track";
 import { conversionNote, shareCaption } from "@/lib/verdict-copy";
@@ -12,6 +15,8 @@ interface ScanResult {
   found: boolean;
   shippingNote?: string;
   priceNote?: string;
+  /** What each shop states about delivery, returns and reviews. */
+  offers?: { asking?: OfferFacts; found?: OfferFacts };
   /** What was searched, compared and ruled out. Missing on answers cached before it was recorded. */
   evidence?: ScanEvidence;
   /** Present once the verdict has a permanent record in the ledger. */
@@ -34,6 +39,8 @@ interface ScanResult {
     confidence: "high" | "medium" | "low";
     retailSource: "screenshot" | "estimated" | "shopping";
     retailOriginal?: { amount: number; currency: string; rate: number; asOf: string };
+    /** The asking price was typed in by the person scanning. */
+    priceTyped?: boolean;
   };
 }
 
@@ -61,8 +68,7 @@ export default function ResultsPage({
     // The previous version registered the listener but never ran the check,
     // so a desktop visitor got the compact phone card until they happened to
     // resize the window. Every scan on every desktop rendered the wrong
-    // layout: smaller verdict type, tighter padding, a 68px markup ring where
-    // an 88px one belongs.
+    // layout: smaller verdict type, tighter padding, a shorter photo.
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -85,6 +91,20 @@ export default function ResultsPage({
       body: JSON.stringify({ scanId: scanRef, mode, confidence: matchConfidence }),
       keepalive: true,
     }).catch(() => {});
+  };
+  // The card they keep: the colour one or the black one. It turns over once
+  // when they switch, so the change is seen as a second card.
+  const [finish, setFinish] = useState<Finish>(savedFinish);
+  const pickFinish = (next: Finish) => {
+    if (next === finish) return;
+    setFinish(next);
+    setSaved(false);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cardRef.current?.animate(
+        [{ transform: "perspective(1100px) rotateY(-86deg)" }, { transform: "perspective(1100px) rotateY(0deg)" }],
+        { duration: 420, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" },
+      );
+    }
   };
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -181,7 +201,7 @@ export default function ResultsPage({
       const y = Math.round((H - drawH) / 2) - 90;
       ctx.drawImage(card, x, y, drawW, drawH);
 
-      const display = getComputedStyle(document.documentElement).getPropertyValue("--font-display").trim() || "sans-serif";
+      const display = getComputedStyle(document.documentElement).getPropertyValue("--font-black").trim() || "sans-serif";
       const sans = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim() || "sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "alphabetic";
@@ -189,7 +209,7 @@ export default function ResultsPage({
       ctx.font = `500 38px ${sans}`;
       ctx.fillText("Scan yours at", W / 2, y + drawH + 150);
       ctx.fillStyle = "#e2d8ff";
-      ctx.font = `700 64px ${display}`;
+      ctx.font = `900 78px ${display}`;
       ctx.fillText("bustedlab.com", W / 2, y + drawH + 230);
       return toPng(story, "bustedlab-verdict-story.png");
     } catch {
@@ -340,8 +360,9 @@ export default function ResultsPage({
 
       <div style={{ maxWidth: "520px", margin: "0 auto", padding: "16px 20px 60px", zIndex: 2, position: "relative" }}>
         <div style={{ marginBottom: "12px" }}>
-          <VerdictCard data={verdictData} animate={true} compact={isMobile} cardRef={cardRef} sound />
+          <VerdictCard data={verdictData} animate={true} compact={isMobile} finish={finish} cardRef={cardRef} sound />
         </div>
+        {!isUnresolved && <CardFinish data={verdictData} finish={finish} onPick={pickFinish} />}
 
         {/* No product was shown on a no-match card, so there is nothing to
             call the wrong product. */}
@@ -391,18 +412,17 @@ export default function ResultsPage({
               </button>
             </div>
 
+            <OfferCompare offers={result.offers} prices={mode === "VERDICT" ? { asking: an.retailEstimate, found: sp.price } : undefined} />
+
             {result.scanId && (
               <a
                 href={`/scan/${result.scanId}`}
-                style={{
-                  display: "block", width: "100%", padding: "13px", borderRadius: "14px",
-                  fontSize: "13.5px", textAlign: "center", textDecoration: "none", fontWeight: "550",
-                  marginBottom: "8px", color: "#d6c9ff",
-                  border: "1px solid rgba(169,147,255,0.3)", background: "rgba(138,111,240,0.08)",
-                  fontFamily: "var(--font-sans), sans-serif",
-                }}
+                className="record-link"
               >
-                Permanent link to this verdict
+                {mode === "VERDICT" && <b>On the record.</b>}
+                <span>{mode !== "VERDICT" ? "Permanent link to this result"
+                  : an.verdict === "FAIR" ? "They played it straight, and now it says so. Open the page."
+                  : `Send the page to anyone about to pay $${an.retailEstimate.toFixed(2)}.`}</span>
               </a>
             )}
 
@@ -425,17 +445,17 @@ export default function ResultsPage({
                     // click waiting to happen.
                     display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
                     width: "100%", padding: "15px", borderRadius: "14px",
-                    background: "linear-gradient(180deg, #7dd3fc, #38bdf8)",
-                    color: "#050409", fontWeight: "700", fontSize: "14px",
-                    fontFamily: "var(--font-display), sans-serif", textDecoration: "none",
-                    marginBottom: "8px", boxShadow: "0 0 20px rgba(56,189,248,0.25)",
+                    background: "#bba6ff",
+                    color: "#0b0a10", fontWeight: "700", fontSize: "15px",
+                    fontFamily: "var(--font-sans), sans-serif", textDecoration: "none",
+                    marginBottom: "8px",
                   }}
                 >
                   {mode === "VERDICT" ? `${searchLink ? "Search for it" : "See it"} at $${sp.price.toFixed(2)}` : (
                     <>
                       {searchLink ? "Search this listing" : "Go to this price"}
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M7 17L17 7M17 7H9M17 7V15" stroke="#050409" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M7 17L17 7M17 7H9M17 7V15" stroke="#0b0a10" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </>
                   )}
@@ -444,6 +464,11 @@ export default function ResultsPage({
                 {mode === "VERDICT" && an.retailOriginal && (
                   <p style={{ fontSize: "11px", color: "var(--text-2)", textAlign: "center", marginBottom: "8px", lineHeight: "1.5" }}>
                     {conversionNote(an.retailOriginal)}
+                  </p>
+                )}
+                {mode === "VERDICT" && an.priceTyped && (
+                  <p style={{ fontSize: "12px", color: "var(--text-2)", textAlign: "center", marginBottom: "8px", lineHeight: "1.5" }}>
+                    Asking price typed in by you.
                   </p>
                 )}
                 {result.priceNote && (
@@ -460,12 +485,10 @@ export default function ResultsPage({
             {result.evidence && <EvidencePanel evidence={result.evidence} matched={result.matchConfidence !== "unverified"} />}
 
             {!isPaid && (
-              <div className="offer-card" style={{ padding: "24px 20px 22px", borderRadius: "18px", marginTop: "8px" }}>
-                <p style={{ fontWeight: "650", fontSize: "15px", marginBottom: "4px", color: "#f5f3ff" }}>Running low on scans?</p>
-                <p style={{ fontSize: "13.5px", color: "var(--text-2)", marginBottom: "16px", lineHeight: "1.55" }}>
-                  One-time $4.99. Unlimited scans. Forever.
-                </p>
-                <button onClick={onUpgrade} onPointerEnter={onUpgradeIntent} onPointerDown={onUpgradeIntent} onFocus={onUpgradeIntent} className="btn-primary" style={{ padding: "13px 28px", borderRadius: "12px", fontSize: "14.5px" }}>
+              <div className="after-scan">
+                <p>Everything you buy, checked first.</p>
+                <p>$4.99, once.</p>
+                <button onClick={onUpgrade} onPointerEnter={onUpgradeIntent} onPointerDown={onUpgradeIntent} onFocus={onUpgradeIntent} className="btn-ghost" style={{ padding: "13px 22px", borderRadius: "12px", fontSize: "14.5px" }}>
                   Get unlimited access
                 </button>
                 {!checkoutAvailable && (

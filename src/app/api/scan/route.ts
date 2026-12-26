@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { scanProduct, scanProductUrl, buildShippingNote, type ScanResult } from "@/lib/scan";
+import { scanProduct, scanProductUrl, buildShippingNote, readAsked, type ScanResult } from "@/lib/scan";
 import { proxyImagePath, resignProxyPath } from "@/lib/image-proxy";
 import {
   freeScansRemaining,
@@ -424,11 +424,12 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
       const rawIntent = formData.get("intent");
       const parsedIntent: "verdict" | "finder" | undefined = rawIntent === "finder" ? "finder" : rawIntent === "verdict" ? "verdict" : undefined;
       const bytes = Buffer.from(await imageFile.arrayBuffer());
-      cacheKey = fingerprintImage(bytes) + (parsedIntent ? `:${parsedIntent}` : "");
+      const asked = readAsked(formData.get("asked"), formData.get("askedCurrency"));
+      cacheKey = fingerprintImage(bytes) + (parsedIntent ? `:${parsedIntent}` : "") + (asked ? `:${asked.amount}${asked.currency}` : "");
       const base64 = bytes.toString("base64");
       const mimeType = imageFile.type || "image/jpeg";
       scannedIntent = parsedIntent;
-      runScan = () => scanProduct(base64, mimeType, country, parsedIntent, hooks);
+      runScan = () => scanProduct(base64, mimeType, country, parsedIntent, hooks, asked);
     }
 
     // ── Cache read. This is the layer that makes a viral moment survivable:
@@ -531,6 +532,7 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
         imageUrl: result.sourceProduct.imageUrl,
         productKey: cacheKey || "",
         cached: servedFromCache,
+        ...(result.analysis.priceTyped ? { priceTyped: true } : {}),
         ...(result.analysis.retailOriginal ? { retailOriginal: result.analysis.retailOriginal } : {}),
       });
       // If the write failed, no permanent page exists, so no link is offered.

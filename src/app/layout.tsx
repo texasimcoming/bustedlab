@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-// Self-hosted at build time rather than pulled from fonts.googleapis.com on
+// Served from this site rather than pulled from fonts.googleapis.com on
 // every page load. Three reasons, in order of weight:
 //  1. The stylesheet link was render-blocking and third-party, so first paint
 //     waited on a DNS lookup, a TLS handshake and a redirect to a CDN nobody
@@ -15,23 +15,13 @@ import "./globals.css";
 //     have to disclose.
 // The families are exposed as CSS variables; every inline style in the app
 // references those variables rather than a literal family name.
-// Two variable families, self-hosted at build time (see above): Geist for
-// every word on the site, set tight at display sizes, and Geist Mono for the
-// instrument's readouts (prices, labels, the scan HUD). One variable file
-// each replaces the three families this used to load. The variables keep
-// their old names, so every inline style that asks for --font-display,
-// --font-sans or --font-mono gets the new faces without being touched.
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
+// One family, Archivo (SIL Open Font License, src/fonts/OFL.txt), in two cuts
+// made from its variable file and shipped with the site. The narrow black one
+// is a shop's price card and a tabloid's front page at once, which is what a
+// verdict is; it takes headlines, verdicts and prices. The regular width is for
+// reading. There is no monospaced "instrument" face: a price is not code.
+const display = localFont({ src: "../fonts/archivo-display.woff2", weight: "900", variable: "--font-black", display: "swap" });
+const text = localFont({ src: "../fonts/archivo-text.woff2", weight: "400 800", variable: "--font-sans", display: "swap" });
 
 // Every verdict card that gets shared travels as a link as well as an image,
 // and a link with no preview card is a link nobody clicks. The previous
@@ -47,14 +37,14 @@ export const metadata: Metadata = {
     template: "%s | BustedLab",
   },
   description:
-    "Scan any product. Get the source price, the asking price, and the exact distance between them.",
+    "Scan any product. See what the same thing sells for elsewhere, before you pay.",
   applicationName: "BustedLab",
   keywords: ["product price check", "markup scanner", "wholesale price lookup", "dropshipping check"],
   alternates: { canonical: "/" },
   openGraph: {
     title: "They built the price. We built the scanner.",
     description:
-      "Scan any product. Get the source price, the asking price, and the exact distance between them.",
+      "Scan any product. See what the same thing sells for elsewhere, before you pay.",
     url: "/",
     siteName: "BustedLab",
     type: "website",
@@ -63,7 +53,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "They built the price. We built the scanner.",
-    description: "Scan any product. The source price, the asking price, and the gap.",
+    description: "Scan any product. See what the same thing sells for elsewhere, before you pay.",
   },
   robots: {
     index: true,
@@ -101,7 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // render time, not database load.
   await connection();
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable}`}>
       <head>
         <meta name="theme-color" content="#050409" />
       </head>

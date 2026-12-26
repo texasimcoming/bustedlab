@@ -11,5 +11,6 @@ export interface RealFind { name: string; asked: number; found: number; run: num
 
 export const REAL_FINDS: RealFind[] = [
   { name: "Anti gravity humidifier", asked: 149.95, found: 48.88, run: 13 },
+  { name: "Astronaut galaxy projector", asked: 59.99, found: 34, run: 15 },
   { name: "Neck and shoulder relaxer", asked: 50.49, found: 17.99, run: 13 },
 ];

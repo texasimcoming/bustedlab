@@ -14,7 +14,7 @@ img.h{position:absolute;right:-236px;top:-26px;height:790px}
 h1{position:absolute;left:64px;top:220px;font-size:67px;font-weight:600;letter-spacing:-.05em;line-height:1.04}h1 b{font-weight:600;background:linear-gradient(90deg,#d6c9ff,#8a6ff0);-webkit-background-clip:text;color:transparent}
 p{position:absolute;left:66px;top:386px;font-size:28px;font-weight:500;letter-spacing:-.015em;line-height:1.36;color:#b9b2cc}</style>
 <img class=h src="${data(path.join(pub, "film/hero-b-1200.webp"), "image/webp")}"><div class=n><img src="${data(path.join(pub, "logo-120.webp"), "image/webp")}">BustedLab</div>
-<h1>They built the price.<br><b>We built the scanner.</b></h1><p>See what it sells for at the source,<br>before you pay.</p>`);
+<h1>They built the price.<br><b>We built the scanner.</b></h1><p>The real price of anything you<br>see online. Before you pay.</p>`);
   await p.waitForTimeout(500);
   await p.screenshot({ path: path.join(import.meta.dirname, "../src/app/opengraph-image.jpg"), type: "jpeg", quality: 90 });
   await b.close();

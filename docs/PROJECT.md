@@ -37,6 +37,23 @@ Never change or remove these. If a change would touch one, flag it and ask.
 - The EXACT MATCH / VISUAL MATCH / LOOKALIKE labels.
 - The sign-in and unlock flows.
 
+## What we are for, and how it should feel
+
+The owner's principles, December 2026:
+
+- True value, not only a lower price. The same product for less, with worse quality, delivery or service, can be the worse buy, and then paying more makes sense. So a result also compares delivery, returns and reviews, as each shop states them, and says what the extra money buys (`src/lib/offer-facts.ts`, `src/components/OfferCompare.tsx`). What a shop does not state is shown as "Not stated", never guessed.
+- On the shopper's side against unfair prices, with a sharp tongue and a proof for every claim.
+- Attract, do not push. The price is stated once, very large. No countdown, no stock warning, no crossed-out price of our own, and always a clear way to carry on for free (`src/components/PaywallModal.tsx`).
+- Nothing generic, nothing that looks like AI or stock technology.
+
+How that is applied:
+
+- **Type:** Archivo, two cuts (`src/fonts/`). The narrow black one is for headlines, verdicts and prices; the text one is for everything else. No monospace, no wide-spaced capitals.
+- **Colour:** near-black, white and one violet. Red, amber and green belong to verdicts and are used for nothing else. Flat surfaces: no glows, no gradients behind text, no corner brackets.
+- **The card:** a solid colour with the product's picture cut at the honest price, the cut-off part tinted and slid away. Two finishes, colour and black, and the person picks which to keep.
+- **In a shop:** the camera reads the light, sharpness and distance before the shot, then asks what they are asking for it (`src/components/ShopCamera.tsx`). A typed price goes through `readAsked` in `src/lib/scan.ts` and the card says it was typed in by the person scanning.
+- **Fake urgency, exposed:** `src/components/FakeOffer.tsx` shows three made-up sales tricks as made up. It appears by itself once every number on the page is real, and must not appear before: a page cannot call out invented figures while it shows any.
+
 ## Models and rules
 
 - Sonnet 5.5 at low effort for the first read, the gate, the degraded gate and re-confirmation.
@@ -87,6 +104,7 @@ Never change or remove these. If a change would touch one, flag it and ask.
   - Skimlinks reportedly keeps about 25% and pays on long terms (secondary sources).
 
 - **Runs 12 and 13 (26 Dec 2026):** six real small-store pages on the engine then live, about $0.19 of Claude: 5 right products, 1 miss (a scalp massager confirmed but with no price found), 0 wrong products, 7.7 to 28.1 seconds. Two busts: a humidifier asked at $149.95 and found at $48.88 (207%), a neck relaxer $50.49 against $17.99 (181%). The miss and the self-sourced answers are fixed offline; the fixes are not yet measured live.
+- **Runs 14 and 15 (26 Dec 2026):** six scans of one viral product, the astronaut star projector, on the engine then live, about $0.18 all-in: 0 wrong products, 2 with nothing found, 3 right products that were the asking shop's own listing (the flaw the seller guard fixes; not yet live), and 1 bust. The bust is the introduction film's and the landing page's example: asked at $59.99, the same figure at another shop for $34.00, matched exact, 76% markup, $25.99 apart, 15.1 seconds, $0.026. Checked by hand the same day: same mould, same 125 by 85 mm, same photos. The lower price is another shop's, not a wholesaler's, and both are before shipping, so nothing may call it "the source" or "wholesale", and no shop is named.
 - **Market, December 2026** (figures from search extracts; open the page before publishing any number):
   - US social commerce passes $100B in 2026 ([eMarketer](https://emarketer.com/content/us-social-commerce-forecast-2026)); 63% of Gen Z say they stopped buying on TikTok Shop ([eMarketer](https://www.emarketer.com/content/gen-zers-say-they-re-pulling-back-tiktok-shop)).
   - Direct rivals are small: IsItDropshipped, DropExpose, ShopSaver, DropSpot. Detecting a dropshipper is common; a provable verdict on a shareable card is not.
@@ -119,7 +137,7 @@ Each browser count carries one channel word (`src/lib/source.ts`). Tag every lin
 
 ## Example photos: the shot list
 
-The landing page's hero and price tower read the first entry in `src/content/examples.ts`. The hero's phone and the tower are pictures of that example (`film/hero.py`, `film/tower.py`), so a new first entry needs both rendered again. For each new example: one product you own, bought cheaply, with its two prices verified by you (the asking price on an ad or shop listing, and the source price on a wholesale listing for the same configuration).
+The landing page's hero and price tower read the first entry in `src/content/examples.ts`. It is the star projector, a scan the live engine ran (run 15); its pictures are renders of our own model of it. The hero's phone and the tower are pictures of that example (`film/hero.py`, `film/tower.py`), so a new first entry needs both rendered again. For each new example: one product you own, bought cheaply, with its two prices verified by you (the asking price on an ad or shop listing, and the source price on a wholesale listing for the same configuration).
 
 - **Products:** an LED light therapy face mask (`led-face-mask`), an electric scalp massager (`scalp-massager`), a galaxy star projector night light (`star-projector`), a USB portable blender (`portable-blender`), a posture corrector brace (`posture-corrector`).
 - **Framing:** square, at least 2400 px, the product about 60% of the frame's width, centred, held or used by one hand to show its size. Keep everything important in the middle band: phones crop the top and bottom fifth.

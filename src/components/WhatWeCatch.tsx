@@ -69,7 +69,7 @@ export default function WhatWeCatch() {
   return (
     <section className="band reveal">
       <h2 className="h-big">What we catch</h2>
-      <p className="lede">Eight {real ? "scans" : "examples"} on one scale. The green is what each one sells for at the source.</p>
+      <p className="lede">Eight {real ? "scans" : "examples"} on one scale. The green is what each one sells for elsewhere.</p>
       <ol className="sky" ref={rootRef} data-cut={cut || undefined}>
         {pillars.map(p => {
           const inside = (

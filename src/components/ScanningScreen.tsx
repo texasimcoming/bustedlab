@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LiveEvent, LiveItem, LiveVerdict } from "@/lib/live-events";
-import { startHologram, type Hologram } from "@/lib/hologram";
 import { formatAsking } from "@/lib/live-words";
 
 // ════════════════════════════════════════════════════════════════
@@ -131,12 +130,9 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
   const view = useMemo(() => events.reduce((v, e) => apply(v, e, isLink), START), [events, isLink]);
   const shown = preview || view.image || null;
   const [elapsed, setElapsed] = useState(0);
-  const [holo, setHolo] = useState(false);
 
   const stage = useRef<HTMLDivElement>(null);
   const beams = useRef<HTMLCanvasElement>(null);
-  const cloud = useRef<HTMLCanvasElement>(null);
-  const hologram = useRef<Hologram | null>(null);
   const nodes = useRef(new Map<string, HTMLDivElement>());
   const live = useRef({ cards: view.cards, finished, locked: view.locked });
   useEffect(() => { live.current = { cards: view.cards, finished, locked: view.locked }; }, [view.cards, view.locked, finished]);
@@ -147,26 +143,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
     return () => clearInterval(timer);
   }, []);
 
-  // The photo is lifted into light once the machine has read it.
   const hasRead = view.stage >= 1;
-  useEffect(() => {
-    if (!shown || !hasRead || !cloud.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let gone = false;
-    const image = new Image();
-    image.onload = () => {
-      if (gone || !cloud.current) return;
-      hologram.current = startHologram(cloud.current, image, () => setHolo(false));
-      if (hologram.current) setHolo(true);
-    };
-    image.src = shown;
-    return () => {
-      gone = true;
-      hologram.current?.stop();
-      hologram.current = null;
-      setHolo(false);
-    };
-  }, [shown, hasRead]);
-  useEffect(() => { if (view.locked) hologram.current?.lock(); }, [view.locked]);
 
   // Places every listing on the ring and draws the beams, once a frame.
   useEffect(() => {
@@ -194,7 +171,6 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
       const winner = over ? [...cards].reverse().find(c => c.status === "same") : undefined;
       const order = new Map<Status, number>();
 
-      ctx.globalCompositeOperation = "lighter";
       for (const card of cards) {
         const node = nodes.current.get(card.id);
         if (!node) continue;
@@ -230,7 +206,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
 
         const lit = card.status === "comparing" || (card.status === "same") || (judged && age < 700);
         if (!lit || winner) continue;
-        const colour = card.status === "same" ? "46,230,176" : judged && age > 0 ? "255,77,94" : "169,147,255";
+        const colour = card.status === "same" ? "18,213,150" : judged && age > 0 ? "255,47,69" : "255,255,255";
         const fade = judged && age > 0 ? 1 - age / 700 : 1;
         const dx = p.x - cx, dy = p.y - cy, len = Math.hypot(dx, dy) || 1;
         const from = Math.min(0.62, 74 / len);
@@ -239,7 +215,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
         line.addColorStop(0, `rgba(${colour},0)`);
         line.addColorStop(1, `rgba(${colour},${0.75 * fade})`);
         ctx.strokeStyle = line;
-        ctx.lineWidth = card.status === "same" ? 2 : 1.1;
+        ctx.lineWidth = card.status === "same" ? 3 : 1.5;
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
         // Light running both ways along the beam while the two are compared.
         if (!still) {
@@ -256,28 +232,14 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
         const x0 = cx - Math.min(92, W * 0.24) + 72, x1 = met.x - 31 * met.s - 8;
         if (x1 > x0) {
           const glow = ctx.createLinearGradient(x0, 0, x1, 0);
-          glow.addColorStop(0, "rgba(169,147,255,0.9)");
-          glow.addColorStop(1, "rgba(46,230,176,1)");
+          glow.addColorStop(0, "#ffffff");
+          glow.addColorStop(1, "#12d596");
           ctx.strokeStyle = glow;
-          for (const [width, alpha] of [[9, 0.16], [2.5, 1]]) {
+          for (const [width, alpha] of [[3, 1]]) {
             ctx.globalAlpha = alpha * met.o; ctx.lineWidth = width;
             ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x1, cy); ctx.stroke();
           }
           ctx.globalAlpha = 1;
-        }
-      }
-      // The ring itself, a hairline with the slots ticked on it.
-      if (!winner) {
-        ctx.strokeStyle = "rgba(169,147,255,0.13)";
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.ellipse(cx, cy, rx * 0.66, ry * 0.66, 0, 0, 7); ctx.stroke();
-        for (let i = 0; i < 72; i++) {
-          const a = (i / 72) * Math.PI * 2 - spin * 3, long = i % 6 === 0;
-          ctx.strokeStyle = `rgba(201,184,255,${long ? 0.34 : 0.13})`;
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * rx * 0.66, cy + Math.sin(a) * ry * 0.66);
-          ctx.lineTo(cx + Math.cos(a) * rx * (long ? 0.7 : 0.68), cy + Math.sin(a) * ry * (long ? 0.7 : 0.68));
-          ctx.stroke();
         }
       }
     };
@@ -295,21 +257,18 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
   return (
     <div className={`ls${view.locked ? " ls-locked" : ""}${paired ? " ls-paired" : ""}`}>
       <div className="ls-top" aria-hidden="true">
-        <span className="ls-live"><i />LIVE SCAN</span>
+        <span>Live from the search</span>
         <span className="tnum">{elapsed}s</span>
       </div>
 
       <div className="ls-stage" ref={stage} aria-hidden="true">
-        <div className="ls-floor" />
         <canvas ref={beams} className="ls-beams" />
-        <div className={`ls-core${holo ? " ls-core-holo" : ""}`}>
+        <div className="ls-core">
           {shown ? (
             // A local data: URL, or a signed path on this site.
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="" className="ls-photo" />
           ) : <span className="ls-core-wait">Opening the page</span>}
-          <canvas ref={cloud} className="ls-cloud" />
-          <span className="hi-corner hi-tl" /><span className="hi-corner hi-tr" /><span className="hi-corner hi-bl" /><span className="hi-corner hi-br" />
           {!hasRead && <div className="scan-beam" />}
           {paired && view.asking && <span className="ls-ask tnum">{view.asking}</span>}
         </div>

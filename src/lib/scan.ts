@@ -201,6 +201,7 @@ import { UNJUDGED, evidenceOf, TRACE_IMAGE_MAX, type ScanEvidence } from "@/lib/
 import { normalizeCurrency, parsePrice, toUsd } from "@/lib/fx";
 import { capForModel, scaleImage, CANDIDATE_IMAGE_LONG_EDGE } from "@/lib/image-cap";
 import { fetchPublic } from "@/lib/net-guard";
+import { clearlyWorse, factsFromRow, offerFromPage, poorlyReviewed, sellable, type OfferFacts, type PageOffer } from "@/lib/offer-facts";
 
 // ════════════════════════════════════════════════════════════════
 // MODELS. Chosen per role from the production evaluation (evals/results,
@@ -481,7 +482,9 @@ async function pricesInUsd(candidates: ShoppingCandidate[]): Promise<ShoppingCan
   for (const c of candidates) {
     if (!c.currency || c.currency === "USD" || c.price <= 0) { out.push(c); continue; }
     const converted = await toUsd(c.price, c.currency);
-    out.push({ ...c, price: converted && converted.usd > 0.5 ? converted.usd : 0, currency: "USD", statedCurrency: c.currency });
+    const usd = converted && converted.usd > 0.5 ? converted.usd : 0;
+    const facts = c.facts?.deliveryFee ? { ...c.facts, deliveryFee: usd * (c.facts.deliveryFee / c.price) } : c.facts;
+    out.push({ ...c, price: usd, currency: "USD", statedCurrency: c.currency, ...(facts ? { facts } : {}) });
   }
   return out;
 }
@@ -549,8 +552,10 @@ export interface ScanResult {
   // tomorrow." undefined when the requester is in the US (search already
   // matches their own market) or when there's no linked source to caveat.
   shippingNote?: string;
-  /** Why a scan that could have had a verdict has none: PLAUSIBLE GAP. */
+  /** Why a scan that could have had a verdict has none, or a milder one: PLAUSIBLE GAP, A FAIR ALTERNATIVE. */
   priceNote?: string;
+  /** What each shop states about buying it, in USD. See offer-facts.ts. */
+  offers?: { asking?: OfferFacts; found?: OfferFacts };
   sourceProduct: {
     title: string;
     price: number;
@@ -580,6 +585,8 @@ export interface ScanResult {
     // shows this beside the converted figure rather than a raw number in
     // the wrong currency.
     retailOriginal?: RetailOriginal;
+    /** The asking price was typed in, not read off a photo or a page. */
+    priceTyped?: boolean;
   };
   /** What was searched, compared and ruled out to reach this answer. */
   evidence?: ScanEvidence;
@@ -672,6 +679,9 @@ interface ShoppingCandidate {
   // anything had looked at it, which is how price became a precondition
   // for being identified at all.
   rank: number;
+  // What the listing states about buying it. `price` already includes a
+  // stated delivery fee. See A FAIR ALTERNATIVE in offer-facts.ts.
+  facts?: OfferFacts;
 }
 
 // What an earlier layer already read about the product, used to ORDER
@@ -696,8 +706,9 @@ interface ShoppingMatch {
   productUrl: string;
   source: string;
   productId?: string;
-  rating?: number;
-  reviews?: number;
+  facts?: OfferFacts;
+  /** Other listings confirmed "exact" with this one, for THE LAST CHECK. */
+  alternates?: ShoppingCandidate[];
   candidates: ShoppingCandidate[];
 }
 
@@ -727,6 +738,7 @@ interface PageProductData {
   imageUrl: string;
   description: string;   // full product description text, when available — feeds query enrichment
   searchQuery: string;   // specific search query built from title + description + page content
+  facts?: OfferFacts;    // what the page states about buying it (offer-facts.ts)
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -775,6 +787,18 @@ export function listedPrice(text: unknown, extracted: unknown, currencyHint?: un
   // for dollars it would be a wrong price; dropped, it only costs one.
   if (written && !read.currency && /[\p{L}\p{Sc}]/u.test(String(text))) amount = null;
   return { amount: amount && amount > 0 ? amount : 0, currency: read.currency };
+}
+
+/**
+ * A provider's row as an offer: its price with the delivery fee it states, and
+ * what it says about buying it. A used, refurbished or sold-out listing keeps
+ * its picture and its name, which still help to identify the product, and
+ * gives no price. See A FAIR ALTERNATIVE in offer-facts.ts.
+ */
+export function offerOf(row: Record<string, unknown>, listed: { amount: number; currency: string }): { price: number; facts?: OfferFacts } {
+  const facts = factsFromRow(row, listed.currency);
+  const price = listed.amount > 0.5 && sellable(facts) ? listed.amount + (facts.deliveryFee ?? 0) : 0;
+  return { price, ...(Object.keys(facts).length > 0 ? { facts } : {}) };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -1353,7 +1377,7 @@ async function searchLensViaSerpApi(imageUrl: string, severity: Severity = "iden
       const price = m.price as { extracted_value?: number; currency?: string; value?: string } | undefined;
       const listed = listedPrice(price?.value, price?.extracted_value, price?.currency);
       candidates.push({
-        price: listed.amount > 0.5 ? listed.amount : 0,
+        ...offerOf(m, { amount: listed.amount, currency: normalizeCurrency(price?.currency) || listed.currency }),
         currency: normalizeCurrency(price?.currency) || listed.currency || undefined,
         title: String(m.title || ""),
         imageUrl,
@@ -1437,7 +1461,7 @@ async function searchLensViaSerper(imageUrl: string): Promise<ShoppingMatch | nu
       seen.add(dedupeKey);
       const listed = listedPrice(m.price, m.extractedPrice);
       candidates.push({
-        price: listed.amount > 0.5 ? listed.amount : 0,
+        ...offerOf(m, listed),
         currency: listed.currency || undefined,
         title: String(m.title || ""),
         imageUrl: image,
@@ -1535,7 +1559,7 @@ async function searchShoppingViaSerper(query: string, severity: Severity = "iden
       .map((r) => {
         const listed = listedPrice(r.price, r.extractedPrice);
         return {
-          price: listed.amount,
+          ...offerOf(r, listed),
           currency: listed.currency || undefined,
           title: String(r.title || ""),
           imageUrl: String(r.imageUrl || r.thumbnailUrl || ""),
@@ -1569,9 +1593,9 @@ async function searchShoppingViaSerpApi(query: string, severity: Severity = "ide
     // the Serper shopping path above.
     const results: ShoppingCandidate[] = ((data.shopping_results || []) as Record<string, unknown>[])
       .map((r) => ({ row: r, listed: listedPrice(r.price, r.extracted_price) }))
-      .filter(({ row, listed }) => listed.amount > 0.5 && row.thumbnail)
+      .filter(({ row, listed }) => offerOf(row, listed).price > 0.5 && row.thumbnail)
       .map(({ row: r, listed }, i) => ({
-        price: listed.amount,
+        ...offerOf(r, listed),
         currency: listed.currency || undefined,
         title: String(r.title || ""),
         imageUrl: String(r.thumbnail || ""),
@@ -1616,7 +1640,7 @@ interface RetailerProvider {
   name: string;
   engine: string;
   extraParams: Record<string, string>;
-  parse: (data: Record<string, unknown>) => Array<{ price: number; title: string; imageUrl: string; productUrl: string; productId?: string }>;
+  parse: (data: Record<string, unknown>) => Array<{ price: number; title: string; imageUrl: string; productUrl: string; productId?: string; facts?: OfferFacts }>;
 }
 
 const DIRECT_RETAILERS: RetailerProvider[] = [
@@ -1627,10 +1651,10 @@ const DIRECT_RETAILERS: RetailerProvider[] = [
     parse: (data) => {
       const results = (data.organic_results as Record<string, unknown>[]) || [];
       return results
-        .map(r => ({ r, price: listedPrice(r.price, r.extracted_price).amount }))
-        .filter(({ r, price }) => price > 0.5 && r.thumbnail)
-        .map(({ r, price }) => ({
-          price,
+        .map(r => ({ r, offer: offerOf(r, { ...listedPrice(r.price, r.extracted_price), currency: "USD" }) }))
+        .filter(({ r, offer }) => offer.price > 0.5 && r.thumbnail)
+        .map(({ r, offer }) => ({
+          ...offer,
           title: String(r.title || ""),
           imageUrl: String(r.thumbnail || ""),
           productUrl: String(r.link || r.link_clean || ""),
@@ -1649,7 +1673,7 @@ const DIRECT_RETAILERS: RetailerProvider[] = [
         .map(r => {
           const offer = r.primary_offer as Record<string, unknown>;
           return {
-            price: typeof offer.offer_price === "number" ? offer.offer_price : 0,
+            ...offerOf(r, { amount: typeof offer.offer_price === "number" ? offer.offer_price : 0, currency: "USD" }),
             title: String(r.title || ""),
             imageUrl: String(r.thumbnail || ""),
             productUrl: String(r.product_page_url || ""),
@@ -1670,7 +1694,7 @@ const DIRECT_RETAILERS: RetailerProvider[] = [
         .map(r => {
           const price = r.price as Record<string, unknown>;
           return {
-            price: typeof price.extracted === "number" ? price.extracted : 0,
+            ...offerOf(r, { amount: typeof price.extracted === "number" ? price.extracted : 0, currency: "USD" }),
             title: String(r.title || ""),
             imageUrl: String(r.thumbnail || ""),
             productUrl: String(r.link || ""),
@@ -1818,6 +1842,7 @@ function buildShoppingMatch(candidates: ShoppingCandidate[]): ShoppingMatch | nu
     productUrl: lead.productUrl,
     source: lead.source,
     productId: lead.productId,
+    facts: lead.facts,
     candidates,
   };
 }
@@ -1844,7 +1869,7 @@ function buildShoppingMatch(candidates: ShoppingCandidate[]): ShoppingMatch | nu
 // ════════════════════════════════════════════════════════════════
 function applyVerifiedCandidate(
   match: ShoppingMatch,
-  verified: { best: ShoppingCandidate; confidence: "exact" | "likely" | "unverified" }
+  verified: Pick<Verified, "best" | "confidence" | "tier">
 ): ShoppingMatch {
   return {
     ...match,
@@ -1853,6 +1878,8 @@ function applyVerifiedCandidate(
     productUrl: verified.best.productUrl,
     source: verified.best.source,
     productId: verified.best.productId,
+    facts: verified.best.facts,
+    alternates: verified.confidence === "exact" ? verified.tier : undefined,
     lowestPrice: verified.best.price,
     priceCurrency: statedCurrencyOf(verified.best),
     highestPrice: Math.max(match.highestPrice, verified.best.price),
@@ -2422,7 +2449,10 @@ function settleVerdictOf(checked: Checked[], ordered: ShoppingCandidate[], optio
     // Among confirmed listings, one priced in the asking price's own
     // currency comes first: it is the only kind a verdict can be made on.
     const local = options.sale?.currency ? allPriced.filter(c => sameMarket(options.sale!.currency, statedCurrencyOf(c.candidate))) : [];
-    const priced = rule === "cheapest" && local.length > 0 ? local : allPriced;
+    const market = rule === "cheapest" && local.length > 0 ? local : allPriced;
+    // Then one buyers do not warn about. See A FAIR ALTERNATIVE.
+    const sound = market.filter(c => !poorlyReviewed(c.candidate.facts));
+    const priced = sound.length > 0 ? sound : market;
     return rule === "best-ranked" || priced.length === 0
       ? (priced[0] || inTier[0])
       : priced.reduce((best, c) => (c.candidate.price < best.candidate.price ? c : best), priced[0]);
@@ -2869,6 +2899,7 @@ async function reuseIdentification(
     productUrl: hit.entry.productUrl,
     source: hit.entry.source,
     productId: hit.entry.productId,
+    facts: hit.entry.facts,
     candidates: pool.candidates,
   };
 }
@@ -2899,6 +2930,11 @@ function shouldReplace(
 // address read off a screenshot, a search result), so it goes through
 // fetchPublic: no private or internal address, at any redirect hop.
 async function fetchProductPageHtml(url: string): Promise<string | null> {
+  return (await fetchProductPage(url, 9000)).html;
+}
+
+/** A page's HTML, or null, and whether the site itself says the page no longer exists. */
+async function fetchProductPage(url: string, timeoutMs: number): Promise<{ html: string | null; gone: boolean }> {
   try {
     const res = await fetchPublic(url, {
       headers: {
@@ -2906,14 +2942,14 @@ async function fetchProductPageHtml(url: string): Promise<string | null> {
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
       },
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res || !res.ok) return null;
+    if (!res || !res.ok) return { html: null, gone: res?.status === 404 || res?.status === 410 };
     const contentType = res.headers.get("content-type") || "";
-    if (!contentType.includes("text/html") && !contentType.includes("xml")) return null;
-    return await res.text();
+    if (!contentType.includes("text/html") && !contentType.includes("xml")) return { html: null, gone: false };
+    return { html: await res.text(), gone: false };
   } catch {
-    return null;
+    return { html: null, gone: false };
   }
 }
 
@@ -3123,7 +3159,7 @@ async function extractPageProductData(html: string, priceSeverity: Severity = "i
   const rawText = stripHtmlForText(html, 9000);
   const searchQuery = await buildEnrichedSearchQuery(title, description, rawText);
 
-  return { title, ...(brand ? { brand } : {}), price, currency, imageUrl, description, searchQuery: searchQuery || title };
+  return { title, ...(brand ? { brand } : {}), price, currency, imageUrl, description, searchQuery: searchQuery || title, facts: offerFromPage(html).facts };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -3148,9 +3184,9 @@ export interface ScanHooks {
 }
 
 export async function scanProduct(
-  imageBase64: string, mimeType: string, country?: string, intent?: "verdict" | "finder", hooks: ScanHooks = {}
+  imageBase64: string, mimeType: string, country?: string, intent?: "verdict" | "finder", hooks: ScanHooks = {}, asked?: AskedPrice
 ): Promise<ScanResult> {
-  return settleScan(() => scanImage(imageBase64, mimeType, country, intent), hooks);
+  return settleScan(() => scanImage(imageBase64, mimeType, country, intent, asked), hooks);
 }
 
 /**
@@ -3177,16 +3213,124 @@ async function settleScan(run: () => Promise<ScanResult>, hooks: ScanHooks = {})
   return evidence ? { ...result, evidence } : result;
 }
 
+// ════════════════════════════════════════════════════════════════
+// THE LAST CHECK: IS IT A FAIR ALTERNATIVE?
+//
+// Everything so far worked from a search index, which can be days old. Before
+// an answer is given, the page of the listing it rests on is opened, together
+// with the next cheapest confirmed ones, and asked: is it still for sale, is
+// it new, what does it cost with delivery, do its buyers warn about it. The
+// cheapest that passes is the answer. When none does, the scan still shows
+// what it found, says why, and accuses nobody.
+//
+// Page fetches only, no model and no search credit, side by side, and capped,
+// so a slow shop costs seconds and never the answer. A page that cannot be
+// read changes nothing.
+// ════════════════════════════════════════════════════════════════
+const SOURCE_PAGE_MS = 4_000;
+const SOURCE_PAGES = 3;
+
+export interface FairCheck {
+  facts?: OfferFacts;
+  /** What it costs in USD, delivery included where a fee is stated. */
+  price: number;
+  /** Why this listing is not a fair alternative. */
+  refused?: string;
+}
+
+/**
+ * The page's word against the search's, for one listing. The page's price is
+ * taken only when it states exactly one, in the listing's own currency: a page
+ * with several sizes does not say which of them was found. One under half the
+ * search's is a sample or a deposit, and is not held against anyone.
+ */
+export async function settleFairCheck(
+  listing: { price: number; facts?: OfferFacts; currency: string | null }, page: PageOffer & { gone?: boolean }
+): Promise<FairCheck> {
+  const { price, currency } = listing;
+  const fromSearch = listing.facts;
+  const facts: OfferFacts = { ...fromSearch, ...page.facts };
+  const itemBefore = price - (fromSearch?.deliveryFee ?? 0);
+  let item = itemBefore;
+  facts.deliveryFee = fromSearch?.deliveryFee;
+  if (page.currency && page.currency === currency) {
+    const prices = [...new Set(page.prices)];
+    const stated = prices.length === 1 ? (await toUsd(prices[0], page.currency))?.usd : undefined;
+    if (stated && stated >= itemBefore / 2) item = stated;
+    if (page.facts.deliveryFee !== undefined) {
+      facts.deliveryFee = page.facts.deliveryFee === 0 ? 0 : (await toUsd(page.facts.deliveryFee, page.currency))?.usd;
+    }
+  }
+  if (facts.deliveryFee === undefined) delete facts.deliveryFee;
+  const settled = { price: item + (facts.deliveryFee ?? 0), ...(Object.keys(facts).length > 0 ? { facts } : {}) };
+  if (page.gone || facts.inStock === false) return { ...settled, refused: "The cheaper listing we found is sold out, so it is not held against this shop." };
+  if (facts.isNew === false) return { ...settled, refused: "The cheaper listing we found is not new, so it is not held against this shop." };
+  if (poorlyReviewed(facts)) return { ...settled, refused: `Cheaper elsewhere, but buyers there rate it ${facts.rating!.toFixed(1)} out of 5. That is not a better deal.` };
+  return settled;
+}
+
+interface FairSource { match: ShoppingMatch; url: string; isDirect: boolean; refused?: string }
+
+/** The cheapest confirmed listing that is a fair alternative, or the one there was and why it is not. */
+async function fairSource(match: ShoppingMatch, sale: Sale): Promise<FairSource> {
+  const link = match.productUrl ? await resolveMerchantLink(match.productUrl, match.productId) : { url: "", isDirect: false };
+  const first: ShoppingCandidate = {
+    price: match.lowestPrice, title: match.title, imageUrl: match.imageUrl, productUrl: link.url, source: match.source,
+    productId: match.productId, facts: match.facts, rank: 0, statedCurrency: match.priceCurrency ?? undefined,
+  };
+  const others = (match.alternates || [])
+    .filter(c => c.price > 0 && c.productUrl && c.productUrl !== match.productUrl && !isGoogleDomain(c.productUrl) &&
+      !isSellersOwn(c, sale.seller) && sameMarket(match.priceCurrency, statedCurrencyOf(c)))
+    .sort((a, b) => a.price - b.price)
+    .slice(0, SOURCE_PAGES - 1);
+
+  const checked = await Promise.all([first, ...others].map(async (listing, i) => {
+    const { html, gone } = i > 0 || link.isDirect ? await fetchProductPage(listing.productUrl, SOURCE_PAGE_MS) : { html: null, gone: false };
+    const page = html ? offerFromPage(html, sale.market) : { facts: {}, prices: [], currency: "" };
+    const currency = i === 0 ? match.priceCurrency ?? null : statedCurrencyOf(listing);
+    return { listing, read: !!html, ...(await settleFairCheck({ price: listing.price, facts: listing.facts, currency }, { ...page, gone })) };
+  }));
+  const fair = checked.filter(c => !c.refused && c.price > 0);
+  const chosen = fair.length > 0 ? fair.reduce((best, c) => (c.price < best.price ? c : best)) : checked[0];
+  traceStep("fair_check", {
+    chosen: checked.indexOf(chosen), refused: chosen.refused ?? null,
+    listings: checked.map(c => ({ link: c.listing.productUrl.slice(0, 160), read: c.read, before: c.listing.price, after: c.price, facts: c.facts ?? null, refused: c.refused ?? null })),
+  });
+  const { listing } = chosen;
+  const settled = {
+    ...match, title: listing.title, imageUrl: listing.imageUrl, source: listing.source, productId: listing.productId,
+    productUrl: chosen === checked[0] ? match.productUrl : listing.productUrl,
+    lowestPrice: chosen.price, highestPrice: Math.max(match.highestPrice, chosen.price), facts: chosen.facts,
+  };
+  return { match: settled, url: listing.productUrl, isDirect: chosen === checked[0] ? link.isDirect : true, refused: chosen.refused };
+}
+
 /** The one line under the card that says what the numbers cannot. */
 export const ONLY_SELLER_NOTE = "The only listing we could confirm is this seller's own. No one else we checked sells this exact item.";
 
-function noteFor(sale: Sale, gapImplausible: boolean, onlyTheSeller: boolean, confidence: string): { priceNote?: string } {
+/**
+ * calculateVerdict(), with one thing it cannot see: a listing that is cheaper
+ * and clearly a worse deal, on terms both shops state, is a yellow card and
+ * never a red one.
+ */
+export function verdictFor(retail: number, source: number, asking: OfferFacts | undefined, found: OfferFacts | undefined) {
+  const measured = calculateVerdict(retail, source);
+  const note = measured.verdict === "HIGH_MARKUP" ? clearlyWorse(asking, found) : null;
+  return note ? { ...measured, verdict: "OVERPRICED" as const, note } : { ...measured, note: undefined };
+}
+
+function offersOf(asking: OfferFacts | undefined, found: OfferFacts | undefined): Pick<ScanResult, "offers"> {
+  const stated = (f: OfferFacts | undefined) => !!f && Object.keys(f).length > 0;
+  return stated(asking) || stated(found) ? { offers: { ...(stated(asking) ? { asking } : {}), ...(stated(found) ? { found } : {}) } } : {};
+}
+
+function noteFor(sale: Sale, gapImplausible: boolean, onlyTheSeller: boolean, confidence: string, fair?: string): { priceNote?: string } {
   if (gapImplausible) return { priceNote: IMPLAUSIBLE_GAP_NOTE };
   if (onlyTheSeller) return { priceNote: ONLY_SELLER_NOTE };
-  if (sale.label && confidence !== "unverified") {
-    return { priceNote: `Sold here as ${sale.label}. We found the same item without that name at ${sale.exactSellers.size} other sellers.` };
-  }
-  return {};
+  const label = sale.label && confidence !== "unverified"
+    ? `Sold here as ${sale.label}. We found the same item without that name at ${sale.exactSellers.size} other sellers.` : "";
+  const priceNote = [label, fair].filter(Boolean).join(" ");
+  return priceNote ? { priceNote } : {};
 }
 
 /**
@@ -3225,10 +3369,28 @@ function betterSource(
   if (incumbentIsSeller) return true;
   const local = (currency: string | null | undefined) => sameMarket(sale.currency, currency);
   if (sale.currency && incumbent.lowestPrice > 0 && local(incumbent.priceCurrency) && !local(statedCurrencyOf(challenger.best))) return false;
+  // A lower price from a badly reviewed listing does not displace a sound one.
+  if (incumbent.lowestPrice > 0 && poorlyReviewed(challenger.best.facts) && !poorlyReviewed(incumbent.facts)) return false;
   return shouldReplace(confidence, incumbent.lowestPrice, challenger.confidence, challenger.best.price);
 }
 
-async function scanImage(imageBase64: string, mimeType: string, country?: string, intent?: "verdict" | "finder"): Promise<ScanResult> {
+/**
+ * The asking price as the person typed it, for an object in front of them: a
+ * thing on a shelf has no price in the picture. It stands in for a price read
+ * off the photo, and the result says so (`priceTyped`).
+ */
+export interface AskedPrice { amount: number; currency: string }
+
+/** "24.99" and "GBP" from the scan form, or undefined when it is not a price. */
+export function readAsked(amount: unknown, currency: unknown): AskedPrice | undefined {
+  const code = normalizeCurrency(currency) || "USD";
+  // Exactly what the camera's keypad can produce. Anything else is not a price.
+  const text = String(amount ?? "");
+  const value = /^\d{1,6}(\.\d{0,2})?$/.test(text) ? Number(text) : 0;
+  return value >= 0.5 && value <= 100_000 ? { amount: value, currency: code } : undefined;
+}
+
+async function scanImage(imageBase64: string, mimeType: string, country?: string, intent?: "verdict" | "finder", asked?: AskedPrice): Promise<ScanResult> {
   const requesterCountry = sanitizeCountry(country);
   const budget = createBudget();
   // Read once, applied for the whole scan. "degraded" means the day's model
@@ -3253,7 +3415,8 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   })();
   // Nothing awaits it if the read fails first; its own failures are recorded inside.
   lensSearch.catch(() => null);
-  const vision = await extractFromImage(modelPhoto.data, modelPhoto.mimeType, spendMode, intent);
+  const read = await extractFromImage(modelPhoto.data, modelPhoto.mimeType, spendMode, intent);
+  const vision = asked ? { ...read, visiblePrice: asked.amount, currency: asked.currency } : read;
   // No read at all, on a scan that needs one: the result is already decided
   // (could not be completed), so nothing else is worth paying for.
   // The search is let finish, so its temporary copy of the photo is gone
@@ -3618,6 +3781,14 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   traceStep("identified", { engineUsed, confidence, title: shopping?.title.slice(0, 120) || null, priced: hasSourcePrice, ...listingOf(shopping) });
   if (shopping && !hasSourcePrice) return getUnresolvedResult();
 
+  // ── THE LAST CHECK, on a confirmed listing that is not the seller's own. ──
+  let source: Omit<FairSource, "match"> | null = null;
+  if (shopping && confidence !== "unverified" && !onlyTheSeller) {
+    const { match, ...rest } = await fairSource(shopping, sale);
+    shopping = match;
+    source = rest;
+  }
+
   // ── Publish the identification for the next person to scan this product.
   //    Written here, at the end, so what gets stored is the answer AFTER
   //    every pricing layer has run - which is why a later scan can reuse it
@@ -3625,7 +3796,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   //    confirmed, priced identification is worth storing, and never one the
   //    cache itself supplied: refreshing an entry on every hit would let an
   //    hour-old price live forever. ──
-  if (shopping && !servedFromIdentityCache && !onlyTheSeller && confidence === "exact" && hasSourcePrice) {
+  if (shopping && !servedFromIdentityCache && !onlyTheSeller && confidence === "exact" && hasSourcePrice && !source?.refused) {
     await storeIdentity(fingerprint, {
       title: shopping.title,
       price: shopping.lowestPrice,
@@ -3635,6 +3806,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
       productUrl: shopping.productUrl,
       source: shopping.source,
       productId: shopping.productId,
+      ...(shopping.facts ? { facts: shopping.facts } : {}),
       engineUsed,
       confidence: "exact",
       anchors: fingerprint?.listings || [],
@@ -3678,8 +3850,6 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
     ? shopping.lowestPrice
     : retailPrice * (CATEGORY_DATA[vision.category] || CATEGORY_DATA.other).wholesaleRatio;
 
-  const { markup, savings, savingsPercent, verdict } = calculateVerdict(retailPrice, wholesalePrice);
-
   // ── Gate: a confident VERDICT requires THREE things, not two.
   //    1. a visually verified match,
   //    2. pricing that actually supports a markup claim (wholesale really
@@ -3721,7 +3891,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
   // applying when something else already failed.
   const mode: ScanResult["mode"] =
     intent === "finder" ? (engineHadRealMatch ? "FINDER" : "UNRESOLVED")
-    : engineHadRealMatch && confidence !== "unverified" && !onlyTheSeller && pricingSupportsVerdict && retailPriceWasObserved && !crossMarket && !gapImplausible ? "VERDICT"
+    : engineHadRealMatch && confidence !== "unverified" && !onlyTheSeller && !source?.refused && pricingSupportsVerdict && retailPriceWasObserved && !crossMarket && !gapImplausible ? "VERDICT"
     : engineHadRealMatch ? "FINDER"
     : "UNRESOLVED";
 
@@ -3731,11 +3901,9 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
     : confidence === "likely" ? "medium"
     : "low";
 
-  const linkResolution = shopping?.productUrl
-    ? await resolveMerchantLink(shopping.productUrl, shopping.productId)
-    : { url: "", isDirect: false };
-  const resolvedUrl = linkResolution.url;
-  const linkIsDirect = linkResolution.isDirect;
+  const { url: resolvedUrl, isDirect: linkIsDirect } = source
+    ?? (shopping?.productUrl ? await resolveMerchantLink(shopping.productUrl, shopping.productId) : { url: "", isDirect: false });
+  const { markup, savings, savingsPercent, verdict, note } = verdictFor(retailPrice, wholesalePrice, discoveredPage?.facts, shopping?.facts);
 
   return {
     found: engineHadRealMatch,
@@ -3745,7 +3913,8 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
     matchConfidence: confidence,
     category: vision.category || "other",
     shippingNote: regionalNote(resolvedUrl, requesterCountry, crossMarket),
-    ...noteFor(sale, gapImplausible, onlyTheSeller, confidence),
+    ...noteFor(sale, gapImplausible, onlyTheSeller, confidence, source?.refused ?? (mode === "VERDICT" ? note : undefined)),
+    ...offersOf(discoveredPage?.facts, shopping?.facts),
     sourceProduct: {
       title: cleanTitle(shopping?.title || discoveredPage?.title || vision.productName) || "Similar product found",
       price: parseFloat(wholesalePrice.toFixed(2)),
@@ -3767,6 +3936,7 @@ async function scanImage(imageBase64: string, mimeType: string, country?: string
       savingsPercent,
       confidence: finalConfidence,
       ...(retailOriginal && retailSource === "screenshot" ? { retailOriginal } : {}),
+      ...(asked ? { priceTyped: true } : {}),
     },
   };
 }
@@ -3990,6 +4160,13 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
       return getUnresolvedResult();
     }
 
+    // THE LAST CHECK, on a confirmed listing that is not the seller's own.
+    let source: Omit<FairSource, "match"> | null = null;
+    if (confidence !== "unverified" && !onlyTheSeller && shopping.lowestPrice > 0) {
+      const { match, ...rest } = await fairSource(shopping, sale);
+      shopping = match;
+      source = rest;
+    }
     const wholesalePrice = shopping.lowestPrice;
     traceStep("identified", { engineUsed, confidence, title: shopping.title.slice(0, 120), priced: wholesalePrice > 0, ...listingOf(shopping) });
     // Only bail on truly invalid data (no usable price at all). Whether the
@@ -3997,7 +4174,6 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // below by VERDICT-vs-FINDER, not by refusing to return a result.
     if (wholesalePrice <= 0) return getUnresolvedResult();
 
-    const { markup, savings, savingsPercent, verdict } = calculateVerdict(retailPrice, wholesalePrice);
     const pricingSupportsVerdict = wholesalePrice < retailPrice;
     // SAME-MARKET VERDICTS: the page's own currency against the source's.
     const crossMarket = retailSource === "screenshot" && !sameMarket(pageData.currency, shopping.priceCurrency);
@@ -4016,10 +4192,9 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
     // cheapest price" request always suppresses the verdict framing.
     const mode: ScanResult["mode"] =
       intent === "finder" ? "FINDER"
-      : confidence !== "unverified" && !onlyTheSeller && pricingSupportsVerdict && retailPriceWasObserved && !crossMarket && !gapImplausible ? "VERDICT" : "FINDER";
-    const linkResolution = await resolveMerchantLink(shopping.productUrl, shopping.productId);
-    const resolvedUrl = linkResolution.url;
-    const linkIsDirect = linkResolution.isDirect;
+      : confidence !== "unverified" && !onlyTheSeller && !source?.refused && pricingSupportsVerdict && retailPriceWasObserved && !crossMarket && !gapImplausible ? "VERDICT" : "FINDER";
+    const { url: resolvedUrl, isDirect: linkIsDirect } = source ?? await resolveMerchantLink(shopping.productUrl, shopping.productId);
+    const { markup, savings, savingsPercent, verdict, note } = verdictFor(retailPrice, wholesalePrice, pageData.facts, shopping.facts);
 
     return {
       found: true,
@@ -4029,7 +4204,8 @@ async function scanUrl(url: string, country?: string, intent?: "verdict" | "find
       matchConfidence: confidence,
       category: inferCategory(pageData.title, pageData.description, shopping.title),
       shippingNote: regionalNote(resolvedUrl, requesterCountry, crossMarket),
-      ...noteFor(sale, gapImplausible, onlyTheSeller, confidence),
+      ...noteFor(sale, gapImplausible, onlyTheSeller, confidence, source?.refused ?? (mode === "VERDICT" ? note : undefined)),
+      ...offersOf(pageData.facts, shopping.facts),
       sourceProduct: {
         title: cleanTitle(pageData.title || shopping.title),
         price: parseFloat(wholesalePrice.toFixed(2)),

@@ -5,8 +5,18 @@
  * instrument at the top and the example verdict card under it. Both read
  * from here, so the photo, the two prices and the markup can never disagree.
  *
- * Every entry is a real measurement, labelled EXAMPLE wherever it is shown:
+ * Every entry is a real measurement. The first one is a scan the live engine
+ * ran itself, so it is dated wherever it is shown; one we checked by hand is
+ * labelled EXAMPLE.
  *
+ * - The astronaut galaxy projector, seated, holding a star, in white.
+ *   Asking $59.99: a US shop's own product page. Source $34.00: the same
+ *   figure, the same 125 by 85 mm and the same photos at another shop, as
+ *   that shop shows it to US buyers. Found and matched "exact" by the engine
+ *   on 26 December 2026: evals/results/run-15.json, case dl-astro-enca-3.
+ *   Both prices are before shipping, and neither shop is named on the site.
+ *   Not a wholesale price, so nothing here may call it one. The pictures are
+ *   renders of our own model of it (film/astro.py), not either shop's photos.
  * - Purple teeth whitening strips (14 strips / 7 sessions).
  *   Source $4.30: a live AliExpress "Hello Smile Store" listing for the same
  *   7-pair configuration, at time of writing.
@@ -40,11 +50,28 @@ interface ExampleInput {
     /** object-position for the hero's wide crop, so the product stays in frame. */
     focus: string;
   };
+  /** The day the live engine ran this scan. Without it, the entry is an EXAMPLE. */
+  scanned?: string;
   /** Small square for the card's evidence strip. */
   thumb: string;
 }
 
 const INPUTS: ExampleInput[] = [
+  {
+    id: "star-projector",
+    title: "Astronaut Galaxy Star Projector",
+    label: "Astronaut galaxy projector",
+    asking: 59.99,
+    source: 34,
+    scanned: "26 December 2026",
+    photo: {
+      base: "/demo/star-projector",
+      sizes: [480, 720, 960],
+      alt: "A white astronaut projector, seated and holding a star, lighting a wall with a nebula and green stars",
+      focus: "50% 50%",
+    },
+    thumb: "/demo/star-projector-150.webp",
+  },
   {
     id: "purple-strips",
     title: "Purple Teeth Whitening Strips (14ct / 7 sessions)",
