@@ -26,6 +26,7 @@ const TOKEN = "eval-operator-token-0123456789";
 const scanRoute = await importSrc("app/api/scan/route.ts");
 const evalRoute = await importSrc("app/api/eval/route.ts");
 const lib = await importSrc("lib/redis.ts");
+const fund = await importSrc("lib/free-fund.ts");
 const { EVAL_DAILY_REPLAYS } = await importSrc("lib/eval-log.ts");
 
 const IP = "198.51.100.30";
@@ -75,9 +76,9 @@ section("THE GLOBAL CAP STILL APPLIES");
 env({ ANALYTICS_TOKEN: TOKEN, ANTHROPIC_API_KEY: undefined }); reset();
 // The day's counter at the cap, written straight into the emulated Upstash.
 await fetch("https://redis.test", {
-  method: "POST", body: JSON.stringify(["SET", `scan:global:${new Date().toISOString().slice(0, 10)}`, String(lib.GLOBAL_DAILY_CAP)]),
+  method: "POST", body: JSON.stringify(["SET", `scan:global:${new Date().toISOString().slice(0, 10)}`, String(fund.GLOBAL_DAILY_CAP)]),
 });
-check("the counter reads at the cap", (await lib.getGlobalScansToday()) === lib.GLOBAL_DAILY_CAP);
+check("the counter reads at the cap", (await fund.readFreeFund()).usedToday === fund.GLOBAL_DAILY_CAP);
 const atCap = await scan(evalHeaders);
 check("an evaluation scan at the global daily cap is refused like anyone's", atCap.status === 503 && atCap.json?.error === "high_demand",
   `${atCap.status} ${atCap.text.slice(0, 120)}`);
@@ -89,7 +90,7 @@ section("THE SPEND GOVERNOR STILL APPLIES");
   const source = (await import("node:fs")).readFileSync(new URL("../src/app/api/scan/route.ts", import.meta.url), "utf8");
   const evalLines = source.split("\n").filter(l => /evaluation/.test(l));
   check("no evaluation branch names the spend mode, the budget or the global cap",
-    !evalLines.some(l => /SpendMode|spendMode|currentSpendMode|DAILY_MODEL_BUDGET|GLOBAL_DAILY_CAP|getGlobalScansToday/.test(l)), evalLines.join("\n"));
+    !evalLines.some(l => /SpendMode|spendMode|currentSpendMode|DAILY_MODEL_BUDGET|GLOBAL_DAILY_CAP|FreeSlot/.test(l)), evalLines.join("\n"));
 }
 
 section("WHAT A FINISHED SCAN COUNTS");
@@ -106,14 +107,15 @@ section("WHAT A FINISHED SCAN COUNTS");
   await countCompletedScan({ ...finished, evaluation: false });
   const visitorKeys = redis.keys();
   check("a visitor's verdict counts everywhere: lifetime counter, verdict stats, savings, cache, funnel, allowance, cap",
-    ["scan:total:global", "scan:verdicts:total", "scan:savings:global", "scan:cache:img:check:verdict", "stat:scan_completed:total", `scan:global:${day}`, `scan:global:hist:${day}`]
+    ["scan:total:global", "scan:verdicts:total", "scan:savings:global", "scan:cache:img:check:verdict", "stat:scan_completed:total", `scan:global:hist:${day}`]
       .every(k => visitorKeys.includes(k)), visitorKeys.join(", "));
   reset();
   await countCompletedScan({ ...finished, evaluation: true });
-  // The cap's counter and its 400-day history (operator data, for cost per
-  // scan; an evaluation scan spends real money too). Nothing public.
-  check("an evaluation scan's verdict counts against the global free cap and nothing else",
-    JSON.stringify(redis.keys().sort()) === JSON.stringify([`scan:global:${day}`, `scan:global:hist:${day}`]), redis.keys().join(", "));
+  // The 400-day history (operator data, for cost per scan; an evaluation
+  // scan spends real money too). Its place under the cap was taken before it
+  // ran. Nothing public.
+  check("an evaluation scan's verdict counts in the cost history and nowhere else",
+    JSON.stringify(redis.keys().sort()) === JSON.stringify([`scan:global:hist:${day}`]), redis.keys().join(", "));
   reset();
   await countCompletedScan({ ...finished, evaluation: true, servedFromCache: true });
   check("and a cached evaluation scan counts nowhere at all", redis.keys().length === 0, redis.keys().join(", "));

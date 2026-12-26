@@ -836,6 +836,7 @@ function runRedisCommand(args) {
   const cmd = String(rawCmd).toUpperCase();
   switch (cmd) {
     case "GET": return store.has(key) ? store.get(key) : null;
+    case "MGET": return [key, ...rest].map(k => (store.has(k) ? store.get(k) : null));
     case "SET": store.set(key, String(rest[0])); return "OK";
     case "INCRBYFLOAT": {
       const next = (Number(store.get(key)) || 0) + Number(rest[0]);
@@ -853,7 +854,8 @@ function runRedisCommand(args) {
 // back, so a plain string here would arrive as binary noise. This bit has
 // bitten this project before.
 const encode = (value) =>
-  typeof value === "string" ? Buffer.from(value, "utf8").toString("base64") : value;
+  typeof value === "string" ? Buffer.from(value, "utf8").toString("base64")
+  : Array.isArray(value) ? value.map(encode) : value;
 
 function redisResponse(body) {
   const isPipeline = Array.isArray(body) && Array.isArray(body[0]);

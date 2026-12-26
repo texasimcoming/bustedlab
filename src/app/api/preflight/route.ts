@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { isOperator } from "@/lib/operator";
 import { checkoutReadiness, resolvePaymentProvider } from "@/lib/payment-provider";
 import { emailFrom, emailFromDomain } from "@/lib/email";
-import { GLOBAL_DAILY_CAP, PAID_DAILY_SCAN_CEILING, redisRoundTrip } from "@/lib/redis";
+import { PAID_DAILY_SCAN_CEILING, redisRoundTrip } from "@/lib/redis";
+import { GLOBAL_DAILY_CAP } from "@/lib/free-fund";
 import { DAILY_MODEL_BUDGET_USD } from "@/lib/model-budget";
 import { affiliateConfig, ebayCampaign } from "@/lib/affiliate";
 

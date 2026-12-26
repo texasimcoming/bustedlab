@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { markAsPaid, revokeAccess, claimOrder, releaseOrderClaim, storeMagicToken, fulfilCheckoutClaim } from "@/lib/redis";
 import { detectDeliveryProvider } from "@/lib/payment-provider";
 import { isClaim } from "@/lib/checkout-claim";
+import { fundFromSale, unfundRefund } from "@/lib/free-fund";
 import { emailFrom } from "@/lib/email";
 import crypto from "crypto";
 
@@ -334,6 +335,7 @@ export async function POST(req: NextRequest) {
   try {
     if (parsed.kind === "revoked") {
       await revokeAccess(parsed.email);
+      await unfundRefund().catch(e => console.error("Webhook: refund handled but its free scans stayed in the fund", e));
       return NextResponse.json({ received: true });
     }
 
@@ -358,6 +360,10 @@ export async function POST(req: NextRequest) {
       // fulfilled order back through a retry.
       console.error("Webhook: access granted but access email failed to send", mailError);
     }
+
+    // Last, so a delivery that failed and is retried cannot fund twice, and
+    // never a reason to fail one: the customer already has what they paid for.
+    await fundFromSale().catch(e => console.error("Webhook: access granted but the free-scan fund was not credited", e));
 
     return NextResponse.json({ received: true });
   } catch (error) {

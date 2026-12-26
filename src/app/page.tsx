@@ -592,7 +592,7 @@ export default function Home() {
       if (res.status === 503) {
         // Daily uncached-scan ceiling reached
         setState("landing");
-        setAuthMessage("Today's free scans are used up for everyone. They are back at midnight UTC, and unlimited access works now.");
+        setAuthMessage("Every free scan is taken right now. They are back by midnight UTC, and unlimited access works now.");
         openPaywall("capacity");
         return;
       }

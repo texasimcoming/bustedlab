@@ -8,8 +8,6 @@ import {
   getHourlyScans,
   isPaidUser,
   getSessionEmail,
-  getGlobalScansToday,
-  GLOBAL_DAILY_CAP,
   hashIdentifier,
   FREE_SCANS_PER_DAY,
   PAID_DAILY_SCAN_CEILING,
@@ -26,6 +24,7 @@ import {
 import { after } from "next/server";
 import { recordScanCost, recordScanFailure, scanCostFacts, type FailureReason } from "@/lib/analytics";
 import { countCompletedScan } from "@/lib/scan-counters";
+import { awaitFlight, endFlight, settleFreeSlot, startFlight, takeFreeSlot, type FreeSlot } from "@/lib/free-fund";
 import { withAffiliateLink } from "@/lib/affiliate";
 import { isEvaluationRequest, logEvaluationUse } from "@/lib/eval-log";
 import { summarizeTrace, type ScanTrace, type TraceStep } from "@/lib/scan-trace";
@@ -389,6 +388,9 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
     );
   }
 
+  let slot: FreeSlot | null = null;
+  // The scan other people may be waiting on, while this request runs it.
+  let flight: string | null = null;
   try {
     const contentType = req.headers.get("content-type") || "";
     let result: ScanResult;
@@ -436,7 +438,15 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
     //    the same product, or the same screenshot re-shared through a
     //    comment section, resolves to one cache entry and costs the API
     //    nothing on every hit after the first. ──
-    const cached = cacheKey ? await getCachedScan<ScanResult>(cacheKey).catch(() => null) : null;
+    const read = async () => (cacheKey ? await getCachedScan<ScanResult>(cacheKey).catch(() => null) : null);
+    let cached = await read();
+    // Somebody may be scanning this very thing right now (ONE SCAN FOR
+    // EVERYONE WHO ASKS AT ONCE, free-fund.ts). An evaluation scan keeps no
+    // answer for others, so nobody waits for one and it waits for nobody.
+    if (!cached && cacheKey && !evaluation) {
+      if (await startFlight(cacheKey)) flight = cacheKey;
+      else cached = await awaitFlight(cacheKey, read);
+    }
 
     if (cached) {
       servedFromCache = true;
@@ -457,8 +467,9 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
         shippingNote: buildShippingNote(cached.sourceProduct?.productUrl || "", country),
       };
     } else {
-      // ── Global daily spend guard. Only uncached scans can reach the paid
-      //    APIs, so only uncached scans count against the cap. ──
+      // ── Who pays for this scan. Only uncached scans can reach the paid
+      //    APIs, so only they take a place: one of the day's own, or one a
+      //    sale has paid for (free-fund.ts). ──
       //
       //    It fails CLOSED for free scans. Every other limit on this route
       //    fails open when Redis cannot be reached, so that a storage blip
@@ -469,16 +480,26 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
       //    scans are not affected (and are bounded by revenue and fair use);
       //    the hourly watchdog raises an alarm when Redis is unreachable.
       if (!isPaid) {
-        let atCap = true;
         try {
-          atCap = (await getGlobalScansToday()) >= GLOBAL_DAILY_CAP;
+          slot = await takeFreeSlot();
         } catch (err) {
           console.error("[scan] free scan refused: the global daily cap could not be read, so free scans pause until Redis answers:", (err as Error)?.message || err);
         }
-        if (atCap) return NextResponse.json({ error: "high_demand" }, { status: 503 });
+        if (!slot) {
+          if (flight) await endFlight(flight);
+          return NextResponse.json({ error: "high_demand" }, { status: 503 });
+        }
       }
-      result = await runScan();
+      try {
+        result = await runScan();
+      } finally {
+        // The place is settled to what was spent, also when the scan failed:
+        // an outage that burns money must reach the cap like anything else.
+        const spent = trace as ScanTrace | null;
+        if (slot) await settleFreeSlot(slot, spent ? summarizeTrace(spent).claudeUsd : null);
+      }
       if (result.failure) {
+        if (flight) await endFlight(flight);
         if (evaluation) {
           const summary = trace ? summarizeTrace(trace) : null;
           await logEvaluationUse("scan", {
@@ -575,6 +596,7 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
     // An exception here is this server failing, not the product being
     // unfindable, so it gets the same answer as a provider failure.
     console.error("[scan] route error:", err);
+    if (flight) await endFlight(flight);
     // An evaluation scan's failure is the runner's to report, not the
     // site's failure rate.
     return incompleteScan("engine", ["engine:route"], !browserId, {}, !evaluation);

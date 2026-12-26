@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isOperator } from "@/lib/operator";
 import { diagnoseEngine, ENGINE_MODELS, SERPAPI_RESERVE, retailerSweepOn, type LayerProbe } from "@/lib/scan";
-import { GLOBAL_DAILY_CAP } from "@/lib/redis";
+import { GLOBAL_DAILY_CAP } from "@/lib/free-fund";
 import { serperCreditsLeft } from "@/lib/provider-balance";
 import { MODEL_RULES } from "@/lib/model-rules";
 import { evaluationUsage } from "@/lib/eval-log";

@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 //  - remaining > 0: they chose to look at the price with scans still in hand.
 //  - freeTierPaused: the day's free capacity ran out for everyone.
 function reason(remaining: number, freeTierPaused: boolean) {
-  if (freeTierPaused) return { why: "Free scans are paused for everyone today.", free: "Free scans open again at midnight UTC." };
+  if (freeTierPaused) return { why: "Every free scan is taken right now.", free: "Free scans are back by midnight UTC." };
   if (remaining <= 0) return { why: "You have used today\u2019s free scans.", free: "Your free scans come back at midnight UTC." };
   return { why: "Unlimited scans", free: `Or keep your ${remaining} free scan${remaining === 1 ? "" : "s"} today.` };
 }

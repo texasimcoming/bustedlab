@@ -41,7 +41,6 @@ export const keys = {
   verdictTotal: () => `scan:verdicts:total`,
   bustedTotal: () => `scan:verdicts:busted`,
   hourlyScans: () => `scan:hourly:${new Date().toISOString().slice(0, 13)}`, // buckets by UTC hour
-  globalDaily: () => `scan:global:${new Date().toISOString().slice(0, 10)}`,
   globalDailyHistory: (day: string) => `scan:global:hist:${day}`,
   paidUser: (email: string) => `paid:${email.toLowerCase().trim()}`,
   magicToken: (token: string) => `magic:${token}`,
@@ -241,35 +240,9 @@ export async function getBustedRate(): Promise<{ total: number; busted: number }
   return { total: total || 0, busted: busted || 0 };
 }
 
-// ════════════════════════════════════════════════════════════════
-// Global daily spend guard. Every paid API call in the scan pipeline
-// (vision, Lens, shopping, verification) costs real money, so an
-// unauthenticated flood is a direct bill. BUDGET MODE: 50 uncached free
-// scans a day unless GLOBAL_DAILY_SCAN_CAP says otherwise: about $1.60 a day
-// all-in (model and Serper credits) on a worst day of 50 distinct products,
-// at the $0.032 a scan measured in production (evals/results/run-5.md;
-// `npm run cost-model` models it at $0.028). Past it, visitors get the existing
-// "free capacity full today" paywall (the 503 in the scan route). Raise it
-// in the environment when revenue pays for more.
-// Cache hits never touch this counter, so a single product going viral
-// costs one scan no matter how many people scan it, and paid accounts sit
-// outside it (they have the fair-use ceiling instead).
-// ════════════════════════════════════════════════════════════════
-export const GLOBAL_DAILY_CAP = Number(process.env.GLOBAL_DAILY_SCAN_CAP || 50);
-
-export async function getGlobalScansToday(): Promise<number> {
-  const count = await getRedis().get(keys.globalDaily()) as number | null;
-  return count || 0;
-}
-
-export async function incrementGlobalScans(): Promise<void> {
-  const key = keys.globalDaily();
-  await getRedis().incr(key);
-  const midnight = new Date();
-  midnight.setUTCHours(24, 0, 0, 0);
-  await getRedis().expireat(key, Math.floor(midnight.getTime() / 1000));
-  // The same count kept per day for 400 days, for cost per scan in the
-  // weekly brief: the cap's own counter expires at midnight.
+// Uncached free scans, kept per UTC day for 400 days, for cost per scan in
+// the weekly brief. The cap on them, and who pays for them, is free-fund.ts.
+export async function countGlobalScan(): Promise<void> {
   const history = keys.globalDailyHistory(new Date().toISOString().slice(0, 10));
   await getRedis().incr(history);
   await getRedis().expire(history, 60 * 60 * 24 * 400);

@@ -2,7 +2,7 @@ import type { ScanResult } from "@/lib/scan";
 import {
   incrementScanCount,
   incrementPaidScanCount,
-  incrementGlobalScans,
+  countGlobalScan,
   incrementTotalScans,
   incrementHourlyScans,
   incrementTotalSavings,
@@ -11,6 +11,7 @@ import {
   setCachedScan,
 } from "@/lib/redis";
 import { recordEvents, recordScanCost, scanCostFacts, type EventName } from "@/lib/analytics";
+import { endFlight } from "@/lib/free-fund";
 import type { ScanTrace } from "@/lib/scan-trace";
 
 /**
@@ -21,8 +22,8 @@ import type { ScanTrace } from "@/lib/scan-trace";
  * outside Next, where after() cannot.
  *
  * An evaluation scan (THE OPERATOR EVALUATION PATH in the scan route)
- * counts against the global daily cap on uncached free scans, because it
- * spent the same money, and nothing else: not the free allowance, not the
+ * counts as an uncached scan in the cost history, because it spent the same
+ * money, and nowhere else: not the free allowance, not the
  * lifetime or hourly counter, not the verdict stats, not the result cache a
  * visitor could be served, not the funnel or the scan costs in /api/stats.
  */
@@ -41,7 +42,7 @@ export async function countCompletedScan(scan: {
   const { result, evaluation, isPaid, email, ip, browserId, servedFromCache, cacheKey, trace } = scan;
 
   if (evaluation) {
-    if (!servedFromCache && !isPaid) await incrementGlobalScans().catch(() => {});
+    if (!servedFromCache && !isPaid) await countGlobalScan().catch(() => {});
     return;
   }
 
@@ -50,7 +51,7 @@ export async function countCompletedScan(scan: {
   if (!isPaid) {
     await incrementScanCount(ip).catch(() => {});
     if (browserId) await incrementScanCount(`browser:${browserId}`).catch(() => {});
-    if (!servedFromCache) await incrementGlobalScans().catch(() => {});
+    if (!servedFromCache) await countGlobalScan().catch(() => {});
   } else if (email) {
     // Every scan counts against fair use, including cache hits. A
     // ceiling that counts some scans and not others is one nobody can
@@ -76,11 +77,15 @@ export async function countCompletedScan(scan: {
   // ── Cache write. Only real, verified results are worth keeping:
   //    caching an UNRESOLVED would pin a failure in place for 24 hours,
   //    including for the retry the person is about to make. ──
-  if (cacheKey && !servedFromCache && result.found && result.mode === "VERDICT") {
+  //    An exact match with no verdict is as verified as one with, and costs
+  //    as much to find again.
+  if (cacheKey && !servedFromCache && result.found && (result.mode === "VERDICT" || result.matchConfidence === "exact")) {
     const { shippingNote, ...cacheable } = result;
     void shippingNote;
     await setCachedScan(cacheKey, cacheable).catch(() => {});
   }
+  // Anyone waiting for this same scan can read it now, or run their own.
+  if (cacheKey && !servedFromCache) await endFlight(cacheKey);
 
   // ── Analytics. Counted here rather than from the browser because this
   //    is the moment the scan actually finished, which makes these two

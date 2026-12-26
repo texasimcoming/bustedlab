@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildFunnel, readEvents, readEventsBySource, readScanCosts, readScanFailures, readWrongProduct, CLIENT_EVENTS } from "@/lib/analytics";
-import { getLedgerSize, readCspViolations, readGlobalScansHistory, GLOBAL_DAILY_CAP } from "@/lib/redis";
+import { getLedgerSize, readCspViolations, readGlobalScansHistory } from "@/lib/redis";
+import { readFreeFund, GLOBAL_DAILY_CAP, FREE_SCANS_PER_SALE, FUNDED_SCANS_PER_DAY } from "@/lib/free-fund";
 import { readModelSpendHistory, currentSpendMode, DAILY_MODEL_BUDGET_USD } from "@/lib/model-budget";
 import { serperCreditsLeft, serpApiSearchesLeft } from "@/lib/provider-balance";
 import { isOperator } from "@/lib/operator";
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
   const requested = Number(req.nextUrl.searchParams.get("days") || 30);
   const days = Math.min(Math.max(Number.isFinite(requested) ? requested : 30, 1), 120);
 
-  const [series, ledgerSize, csp, failures, wrongProduct, spendDays, scanDays, mode, serper, serpapi, scanCosts, bySource] = await Promise.all([
+  const [series, ledgerSize, csp, failures, wrongProduct, spendDays, scanDays, mode, serper, serpapi, scanCosts, bySource, fund] = await Promise.all([
     readEvents(days),
     getLedgerSize().catch(() => 0),
     readCspViolations(days).catch(() => []),
@@ -40,6 +41,7 @@ export async function GET(req: NextRequest) {
     serpApiSearchesLeft(),
     readScanCosts(days),
     readEventsBySource(days),
+    readFreeFund(),
   ]);
 
   return NextResponse.json(
@@ -70,6 +72,8 @@ export async function GET(req: NextRequest) {
         mode,
         dailyModelBudgetUsd: DAILY_MODEL_BUDGET_USD,
         globalDailyFreeScanCap: GLOBAL_DAILY_CAP,
+        // Free scans today and the ones sales have paid for (free-fund.ts).
+        fund: { ...fund, freeScansPerSale: FREE_SCANS_PER_SALE, fundedScansPerDay: FUNDED_SCANS_PER_DAY },
         days: spendDays.map((d, i) => ({ ...d, uncachedFreeScans: scanDays[i]?.uncachedFreeScans ?? 0 })),
       },
       // What uncached visitor scans cost, per UTC day and over the window:

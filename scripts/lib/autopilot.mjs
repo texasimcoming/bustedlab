@@ -31,6 +31,8 @@ export const FAILURE_SPIKE_PER_HOUR = 5;
 /** Or, across today, at least this many failures and this share of scans started. */
 export const FAILURE_SPIKE_DAY_MIN = 5;
 export const FAILURE_SPIKE_DAY_RATE = 0.25;
+/** The share of the day's own free scans used at which the owner is told a crowd is here. */
+export const CROWD_AT = 0.8;
 const ACCOUNT_FAILURE = /credit_exhausted|spend_cap|credit balance is too low/i;
 
 /**
@@ -82,6 +84,16 @@ export function evaluateHourly({ preflight, stats, now = Date.now() }) {
     problems.push({ layer: "scan_failed", error: `${failedToday} of ${startedToday} scans started today failed (${Math.round((100 * failedToday) / startedToday)}%)` });
   }
   notes.push(`scan failures: ${lastHour.length} in the last hour, ${failedToday} of ${startedToday} started today`);
+  // Good news that needs a person: the day's own free scans are nearly gone,
+  // so from here only sales keep the door open (src/lib/free-fund.ts).
+  const cap = s.spend?.globalDailyFreeScanCap ?? 0;
+  const fund = s.spend?.fund;
+  if (fund && cap > 0 && fund.usedToday >= cap * CROWD_AT) {
+    problems.push({
+      layer: "a crowd is here",
+      error: `${fund.usedToday} of today's ${cap} own free scans are used, ${fund.fundedToday} more ran on sales, and sales have ${fund.fundLeft} left to give. To let more people in now: load Anthropic credit, raise GLOBAL_DAILY_SCAN_CAP in Vercel (100 scans cost about $4.10) and redeploy.`,
+    });
+  }
   if (s.spend?.mode === "degraded") notes.push("the engine is degraded (daily model budget spent or the API pushing back)");
   return { problems, notes };
 }
@@ -263,7 +275,7 @@ export function leverageFixes(n) {
     out.push({ reach: f.paywalls, text: `${f.paywalls} people saw the paywall and none clicked through to checkout.` });
   }
   if (n.cost.daysAtCap > 0) {
-    out.push({ reach: n.cost.daysAtCap * 10, text: `The free cap of ${n.cost.freeCap} ran out on ${n.cost.daysAtCap} day(s): visitors were turned away. Raise GLOBAL_DAILY_SCAN_CAP only when revenue covers it.` });
+    out.push({ reach: n.cost.daysAtCap * 10, text: `The free cap of ${n.cost.freeCap} ran out on ${n.cost.daysAtCap} day(s): past it only scans paid for by sales ran. Raise GLOBAL_DAILY_SCAN_CAP only when revenue covers it.` });
   }
   if (n.engine.escalation.skippedReserve > 0) {
     out.push({ reach: n.engine.escalation.skippedReserve, text: `${n.engine.escalation.skippedReserve} scan(s) Serper could not verify skipped the SerpApi escalation because SerpApi was at its reserve: those scans ended without the better search.` });

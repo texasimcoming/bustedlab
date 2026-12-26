@@ -139,6 +139,21 @@ function getRedis(): Redis {
 
 const dayKey = () => `spend:model:${new Date().toISOString().slice(0, 10)}`;
 const BREAKER_KEY = "spend:model:breaker";
+// What today's sales, and the free scans they paid for, add to today's
+// budget. Without it the best day this company has would also be the day the
+// engine runs degraded from the fiftieth scan on, for the people who had
+// just paid as well. See free-fund.ts.
+const liftKey = () => `spend:model:lift:${new Date().toISOString().slice(0, 10)}`;
+
+/** Raises today's budget by money that has come in to pay for it. Never throws: without it scans degrade, they do not fail. */
+export async function liftDailyBudget(usd: number): Promise<void> {
+  if (!(usd > 0)) return;
+  try {
+    await getRedis().pipeline().incrbyfloat(liftKey(), usd).expire(liftKey(), 60 * 60 * 48).exec();
+  } catch {
+    /* see above */
+  }
+}
 // The same spend, kept per day for 400 days: the governor's own counter
 // expires at midnight, and the weekly brief and the watchdog need history
 // (cost per scan against the caps). Read by readModelSpendHistory.
@@ -220,12 +235,9 @@ export async function currentSpendMode(): Promise<SpendMode> {
   if (_modeCache && Date.now() - _modeCache.at < MODE_CACHE_MS) return _modeCache.mode;
   let mode: SpendMode = "full";
   try {
-    const [breaker, spend] = await Promise.all([
-      getRedis().get(BREAKER_KEY),
-      getRedis().get(dayKey()),
-    ]);
+    const [breaker, spend, lift] = await getRedis().mget<(number | string | null)[]>(BREAKER_KEY, dayKey(), liftKey());
     if (breaker) mode = "degraded";
-    else if ((Number(spend) || 0) >= DAILY_MODEL_BUDGET_USD) mode = "degraded";
+    else if ((Number(spend) || 0) >= DAILY_MODEL_BUDGET_USD + (Number(lift) || 0)) mode = "degraded";
   } catch {
     mode = "full";
   }

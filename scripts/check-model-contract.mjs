@@ -164,6 +164,7 @@ const store = new Map();
 function redisCommand([rawCmd, key, ...rest]) {
   switch (String(rawCmd).toUpperCase()) {
     case "GET": return store.has(key) ? store.get(key) : null;
+    case "MGET": return [key, ...rest].map(k => (store.has(k) ? store.get(k) : null));
     case "SET": store.set(key, String(rest[0])); return "OK";
     case "INCR": { const n = (Number(store.get(key)) || 0) + 1; store.set(key, String(n)); return n; }
     case "INCRBYFLOAT": { const n = (Number(store.get(key)) || 0) + Number(rest[0]); store.set(key, String(n)); return String(n); }
@@ -174,7 +175,7 @@ function redisCommand([rawCmd, key, ...rest]) {
     default: return null;
   }
 }
-const encode = (v) => (typeof v === "string" ? Buffer.from(v, "utf8").toString("base64") : v);
+const encode = (v) => (typeof v === "string" ? Buffer.from(v, "utf8").toString("base64") : Array.isArray(v) ? v.map(encode) : v);
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
 
 const LENS = [
