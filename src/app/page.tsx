@@ -1039,8 +1039,8 @@ export default function Home() {
           moment someone pays. */}
       <section className="offer" id="price">
         <picture className="offer-scene">
-          <source media="(min-width: 900px)" srcSet="/film/offer-v1-wide.webp" width={1590} height={1206} />
-          <img src="/film/offer-v1-tall.webp" width={820} height={1108} alt="A person standing beside a white block marked $4.99" loading="lazy" decoding="async" />
+          <source media="(min-width: 900px)" srcSet="/film/offer-v2-wide.webp" width={1590} height={1206} />
+          <img src="/film/offer-v2-tall.webp" width={820} height={1108} alt="A person standing beside a white block marked $4.99" loading="lazy" decoding="async" />
         </picture>
         <div className="offer-words reveal">
           <h2 className="offer-line">One payment. Unlimited scans.</h2>

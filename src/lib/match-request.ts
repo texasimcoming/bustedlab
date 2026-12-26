@@ -66,7 +66,7 @@ export function warnComment(p: MatchProof, seed = 0): string {
     `Same one is ${p.found} at another shop (${ship}). Here it is ${p.asking}. BustedLab found it.`,
     `Scanned this with BustedLab. ${p.asking} here, ${p.found} at another shop (${ship}). Same product.`,
     `${p.saved} more than the same one at another shop (${p.found}, ${ship}). BustedLab shows both.`,
-    `What does the extra ${p.saved} buy? Same one is ${p.found} at another shop, ${ship}. Checked on BustedLab.`,
+    `${p.saved} extra, for what? Same one is ${p.found} at another shop, ${ship}. Checked on BustedLab.`,
     `Before you pay ${p.asking}: the same one is ${p.found} at another shop (${ship}). BustedLab it.`,
   ];
   return lines[Math.abs(Math.trunc(seed)) % lines.length];

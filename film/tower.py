@@ -8,7 +8,7 @@ def centre(t):   # where the middle of the tower is in the picture, from the cam
     return 905+k*(960+1920*lens/36*((-lx)*fy-(-ly)*fx)/((-lx)*fx+(-ly)*fy)-905)
 def go(a):
     k,i=a; cv2.setNumThreads(1); f=edit.frame(A+int(i))[138:942,:,::-1]
-    w=f; x=round(centre(i/FPS)); c=f[:,x-300:x+300]; m=cv2.resize(c,(540,724),interpolation=cv2.INTER_AREA)
+    w=f; x=round(centre(i/FPS)); c=f[:,x-300:x+300]; m=c
     for n,z,q in(('w',w,54),('t',m,56)): cv2.imwrite(f'{sys.argv[1]}/{n}{k:02}.webp',z,[cv2.IMWRITE_WEBP_QUALITY,q])
 os.makedirs(sys.argv[1],exist_ok=True); n=int(sys.argv[2])
 for a in list(enumerate(t))[n::3]: go(a)

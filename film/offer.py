@@ -9,4 +9,4 @@ g0=grade.G; grade.G=lambda im,s,ds:g0(im,s*K,ds)
 o=np.clip(look(P,'s11',F/FPS,F,sun=(w*.52,h*.42)),0,1); im=(o*255+np.random.default_rng(3).random((h,w,1))*.99).astype('u1')[...,::-1]
 c=lambda y0,y1,x0,x1: im[round(y0*K):round(y1*K),round(x0*K):round(x1*K)]
 wide=c(0,804,840,1900); tall=c(250,804,880,1290)
-cv2.imwrite(f'{D}/offer-v1-wide.webp',wide,[cv2.IMWRITE_WEBP_QUALITY,86]); cv2.imwrite(f'{D}/offer-v1-tall.webp',cv2.resize(tall,(820,1108),interpolation=cv2.INTER_LANCZOS4),[cv2.IMWRITE_WEBP_QUALITY,84]); print(wide.shape,tall.shape)
+cv2.imwrite(f'{D}/offer-v2-wide.webp',wide,[cv2.IMWRITE_WEBP_QUALITY,86]); cv2.imwrite(f'{D}/offer-v2-tall.webp',cv2.resize(tall,(820,1108),interpolation=cv2.INTER_LANCZOS4),[cv2.IMWRITE_WEBP_QUALITY,84]); print(wide.shape,tall.shape)

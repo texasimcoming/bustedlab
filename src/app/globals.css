@@ -997,6 +997,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
 .argue-they{font-size:16px;line-height:1.4;color:#4b4857;overflow-wrap:anywhere}
 .argue-you{margin-top:8px;font:800 21px/1.24 var(--font-sans),sans-serif;letter-spacing:-.012em;text-wrap:pretty;overflow-wrap:anywhere}
 .argue-talk li[data-last] .argue-you{font-size:27px;line-height:1.18}
+@media (max-width:374px){.argue-talk li[data-last] .argue-you{font-size:23px} .argue-talk li{padding-bottom:16px}}
 .argue-why{margin-top:11px;padding-left:12px;border-left:3px solid #6d4aff;font-size:14.5px;line-height:1.4;color:#4b4857}
 .argue-wait{margin:20px 0} .argue-wait span{display:block;margin-top:9px;font:800 21px/1.24 var(--font-sans),sans-serif;color:#0b0a10}
 .argue-wait span::after{content:"";display:block;width:100%;height:3px;margin-top:12px;border-radius:2px;background:#0b0a10;transform-origin:left;animation:argue-wait 4.5s cubic-bezier(.1,.6,.3,1) both}

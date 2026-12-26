@@ -16,7 +16,7 @@ import { EXAMPLE_SCANS } from "@/content/examples";
  * every fourth is enough. Reduced motion gets the last still and the result.
  */
 const FRAMES = 56;
-const src = (tall: boolean, i: number) => `/film/tower-v2/${tall ? "t" : "w"}${String(i).padStart(2, "0")}.webp`;
+const src = (tall: boolean, i: number) => `/film/tower-v3/${tall ? "t" : "w"}${String(i).padStart(2, "0")}.webp`;
 const BEATS = [0.4, 0.66];
 const money = (n: number) => `$${n.toFixed(2)}`;
 
@@ -34,7 +34,7 @@ export default function PriceTower() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof IntersectionObserver === "undefined") return;
 
     const tall = window.matchMedia("(max-width: 899px)").matches;
-    [canvas.width, canvas.height] = tall ? [540, 724] : [1920, 804];
+    [canvas.width, canvas.height] = tall ? [600, 804] : [1920, 804];
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const frames: (HTMLImageElement | undefined)[] = new Array(FRAMES);
     let raf = 0, at = 0, drawn = -1, near = false, fetched = false;
