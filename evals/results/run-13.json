@@ -1,0 +1,3260 @@
+{
+  "run": 13,
+  "note": "Baseline: six real small-store gadget pages, as a shopper would screenshot them, on the engine now live. What stops a factory item sold under a store's label from being caught. Hard cap $0.45 all-in.",
+  "base": "https://www.bustedlab.com",
+  "startedAt": "2026-12-26T13:00:38.869Z",
+  "steps": {},
+  "photos": {
+    "dl-neck-cloud": {
+      "source": {
+        "shopify": "https://underyours.com/products/restcloud-neck-and-shoulder-relaxer-cervical-traction-device-for-tmj-pain-relief-and-cervical-spine-alignment-chiropractic-pillow-neck-stretcher-blue",
+        "currency": "USD"
+      },
+      "page": "https://underyours.com/products/restcloud-neck-and-shoulder-relaxer-cervical-traction-device-for-tmj-pain-relief-and-cervical-spine-alignment-chiropractic-pillow-neck-stretcher-blue",
+      "title": "RESTCLOUD Neck and Shoulder Relaxer, Cervical Traction Device for TMJ Pain Relief and Cervical Spine Alignment, Chiropractic Pillow Neck Stretcher (Blue)",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 50.49,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 187716,
+      "sha256": "12ac73e4a001cf44",
+      "skippedSources": [
+        "fetch failed",
+        "HTTP 404 from https://kateminimalist.com/products/neck-cloud%e2%84%a2-cervical-traction-device-for-hump-cervical-neck-traction-device-neck-and-shoulder-relaxer-neck-stretcher-cervical-traction-for-tmj"
+      ]
+    },
+    "dl-gravity-humidifier": {
+      "source": {
+        "shopify": "https://www.brookstone.com/products/artistic-anti-gravity-humidifier-and-night-light",
+        "currency": "USD"
+      },
+      "page": "https://www.brookstone.com/products/artistic-anti-gravity-humidifier-and-night-light",
+      "title": "Artistic Anti Gravity Humidifier And Night Light",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 149.95,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 96361,
+      "sha256": "0da1ea5ade291c77",
+      "skippedSources": [
+        "HTTP 404 from https://www.brookstone.com/products/anti-gravity-humidifier.json"
+      ]
+    },
+    "dl-gravity-clock": {
+      "source": {
+        "shopify": "https://sharperimage.com/products/anti-gravity-water-clock",
+        "currency": "USD"
+      },
+      "page": "https://sharperimage.com/products/anti-gravity-water-clock",
+      "title": "Anti Gravity Water Clock",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 99.99,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 105191,
+      "sha256": "e1ea97b616842c08"
+    },
+    "dl-sunset-lamp": {
+      "source": {
+        "shopify": "https://thekawaiishoppu.com/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light",
+        "currency": "USD"
+      },
+      "page": "https://thekawaiishoppu.com/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light",
+      "title": "Smart Bluetooth Sunset Projector Lamp – 16-Color LED Rainbow Night Light",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 19.99,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 221023,
+      "sha256": "ee1b6adebc1023ee"
+    },
+    "dl-scalp-massager": {
+      "source": {
+        "shopify": "https://shop.simon.com/products/electric-scalp-massager-rechargeable-head-mssager-ipx7-waterproof-dog-cat-massager-with-red-light-3-modes-3-types-of-massage-claws-for-men-women-elders",
+        "currency": "USD"
+      },
+      "page": "https://shop.simon.com/products/electric-scalp-massager-rechargeable-head-mssager-ipx7-waterproof-dog-cat-massager-with-red-light-3-modes-3-types-of-massage-claws-for-men-women-elders",
+      "title": "Electric Scalp Massager Rechargeable Head Mssager IPX7 Waterproof Dog Cat Massager with Red Light 3 Modes 3 Types of Massage Claws for Men Women Elders",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 70.3,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 166339,
+      "sha256": "08d22e0991ca228e"
+    },
+    "dl-posture": {
+      "source": {
+        "shopify": "https://get.uprightpose.com/products/upright-go2",
+        "currency": "USD"
+      },
+      "page": "https://get.uprightpose.com/products/upright-go2",
+      "title": "UPRIGHT GO 2™",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 79,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 201975,
+      "sha256": "0c63c47c2359f152"
+    }
+  },
+  "scans": [
+    {
+      "caseId": "dl-gravity-humidifier",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 28149,
+      "json": {
+        "found": true,
+        "mode": "VERDICT",
+        "priceSource": "screenshot",
+        "engineUsed": "generic_serper",
+        "matchConfidence": "exact",
+        "category": "home",
+        "sourceProduct": {
+          "title": "Humidifier Anti Gravity Led Night Light Water Droplet Reflux Mist",
+          "price": 48.88,
+          "currency": "USD",
+          "imageUrl": "/api/proxy-image?url=https%3A%2F%2Fencrypted-tbn2.gstatic.com%2Fshopping%3Fq%3Dtbn%3AANd9GcRKievblA4BBLXEVA_Q7GdyJtNI7y3Dek_CGw-L_OWXg2sMOvw9Q7O_g-fV6eVacJqLSDVWGX0ZFAJ2Uo_UC5CL93VFmxff9n88Z5tCk8uGQTNyWCl-KMUFQQ&s=cb75306ab03767c7618058628fced622",
+          "productUrl": "",
+          "affiliateUrl": "",
+          "linkIsDirect": false,
+          "platform": "eBay - barakah_global_llc"
+        },
+        "analysis": {
+          "retailEstimate": 149.95,
+          "retailSource": "screenshot",
+          "markup": 207,
+          "verdict": "HIGH_MARKUP",
+          "savings": 101.07,
+          "savingsPercent": 67,
+          "confidence": "high"
+        },
+        "scanId": null,
+        "scanRef": "my4fhg51ee35645ef870fc57d8553c58",
+        "evaluation": {
+          "cached": false,
+          "ms": 27887,
+          "trace": {
+            "totalMs": 27784,
+            "claudeUsd": 0.048228,
+            "searchesByProvider": {
+              "serper": 3,
+              "serpapi": 1
+            },
+            "creditsByProvider": {
+              "serper": 7
+            },
+            "cache": {
+              "readTokens": 8868,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 12673,
+              "callsReading": 6,
+              "calls": 7
+            },
+            "msByLayer": {
+              "model:extraction": 1837,
+              "model:gate": 17319,
+              "search:lens": 4011,
+              "search:shopping": 3682
+            },
+            "thinkingPerCall": 93,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 1837,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 156,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007175,
+                "stopReason": "end_turn",
+                "thinkingApprox": 73
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3624,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2003,
+                "outputTokens": 314,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0072938000000000005,
+                "stopReason": "end_turn",
+                "thinkingApprox": 97
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2515,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2024,
+                "outputTokens": 301,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0072058,
+                "stopReason": "end_turn",
+                "thinkingApprox": 117
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3828,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1976,
+                "outputTokens": 335,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0074498,
+                "stopReason": "end_turn",
+                "thinkingApprox": 108
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3454,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2006,
+                "outputTokens": 354,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.007699800000000001,
+                "stopReason": "end_turn",
+                "thinkingApprox": 113
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 756,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1319,
+                "outputTokens": 85,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0036358000000000002,
+                "stopReason": "end_turn",
+                "thinkingApprox": 31
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3142,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2385,
+                "outputTokens": 285,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0077678,
+                "stopReason": "end_turn",
+                "thinkingApprox": 110
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 2900,
+                "status": 200,
+                "credits": 3
+              },
+              {
+                "layer": "lens",
+                "provider": "serpapi",
+                "engine": "google_lens",
+                "ms": 1111,
+                "status": 200
+              },
+              {
+                "layer": "shopping",
+                "provider": "serper",
+                "engine": "shopping",
+                "ms": 2015,
+                "status": 200,
+                "credits": 2
+              },
+              {
+                "layer": "shopping",
+                "provider": "serper",
+                "engine": "shopping",
+                "ms": 1667,
+                "status": 200,
+                "credits": 2
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 2057,
+                "brand": "",
+                "productName": "Artistic Anti Gravity Humidifier And Night Light",
+                "visiblePrice": 149.95,
+                "currency": "USD",
+                "quantity": "1 unit",
+                "category": "home",
+                "storeName": "brookstone.com",
+                "visibleUrl": "brookstone.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 5082,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 5139,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "Antigravity Humidifier,Raindrop Humidifier,Rain Humidifier ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Antigravity-Humidifier-Raindrop-Humidifier-Rain-Humidifier-Bedroom-Anti-Gravity-Humidifiers-Clock-Water-Drop-Backflow-Aroma-Diffuser-Large-Capacity-O/18964803694",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvNEAyu_uUr2JgYHlQtCxOk31_1iXr-7PrhA&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "SUIOPPYUW Air Humidifier with Water Droplets Display, Mini ...",
+                    "source": "Amazon",
+                    "price": 0,
+                    "link": "https://www.amazon.fr/-/en/SUIOPPYUW-Humidifier-Droplets-Display-Levitation/dp/B0G5B58YP3",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmHa3hjsoj2vUN4WUrDBDr6sxKAkTtO49Hfw&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Amazon.com: Baddie Anti-Gravity Humidifier With Clock Water Drop",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CFVGSZCZ",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxnqVAHFpnA4YJDuPYdVrcXDZEBuSzdNSyyw&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Anti-Gravity Water Drop Humidifier, Anti Gravity Humidifier ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Anti-Gravity-Water-Drop-Humidifier-Anti-Gravity-Humidifier-Clock-800ml-Cool-Mist-Desk-Unit-Visual-Fountain-Water-Flow-Effect-Quiet-Operation-Bedroom/18959371320",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYZuc9rxZOnTIQrWOiYYMUW0P2wk9CR-C0UQ&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Amazon.com: Anti-Gravity Water Drop Humidifier",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CRRPHHWL",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOHD9Bzlvk6_HXMD-6zbU9AFaGbmZ9xLwC_g&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Anti-Gravity Water Fountain for Pets | Vetventures | Vet ...",
+                    "source": "Vetventures",
+                    "price": 0,
+                    "link": "https://vetventures.store/products/anti-gravity-water-fountain",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1iGhL1t60aC1SkJidQ7EEXmSP95OlWGiOIg&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "800ML Air Humidifier Home Anti-Gravity Water Droplets ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/185663108466",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNlKWe8jgDr9T4jKsuZOu-p42winleRaTbEQ&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Droplet Air Humidifier Anti-Gravity Ultrasonic Cool Mist ...",
+                    "source": "Best Buy Canada",
+                    "price": 0,
+                    "link": "https://www.bestbuy.ca/en-ca/product/droplet-air-humidifier-anti-gravity-ultrasonic-cool-mist-night-light-gravity-free-sprayer-with-led-night-light-black/19289800",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4RP0vj3c_DFuORudtiK4lXhgUKtTE36b3OA&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Anti-gravity Air Humidifier Mute Countercurrent Humidifier ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/168418320712",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzD4l5ZOHmI28kOmfnTXD5Se7TlHucYCn3Qw&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Artistic Anti Gravity Humidifier And Night Light – Brookstone",
+                    "source": "Brookstone",
+                    "price": 0,
+                    "link": "https://www.brookstone.com/products/artistic-anti-gravity-humidifier-and-night-light",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvKrQPRBTU6_4IYyxYMD8jNS6EUUPnbn4prg&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "USB Air Humidifier LIVMAN LZ599 600ml Anti-Gravity Drops",
+                    "source": "Twoways",
+                    "price": 0,
+                    "link": "https://twoways.lv/en/ar-usb-darbinams-gaisa-mitrinatajs-livman-lz599-ar-antigravitacijas-pilienu-efektu-led-pulksteni-un-siltas-gaismas-naktslampinu-un-600ml-udens-tvertni.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRB-uXd9OsdyP5JbicZXNwRte2utfY68yUxiA&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Iumwxz Anti Gravity Water Droplet Humidifier with 800ml Tank ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Iumwxz-Anti-Gravity-Water-Droplet-Humidifier-800ml-Tank-8-Hour-Timer-LED-Display-Double-Shutdown-Protection-USB-Desktop-Fog-Humidifier-Bedroom-Office/19437172596",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkruWSkhVZM3UKVz6yIDlspwj0V9M9-hLR0w&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 5165,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 8840,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Antigravity Humidifier,Raindrop Humidifier,Rain Humidifier ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Antigravity-Humidifier-Raindrop-Humidifier-Rain-Humidifier-Bedroom-Anti-Gravity-Humidifiers-Clock-Water-Drop-Backflow-Aroma-Diffuser-Large-Capacity-O/18964803694",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvNEAyu_uUr2JgYHlQtCxOk31_1iXr-7PrhA&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same anti-gravity humidifier design with clock and droplet column; black matches the black variant, but generic clones are common"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "SUIOPPYUW Air Humidifier with Water Droplets Display, Mini ...",
+                    "source": "Amazon",
+                    "price": 0,
+                    "link": "https://www.amazon.fr/-/en/SUIOPPYUW-Humidifier-Droplets-Display-Levitation/dp/B0G5B58YP3",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmHa3hjsoj2vUN4WUrDBDr6sxKAkTtO49Hfw&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same black form with clock display and drops; the base detail is slightly different or hidden"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Amazon.com: Baddie Anti-Gravity Humidifier With Clock Water Drop",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CFVGSZCZ",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxnqVAHFpnA4YJDuPYdVrcXDZEBuSzdNSyyw&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same design with clock and drops, and a green variant is shown; generic clone with no brand marking"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Anti-Gravity Water Drop Humidifier, Anti Gravity Humidifier ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Anti-Gravity-Water-Drop-Humidifier-Anti-Gravity-Humidifier-Clock-800ml-Cool-Mist-Desk-Unit-Visual-Fountain-Water-Flow-Effect-Quiet-Operation-Bedroom/18959371320",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYZuc9rxZOnTIQrWOiYYMUW0P2wk9CR-C0UQ&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same black unit with the same clock and droplet layout"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Amazon.com: Anti-Gravity Water Drop Humidifier",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CRRPHHWL",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOHD9Bzlvk6_HXMD-6zbU9AFaGbmZ9xLwC_g&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same design in white, but it shows a mist outlet on top and the colourway differs"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Anti-Gravity Water Fountain for Pets | Vetventures | Vet ...",
+                    "source": "Vetventures",
+                    "price": 0,
+                    "link": "https://vetventures.store/products/anti-gravity-water-fountain",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1iGhL1t60aC1SkJidQ7EEXmSP95OlWGiOIg&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Title says pet water fountain, a different product, though the unit looks alike"
+                  }
+                ]
+              },
+              {
+                "step": "gate",
+                "at": 11424,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 6,
+                    "title": "800ML Air Humidifier Home Anti-Gravity Water Droplets ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/185663108466",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNlKWe8jgDr9T4jKsuZOu-p42winleRaTbEQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Generic anti-gravity humidifier; same design as many clones, no brand or model tie"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Droplet Air Humidifier Anti-Gravity Ultrasonic Cool Mist ...",
+                    "source": "Best Buy Canada",
+                    "price": 0,
+                    "link": "https://www.bestbuy.ca/en-ca/product/droplet-air-humidifier-anti-gravity-ultrasonic-cool-mist-night-light-gravity-free-sprayer-with-led-night-light-black/19289800",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4RP0vj3c_DFuORudtiK4lXhgUKtTE36b3OA&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Black dimensioned render; generic shape, no distinguishing marker"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Artistic Anti Gravity Humidifier And Night Light – Brookstone",
+                    "source": "Brookstone",
+                    "price": 0,
+                    "link": "https://www.brookstone.com/products/artistic-anti-gravity-humidifier-and-night-light",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvKrQPRBTU6_4IYyxYMD8jNS6EUUPnbn4prg&s",
+                    "match": "similar",
+                    "tie": "photo",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Brookstone listing for same product title; white colourway shown in IMAGE A, lifestyle photo"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Anti-gravity Air Humidifier Mute Countercurrent Humidifier ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/168418320712",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzD4l5ZOHmI28kOmfnTXD5Se7TlHucYCn3Qw&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Generic black clone, shows 23:46 like image but no brand tie"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "USB Air Humidifier LIVMAN LZ599 600ml Anti-Gravity Drops",
+                    "source": "Twoways",
+                    "price": 0,
+                    "link": "https://twoways.lv/en/ar-usb-darbinams-gaisa-mitrinatajs-livman-lz599-ar-antigravitacijas-pilienu-efektu-led-pulksteni-un-siltas-gaismas-naktslampinu-un-600ml-udens-tvertni.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRB-uXd9OsdyP5JbicZXNwRte2utfY68yUxiA&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "LIVMAN branded, different brand/model"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Iumwxz Anti Gravity Water Droplet Humidifier with 800ml Tank ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Iumwxz-Anti-Gravity-Water-Droplet-Humidifier-800ml-Tank-8-Hour-Timer-LED-Display-Double-Shutdown-Protection-USB-Desktop-Fog-Humidifier-Bedroom-Office/19437172596",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkruWSkhVZM3UKVz6yIDlspwj0V9M9-hLR0w&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Different seller (Iumwxz), generic lookalike with mist top"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 11424,
+                "purpose": "identify",
+                "confidence": "unverified",
+                "rank": 0,
+                "title": "Antigravity Humidifier,Raindrop Humidifier,Rain Humidifier ...",
+                "source": "Walmart",
+                "price": 0,
+                "link": "https://www.walmart.com/ip/Antigravity-Humidifier-Raindrop-Humidifier-Rain-Humidifier-Bedroom-Anti-Gravity-Humidifiers-Clock-Water-Drop-Backflow-Aroma-Diffuser-Large-Capacity-O/18964803694",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvNEAyu_uUr2JgYHlQtCxOk31_1iXr-7PrhA&s"
+              },
+              {
+                "step": "serpapi",
+                "at": 11455,
+                "left": 250,
+                "reserve": 20,
+                "searches": 1,
+                "allowed": true
+              },
+              {
+                "step": "gate",
+                "at": 16551,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 40,
+                    "title": "Antigravity Humidifier, Rain Humidifier, Bedroom Anti ...",
+                    "source": "Walmart",
+                    "price": 26,
+                    "link": "https://www.walmart.com/ip/Antigravity-Humidifier-Rain-Humidifier-Bedroom-Anti-Humidifiers-Clock-Water-Drop-Backflow-Aroma-Diffuser-Large-Capacity-Bedroom-Mute-Heavy-Fog-Househ/18966708066",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBXuiIRm47w0272-JbKY7xBwNvG5zbOrpy1A&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same anti-gravity humidifier with clock display and droplet column; mint colour matches, but listing cannot be confirmed as the same model"
+                  },
+                  {
+                    "rank": 41,
+                    "title": "Illusion Humidifier | Five Below",
+                    "source": "Five Below",
+                    "price": 0,
+                    "link": "https://www.fivebelow.com/products/illusion-humidifier",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRO78zb9OFph5cvvvtQmCyPyxYH35JxjxERQQ&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Boxed Tiyan illusion humidifier with a different dome-top design and no clock display"
+                  },
+                  {
+                    "rank": 42,
+                    "title": "800mL Anti-Gravity Cool Mist Humidifier Aromatherapy LED ...",
+                    "source": "Alibaba.com",
+                    "price": 8,
+                    "link": "https://www.alibaba.com/product-detail/800mL-Anti-Gravity-Cool-Mist-Humidifier_1601399119729.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJjPbPQCPwFQVuG5pVgmEWfkYLSNa8nVMSJA&s",
+                    "match": "similar",
+                    "tie": "photo",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Green, black and white trio with clock display and droplet column matches the three-colour layout"
+                  },
+                  {
+                    "rank": 43,
+                    "title": "Anti-gravity Humidifier Water Droplet Backflow Aromatherapy ...",
+                    "source": "eBay",
+                    "price": 52,
+                    "link": "https://www.ebay.com/itm/386704773119",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTiQTvwipTCpCmjAWDLubZrAZn6vm7s78S7Bw&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Anti-gravity humidifier, but it emits mist from the top and has a different base shape"
+                  },
+                  {
+                    "rank": 44,
+                    "title": "Anti Gravity Water Drop Humidifier Desktop Ultrasonic Cool ...",
+                    "source": "AliExpress",
+                    "price": 0,
+                    "link": "https://www.aliexpress.com/item/1005007584655950.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC1O6IvRtRYwur3JWHdki4qQOxYRwmTMvzOQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "White unit with a similar shape but a different top and display; box brand text is unconfirmed"
+                  },
+                  {
+                    "rank": 45,
+                    "title": "Anti Gravity Usb Ultrasonic Humidifier – That Organized Home",
+                    "source": "That Organized Home",
+                    "price": 0,
+                    "link": "https://www.that-organized-home.com/products/anti-gravity-ultrasonic-humidifier",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6SfOHL_kc0WmSZYsh_RwNDdRtS2XAYlBOkw&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Different design: handle-like arm with a side tank and a mist plume"
+                  }
+                ]
+              },
+              {
+                "step": "gate",
+                "at": 20061,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 46,
+                    "title": "Anti-Gravity Levitating Water Drop Humidifier | Mushroom ...",
+                    "source": "Walmart",
+                    "price": 47,
+                    "link": "https://www.walmart.com/ip/Anti-Gravity-Levitating-Water-Drop-Humidifier-Mushroom-Shaped-Quiet-Cool-Mist-Fogger-Countercurrent-Rain-Fountain-Bedroom-Fatigue-Relief-White-1-PCS/18858572919",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPDKjj_5KlP0q7vKWN_r1Cg89MyU2ZmaUsfQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Same generic anti-gravity humidifier shape, but this one has no clock display and the layout differs."
+                  },
+                  {
+                    "rank": 47,
+                    "title": "USB Anti-Gravity Humidifier - LZ599 - LoveHomeMart",
+                    "source": "LoveHomeMart",
+                    "price": 0,
+                    "link": "https://lovehomemart.com/product/b44747cf-ee3b-4e13-ba45-dc88ce7e07cb",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTuXP2IgPmqes1p8ilxMZSEwYgqz8_KtuI2g&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Boxed generic antigravity humidifier with a small display, but its brand and model can't be tied to IMAGE A."
+                  },
+                  {
+                    "rank": 48,
+                    "title": "InGenious Anti-Gravity Humidifier | Menkind",
+                    "source": "Menkind",
+                    "price": 0,
+                    "link": "https://www.menkind.co.uk/wellbeing-anti-gravity-humidifier",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgO6KcWg7VzkhxKOZxHbWGSnDRBYXPYr_KEA&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Branded InGenious boxed unit with a different body shape and a mist outlet on top."
+                  },
+                  {
+                    "rank": 49,
+                    "title": "Anti-Gravity Humidifier & Aroma Diffuser | TurboTech.co",
+                    "source": "TurboTech.co",
+                    "price": 0,
+                    "link": "https://turbotech.co/products/bedroom-anti-gravity-humidifier-with-clock-water-drop-backflow-aroma-diffuser-large-capacity-office-bedroom-mute-heavy-fog-household-sprayer/",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6GjIsUTOmycsWdsxK4HgLLcfs6y30248IKw&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "White unit with a clock display and a similar form, but its drop count, top and base differ and it can't be tied to IMAGE A."
+                  },
+                  {
+                    "rank": 50,
+                    "title": "Anti Gravity Fountain Lamp | Science Decor",
+                    "source": "Science Decor",
+                    "price": 50,
+                    "link": "https://science-decor.com/products/fountain-anti-gravity-lamp?variant=46658311979333",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwMCk1ojFNmt0UuzKsw8HY4bsocWRT5csHJQ&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Different design: the green and black units have a side-mounted spout shape, not a mushroom top."
+                  },
+                  {
+                    "rank": 51,
+                    "title": "Ujjdwiurgh Anti- Water Drop Humidifier Home Silent Bedroom ...",
+                    "source": "Amazon.ie",
+                    "price": 0,
+                    "link": "https://www.amazon.ie/Ujjdwiurgh-Humidifier-Silent-Bedroom-Desktop/dp/B0F8K5BS1W",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRgytPhlTmprNOunJTLeUhBueSxQZY2CV6eg&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Green unit with a clock display, but it has a mist outlet on top and a different top shape, with text overlays."
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 20061,
+                "purpose": "identify",
+                "confidence": "unverified",
+                "rank": 40,
+                "title": "Antigravity Humidifier, Rain Humidifier, Bedroom Anti ...",
+                "source": "Walmart",
+                "price": 26,
+                "link": "https://www.walmart.com/ip/Antigravity-Humidifier-Rain-Humidifier-Bedroom-Anti-Humidifiers-Clock-Water-Drop-Backflow-Aroma-Diffuser-Large-Capacity-Bedroom-Mute-Heavy-Fog-Househ/18966708066",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBXuiIRm47w0272-JbKY7xBwNvG5zbOrpy1A&s"
+              },
+              {
+                "step": "escalation",
+                "at": 20061,
+                "to": "serpapi",
+                "ran": true,
+                "candidates": 40,
+                "fresh": 22,
+                "judged": 12,
+                "confidence": "unverified",
+                "fromEscalation": true
+              },
+              {
+                "step": "store_search",
+                "at": 22078,
+                "query": "brookstone.com  Artistic Anti Gravity Humidifier And Night Light 1 unit",
+                "found": 1
+              },
+              {
+                "step": "gate",
+                "at": 22888,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 1,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Canopy Bedside 2.0 Humidifier",
+                    "source": "Sportique.com",
+                    "price": 159,
+                    "link": "https://www.google.com/search?ibp=oshop&q=brookstone.com++Artistic+Anti+Gravity+Humidifier+And+Night+Light+1+unit&prds=localAnnotatedOfferId:1,catalogid:13128262689335906914,gpcid:2439471582431339322,",
+                    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRGkNQDZuoMPcNxMOBfWUK6xtyYwmu27C3jzd7W5dOuDZNKNav50xMaKb3RcoYVUG3m-05IXaQVUXkDduiI2oSycafMbhK-ZZgzBZSF1rM",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Candidate is a compact white boxy humidifier; IMAGE A is a tall anti-gravity water-drop humidifier with a clock display and a different silhouette."
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 22888,
+                "purpose": "identify",
+                "confidence": "unverified",
+                "rank": 0,
+                "title": "Canopy Bedside 2.0 Humidifier",
+                "source": "Sportique.com",
+                "price": 159,
+                "link": "https://www.google.com/search?ibp=oshop&q=brookstone.com++Artistic+Anti+Gravity+Humidifier+And+Night+Light+1+unit&prds=localAnnotatedOfferId:1,catalogid:13128262689335906914,gpcid:2439471582431339322,",
+                "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRGkNQDZuoMPcNxMOBfWUK6xtyYwmu27C3jzd7W5dOuDZNKNav50xMaKb3RcoYVUG3m-05IXaQVUXkDduiI2oSycafMbhK-ZZgzBZSF1rM"
+              },
+              {
+                "step": "generic_search",
+                "at": 24557,
+                "query": "Artistic Anti Gravity Humidifier And Night Light 1 unit",
+                "found": 9
+              },
+              {
+                "step": "gate",
+                "at": 27770,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 3,
+                    "title": "Humidifier Anti Gravity Led Night Light Water Droplet Reflux Mist",
+                    "source": "eBay - barakah_global_llc",
+                    "price": 48.88,
+                    "link": "",
+                    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRKievblA4BBLXEVA_Q7GdyJtNI7y3Dek_CGw-L_OWXg2sMOvw9Q7O_g-fV6eVacJqLSDVWGX0ZFAJ2Uo_UC5CL93VFmxff9n88Z5tCk8uGQTNyWCl-KMUFQQ",
+                    "match": "exact",
+                    "tie": "part",
+                    "why": "Same black anti-gravity humidifier: mushroom top, clock display, curved stem, ringed base, droplet column"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Anti Gravity Water Drop Humidifier 3-in-1 Raindrop Humidifier Air Humidifiers With Night Light",
+                    "source": "eBay",
+                    "price": 52,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Artistic+Anti+Gravity+Humidifier+And+Night+Light+1+unit&prds=localAnnotatedOfferId:1,catalogid:15386532038666654967,gpcid:274567510714493127,pvo:2,pvt:hg&gl=u",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcS1tVuQvnFpOfFXF1K9JVWsx0_3BOfuAGM0ybuR49iMMOYYKrS_Fd0CNAuFLzf-ASBsrehbjAImQSJAYlkFSUQD78Ncl6I9vOkr64W6pzJhPjNAeNmElKSrFQ",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Ring/circular design, not the stem-and-base shape"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Anti Gravity Water Drop Humidifier: Upgrade Ultrasonic Anti Gravity Humidifier with LED Clock Display, Cool Mist Air Hum",
+                    "source": "Walmart - Seller",
+                    "price": 37.7,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Artistic+Anti+Gravity+Humidifier+And+Night+Light+1+unit&prds=localAnnotatedOfferId:1,catalogid:11601672362444359297,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+                    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRKPa3Yb3f2VQK89gtD_41xfBkYbzhmEeNrKGRx0OWmwJPTOMz5rI1AGkWXK9z9rkcTfvTOKqfLFCI6WP2UoXHQqmI82qror9t1pN-HV7ug8AFIrLjY-wp7",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same model design with clock and droplets, but white; title is consistent"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Dolphin Anti Gravity Humidifier Bluetooth Speaker Colorful Night Light Waterless Auto Off For Home Office, Adult Unisex,",
+                    "source": "Walmart - Pety Pety",
+                    "price": 42.99,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Artistic+Anti+Gravity+Humidifier+And+Night+Light+1+unit&prds=localAnnotatedOfferId:1,catalogid:14695980222253647744,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSuWZH7Tlo0ate6gYUXvGMtF3IEv3X-quX1Fml1gW-q_ur_hEg2tO9ushR9gvmvTIAbuyCRyYL8QCnIf6fuzfpAGyFqiYE2K2kg6TsVxY0In1VkvDFamQ5v",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Dolphin-shaped humidifier"
+                  },
+                  {
+                    "rank": 16,
+                    "title": "The Unbranded Brand Tablets & Accessories | Anti-Gravity Water Drop Humidifier G-Shape Rgb Night Light Bedside Desk Lamp",
+                    "source": "Poshmark",
+                    "price": 26,
+                    "link": "",
+                    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQlDAS39NxnFFf42v-OYW_bcGT9FtjoJUdO2kjE1q-IkbHimM1XBbqKAknEWPKzsMGGmVK4_XYZ6plAHc95o3H51_kJlgdhJ0hynVos3ok3",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "G-shape RGB model, different design"
+                  },
+                  {
+                    "rank": 19,
+                    "title": "20.29oz Weightless Water Droplet Air Humidifier with Anti-Gravity Technology, Essential Oil Diffuser, Night Light, and S",
+                    "source": "TikTok Shop",
+                    "price": 49.98,
+                    "link": "",
+                    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcT79Dvp2IwdBoQSnkS5K1RK8DbBuLaXvmUZnmlDWl-CZR0D_LjSZ_0n9hIp4amroXlIM7oftXZDmXBp0TOLkVKypnRng3bV949dA00RgHuWIhHcArrjKawS6A",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Similar anti-gravity form but no clock and a different dome shape"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 27771,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 3,
+                "title": "Humidifier Anti Gravity Led Night Light Water Droplet Reflux Mist",
+                "source": "eBay - barakah_global_llc",
+                "price": 48.88,
+                "link": "",
+                "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRKievblA4BBLXEVA_Q7GdyJtNI7y3Dek_CGw-L_OWXg2sMOvw9Q7O_g-fV6eVacJqLSDVWGX0ZFAJ2Uo_UC5CL93VFmxff9n88Z5tCk8uGQTNyWCl-KMUFQQ"
+              },
+              {
+                "step": "alternatives",
+                "at": 27771,
+                "retailerQuery": "Humidifier Anti Gravity Led Night Light Water Droplet Reflux Mist",
+                "unbranded": 0,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "identified",
+                "at": 27771,
+                "engineUsed": "generic_serper",
+                "confidence": "exact",
+                "title": "Humidifier Anti Gravity Led Night Light Water Droplet Reflux Mist",
+                "priced": true
+              },
+              {
+                "step": "market",
+                "at": 27783,
+                "asking": "USD",
+                "source": "USD",
+                "same": true
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "correct exact"
+      },
+      "costUsd": 0.065228
+    },
+    {
+      "caseId": "dl-scalp-massager",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 11325,
+      "json": {
+        "found": false,
+        "mode": "UNRESOLVED",
+        "priceSource": "estimated",
+        "engineUsed": "none",
+        "matchConfidence": "unverified",
+        "category": "other",
+        "sourceProduct": {
+          "title": "Product not identified",
+          "price": 0,
+          "currency": "USD",
+          "imageUrl": "",
+          "productUrl": "",
+          "affiliateUrl": "",
+          "platform": "unknown"
+        },
+        "analysis": {
+          "retailEstimate": 0,
+          "retailSource": "estimated",
+          "markup": 0,
+          "verdict": "UNVERIFIED",
+          "savings": 0,
+          "savingsPercent": 0,
+          "confidence": "low"
+        },
+        "scanId": null,
+        "scanRef": "my4fhr717a85989d0606db8b870ab809",
+        "evaluation": {
+          "cached": false,
+          "ms": 10924,
+          "trace": {
+            "totalMs": 10900,
+            "claudeUsd": 0.022139,
+            "searchesByProvider": {
+              "serper": 2
+            },
+            "creditsByProvider": {
+              "serper": 5
+            },
+            "cache": {
+              "readTokens": 2956,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 5544,
+              "callsReading": 2,
+              "calls": 3
+            },
+            "msByLayer": {
+              "model:extraction": 1556,
+              "model:gate": 5649,
+              "search:lens": 1690,
+              "search:shopping": 1489
+            },
+            "thinkingPerCall": 85,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 1556,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 157,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007185,
+                "stopReason": "end_turn",
+                "thinkingApprox": 76
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3186,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1998,
+                "outputTokens": 324,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0073838,
+                "stopReason": "end_turn",
+                "thinkingApprox": 103
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2463,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2586,
+                "outputTokens": 225,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0075698,
+                "stopReason": "end_turn",
+                "thinkingApprox": 75
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 1690,
+                "status": 200,
+                "credits": 3
+              },
+              {
+                "layer": "shopping",
+                "provider": "serper",
+                "engine": "shopping",
+                "ms": 1489,
+                "status": 200,
+                "credits": 2
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 1719,
+                "brand": "",
+                "productName": "Electric Scalp Massager Rechargeable Head Massager IPX7",
+                "visiblePrice": 70.3,
+                "currency": "USD",
+                "quantity": "1 unit",
+                "category": "beauty",
+                "storeName": "",
+                "visibleUrl": "shop.simon.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 3487,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 3544,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "Full Body Head Massage Handheld Portable Electric Scalp ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/285961784694",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR885ojs5LBwHfa30EWRaylu9iURe14U8Ig6w&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Viuyougor Scalp Massager Electric",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CRHWTTHK",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZd5X8eZRp3T7Fp6R2rp5r0rkEeb5elKgm-w&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "iMounTEK Scalp Massager Rechargeable Head Massager for Hair ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/iMounTEK-Scalp-Massager-Rechargeable-Head-Massager-for-Hair-Growth-with-3-Removable-Massage-Claws-for-Deep-Cleansing/8120815854",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsO8cejxTXjTRToiCxphm6VB00XD6589Acog&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Electric Scalp Head Massager USB Rechargeable waterproof ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/375538039804",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqsywjO-XIGgBQp-cFyNyN5gHT0189lUK6fQ&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Amazon.com: IOOKNA Scalp Massager, Waterproof Head Massager ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/IOOKNA-Massager-Waterproof-Rechargeable-Detachable/dp/B0HCL7DLV3",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHN6Xe2k8m9LW3m_6LPrO-6ACovo1X39YYkA&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Amazon.com: COMFIER Cordless Scalp Massager Hair Growth with ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D47DFM9R",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuZIn0ynXdWyk02SREzykcFfwuCxrOBUX_FA&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Rechargeable IPX7 Waterproof Electric Scalp Massager 3 Modes ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Rechargeable-IPX7-Waterproof-Electric-Scalp-Massager-3-Modes-Dog-Cat-Massager/7812955667",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSf_-L6oJzYassxGdDOPQdYEHmJmpthbwMrKw&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Edge Collections - Rechargeable Electric Scalp Massager ...",
+                    "source": "Michaels",
+                    "price": 0,
+                    "link": "https://www.michaels.com/product/edge-collections---rechargeable-electric-scalp-massager-waterproof-head-massager-with-red-light-3-modes-3-massage-claws---1-piece-616449794580348940",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYLPMdt99NGZ5eg2w_nlYmEKIk2HqCfwdqoQ&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Amazon.com: ScalpHero Smart Scalp Massager 2.0",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D17J9GRK",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYGzQwGN2WQmDzLWN0boVcizL6e_s4dGye8w&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Electric Scalp Massager Waterproof Dog Cat Massager Massager ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/840207550968",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTp2QkuCBfRO_gllIDge6AtBfdKed49N_cFHg&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Arboleaf Electric Scalp Massager, Waterproof Head Massager ...",
+                    "source": "Best Buy",
+                    "price": 0,
+                    "link": "https://www.bestbuy.com/product/arboleaf-electric-scalp-massager-waterproof-head-massager-for-stress-relax-hair-massage-with-8-removable-claws-gift-pink/J3R84J383W",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT81mYRi_a21JVErSPvqU2AYfYOWiDv6x2nFw&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Electric Mini Head Massager Decompression Scalp... From ...",
+                    "source": "DHgate",
+                    "price": 0,
+                    "link": "https://in.dhgate.com/product/electric-head-massager-mini-decompression/1109228181.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQARraxv5WlaZjEdyRJAovKkZRzZBt_PG4Svg&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 3557,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 6817,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Full Body Head Massage Handheld Portable Electric Scalp ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/285961784694",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR885ojs5LBwHfa30EWRaylu9iURe14U8Ig6w&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Identical product photo: same blue body, strap, chrome button, four bristle heads and brown contact patch"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Viuyougor Scalp Massager Electric",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CRHWTTHK",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZd5X8eZRp3T7Fp6R2rp5r0rkEeb5elKgm-w&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Purple with a handle, suction-cup feet, a red light and extra heads; a different model"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "iMounTEK Scalp Massager Rechargeable Head Massager for Hair ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/iMounTEK-Scalp-Massager-Rechargeable-Head-Massager-for-Hair-Growth-with-3-Removable-Massage-Claws-for-Deep-Cleansing/8120815854",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsO8cejxTXjTRToiCxphm6VB00XD6589Acog&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Darker blue with a rigid handle, ring button and different feet; a different design"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Electric Scalp Head Massager USB Rechargeable waterproof ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/375538039804",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqsywjO-XIGgBQp-cFyNyN5gHT0189lUK6fQ&s",
+                    "match": "similar",
+                    "tie": "part",
+                    "gate": "likely",
+                    "guard": "no_brand_likely",
+                    "why": "Same blue body with strap and chrome button, but the head count and layout look different and the photo is not identical"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Amazon.com: IOOKNA Scalp Massager, Waterproof Head Massager ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/IOOKNA-Massager-Waterproof-Rechargeable-Detachable/dp/B0HCL7DLV3",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHN6Xe2k8m9LW3m_6LPrO-6ACovo1X39YYkA&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Light blue with a power button, suction feet and a different strap"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Rechargeable IPX7 Waterproof Electric Scalp Massager 3 Modes ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Rechargeable-IPX7-Waterproof-Electric-Scalp-Massager-3-Modes-Dog-Cat-Massager/7812955667",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSf_-L6oJzYassxGdDOPQdYEHmJmpthbwMrKw&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Similar dome body but a rigid handle and ring button; a different model"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 6817,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 0,
+                "title": "Full Body Head Massage Handheld Portable Electric Scalp ...",
+                "source": "eBay",
+                "price": 0,
+                "link": "https://www.ebay.com/itm/285961784694",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR885ojs5LBwHfa30EWRaylu9iURe14U8Ig6w&s"
+              },
+              {
+                "step": "page_price",
+                "at": 6869,
+                "tried": [
+                  {
+                    "url": "https://www.ebay.com/itm/285961784694",
+                    "found": false,
+                    "amount": null,
+                    "currency": null
+                  }
+                ]
+              },
+              {
+                "step": "gate",
+                "at": 10900,
+                "purpose": "pricing",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 4,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Electric Scalp Massager Portable Handheld Head Massager with 4 Heads for Your Stress Relax and Full Body Massage (White)",
+                    "source": "Walmart - Seller",
+                    "price": 27.24,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Full+Body+Head+Massage+Handheld+Portable+Electric+Scalp&prds=localAnnotatedOfferId:1,catalogid:13522355548082220733,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+                    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQUpYrzfeVuYwzLra5_5RBv1ivQ3oHPVUK6swiiLBp8QtMHy_2u-zZ0slbjIX6LKFmYmLdBNFNLrexAXsD_AUYJf7PIgf5Qn4MosUXQbq6nCNdxx-5FNZxfAA",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "White bottle-shaped body with silver band; Image A is blue with a strap and chrome dome"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Electric Scalp Head Massager, Portable Handheld Massage Waterproof , Deep Clean and Stress Release, Neck and Body Massag",
+                    "source": "Walmart - River electronics inc",
+                    "price": 35.9,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Full+Body+Head+Massage+Handheld+Portable+Electric+Scalp&prds=localAnnotatedOfferId:1,catalogid:17563863484170225942,gpcid:7849942693291660843,pvo:2,pvt:hg&gl=",
+                    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSH4bqdkzK85mY9KcjaIM29HfTANGgbVLc_TinJp6PI2gvWQf94subJNJQfCfIqNrkeO5GKCr1rNU9PpG_rtgtmjJ7kqqcoXMRbTKk6UWMwM7sqBQmv8kIN",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "White gourd-shaped unit with open base and gray claws; different design from the blue strap model"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Xihama Electric Scalp Massager Portable Handheld Head Massager with 4 Heads for Your Stress Relax and Full Body Massage ",
+                    "source": "Walmart - XIHAMA HK",
+                    "price": 39.98,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Full+Body+Head+Massage+Handheld+Portable+Electric+Scalp&prds=localAnnotatedOfferId:1,catalogid:10337881987121815337,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+                    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcR5HbQhMQA-mE0y4FuI7TdYIjMELWZeJUtsNincQ2h1W9Va32ZZsHt0UuGP0p-xsi4-4E1hSyFRkscDv_91BD-JDJ9wnqvxjx1hquONZPwu7n4bim3MQn4P0Q",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "White bottle-shaped body with silver band; not the blue strap model"
+                  },
+                  {
+                    "rank": 12,
+                    "title": "Electric Scalp Head Massager Red Light Therapy Antistress Relax Body Massage Remove Muscle Tension Tiredness Massageador",
+                    "source": "eBay - djm_threads",
+                    "price": 20.99,
+                    "link": "https://www.google.com/search?ibp=oshop&q=Full+Body+Head+Massage+Handheld+Portable+Electric+Scalp&prds=localAnnotatedOfferId:1,catalogid:13290386272692363564,gpcid:2075893553467053634,pvo:2,pvt:hg&gl=",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSVaRYromJKX70iJBURxQqWnAJFf80Dpy9fJwdKaqlyQ9hrd_BzddHlrBxCPCObiqR0dP9_FViXqCYWHx4k65IoAiBm5zdTBNjovjaAktZNcvvO4JqwVWBa",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Same kind of four-head scalp massager, but white with a button on top, no strap or chrome dome, and black heads"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 10900,
+                "purpose": "pricing",
+                "confidence": "unverified",
+                "rank": 12,
+                "title": "Electric Scalp Head Massager Red Light Therapy Antistress Relax Body Massage Remove Muscle Tension Tiredness Massageador",
+                "source": "eBay - djm_threads",
+                "price": 20.99,
+                "link": "https://www.google.com/search?ibp=oshop&q=Full+Body+Head+Massage+Handheld+Portable+Electric+Scalp&prds=localAnnotatedOfferId:1,catalogid:13290386272692363564,gpcid:2075893553467053634,pvo:2,pvt:hg&gl=",
+                "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSVaRYromJKX70iJBURxQqWnAJFf80Dpy9fJwdKaqlyQ9hrd_BzddHlrBxCPCObiqR0dP9_FViXqCYWHx4k65IoAiBm5zdTBNjovjaAktZNcvvO4JqwVWBa"
+              },
+              {
+                "step": "pricing",
+                "at": 10900,
+                "adopted": false,
+                "confidence": null
+              },
+              {
+                "step": "alternatives",
+                "at": 10900,
+                "retailerQuery": "Full Body Head Massage Handheld Portable Electric Scalp",
+                "unbranded": 0,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "identified",
+                "at": 10900,
+                "engineUsed": "lens_serper",
+                "confidence": "exact",
+                "title": "Full Body Head Massage Handheld Portable Electric Scalp ...",
+                "priced": false
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "miss",
+        "detail": "no match"
+      },
+      "costUsd": 0.027139
+    },
+    {
+      "caseId": "dl-gravity-clock",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 7722,
+      "json": {
+        "found": true,
+        "mode": "FINDER",
+        "priceSource": "screenshot",
+        "engineUsed": "lens_serper+priced_page",
+        "matchConfidence": "exact",
+        "category": "home",
+        "sourceProduct": {
+          "title": "Anti Gravity Water Clock - Sharper Image",
+          "price": 99.99,
+          "currency": "USD",
+          "imageUrl": "/api/proxy-image?url=https%3A%2F%2Fencrypted-tbn0.gstatic.com%2Fimages%3Fq%3Dtbn%3AANd9GcQWp7NygriGMAUUk7fQ4acFk0U0FXBPd6z5SJDuQmH6CQ%26s%26ec%3D122227091&s=8861e826b49940ff3d4dc5776f5344b7",
+          "productUrl": "https://sharperimage.com/products/anti-gravity-water-clock",
+          "affiliateUrl": "https://sharperimage.com/products/anti-gravity-water-clock",
+          "linkIsDirect": true,
+          "platform": "Sharper Image"
+        },
+        "analysis": {
+          "retailEstimate": 99.99,
+          "retailSource": "screenshot",
+          "markup": 0,
+          "verdict": "UNVERIFIED",
+          "savings": 0,
+          "savingsPercent": 0,
+          "confidence": "high"
+        },
+        "scanId": null,
+        "scanRef": "my4fhzgx75464cd5d4c2fcc101f2a23f",
+        "evaluation": {
+          "cached": false,
+          "ms": 7387,
+          "trace": {
+            "totalMs": 7373,
+            "claudeUsd": 0.014695,
+            "searchesByProvider": {
+              "serper": 1
+            },
+            "creditsByProvider": {
+              "serper": 3
+            },
+            "cache": {
+              "readTokens": 1478,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 2956,
+              "callsReading": 1,
+              "calls": 2
+            },
+            "msByLayer": {
+              "model:extraction": 1541,
+              "model:gate": 2733,
+              "search:lens": 2400
+            },
+            "thinkingPerCall": 96,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 1541,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 149,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007105,
+                "stopReason": "end_turn",
+                "thinkingApprox": 72
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2733,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1996,
+                "outputTokens": 345,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0075898,
+                "stopReason": "end_turn",
+                "thinkingApprox": 119
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 2400,
+                "status": 200,
+                "credits": 3
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 1680,
+                "brand": "",
+                "productName": "Anti Gravity Water Clock",
+                "visiblePrice": 99.99,
+                "currency": "USD",
+                "quantity": "1 unit",
+                "category": "home",
+                "storeName": "sharperimage.com",
+                "visibleUrl": "sharperimage.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 4156,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 4214,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "SUIOPPYUW Air Humidifier Anti Humidifier Bedroom 800ml Water ...",
+                    "source": "Amazon",
+                    "price": 0,
+                    "link": "https://www.amazon.com.au/SUIOPPYUW-Humidifier-Bedroom-Droplet-Levitating/dp/B0G5B58YP3",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqEjaEyGi8ao_KRUqqXircPpKlPEH6eW8GrrpcBJmO-g&s&ec=122227091"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Anti Gravity Water Clock – Sharper Image",
+                    "source": "Sharper Image",
+                    "price": 0,
+                    "link": "https://sharperimage.com/products/anti-gravity-water-clock",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWp7NygriGMAUUk7fQ4acFk0U0FXBPd6z5SJDuQmH6CQ&s&ec=122227091"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Anti-Gravity Water Drop Humidifier, Anti Gravity Humidifier ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Anti-Gravity-Water-Drop-Humidifier-Anti-Gravity-Humidifier-Clock-800ml-Cool-Mist-Desk-Unit-Visual-Fountain-Water-Flow-Effect-Quiet-Operation-Bedroom/18959371320",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQoakE4CUmJ60bh-Teo2La-kLrLTWRJCtRFmfHoDOXeMg&s&ec=122227091"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Anti-Gravity Humidifier with Clock, 500 ml | Savellor",
+                    "source": "Savellor",
+                    "price": 0,
+                    "link": "https://savellor.com/products/gravity-mist-humidifier",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQs-z4gv8JwrE9cbZSn2JSob03XQFa6ausYYuCH21KVrg&s&ec=122227091"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Amazon.com: Baddie Anti-Gravity Humidifier With Clock Water Drop",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CFVGSZCZ",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI3HYTjWhv2NP60mnufv4pRmncjIaG5-P0_6v_fRN7Yg&s&ec=122227091"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Antigravity Humidifier,Raindrop Humidifier,Rain Humidifier ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Antigravity-Humidifier-Raindrop-Humidifier-Rain-Humidifier-Bedroom-Anti-Gravity-Humidifiers-Clock-Water-Drop-Backflow-Aroma-Diffuser-Large-Capacity-O/18964803694",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzV4x2fqcIbXykWbPd8ZtiDVSKPG3j4fjgtIdByry_nw&s&ec=122227091"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Cool Mist Humidifiers with Anti-Gravity Water Drops ...",
+                    "source": "Amazon",
+                    "price": 0,
+                    "link": "https://www.amazon.com.au/Humidifiers-Anti-Gravity-Creative-Humidifier-Prevention/dp/B0C415QYCR",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT01gqgKdAZH6daHYMCIXB330Y2aBN6gdLZzt7gUpbaKQ&s&ec=122227091"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Anti-Gravitational Sleek Humidifier with Diffuser- Black ...",
+                    "source": "DecorTwist",
+                    "price": 0,
+                    "link": "https://decortwist.com/products/anti-gravitational-sleek-humidifier-with-diffuser",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGY5DMxvLU9Yibm-uP9NNbhbiPUIChzEduCySgPc6FpA&s&ec=122227091"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Desk Humidifier 800ml Large Capacity Cool Mist Diffuser ...",
+                    "source": "Amazon",
+                    "price": 0,
+                    "link": "https://www.amazon.com.au/Humidifier-800ml-Large-Capacity-Diffuser/dp/B0GF3ZCNWK",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD0yOLNR4N1oJTYoIkUu7mqx8ccrD2ShwtG3DjDwokqA&s&ec=122227091"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Anti-gravity Water Droplet Humidifier Bedroom Office Desktop ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Anti-gravity-Water-Droplet-Humidifier-Bedroom-Office-Desktop-Fog-Visible-USB-Humidifier/1648948864",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHMu_sZn0tf2QCwuUYRm5yRlJpwG3hF-hmWmXekDYP0w&s&ec=122227091"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Anti-Gravity Water Fountain for Pets | Vetventures | Vet ...",
+                    "source": "Vetventures",
+                    "price": 0,
+                    "link": "https://vetventures.store/products/anti-gravity-water-fountain",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRdsKilu6rYSZO6uV0iJf-VWTvKaKKh_WC8XZYdESr9w&s&ec=122227091"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Can you guess how it works? - YouTube",
+                    "source": "YouTube",
+                    "price": 0,
+                    "link": "https://www.youtube.com/shorts/WtLfkDNYTjM",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJXZJRMISO3NB6XOkM4L_KeKAflOXxDBfbf9pAevMK8Q&s&ec=122227091"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 4233,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 7002,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "SUIOPPYUW Air Humidifier Anti Humidifier Bedroom 800ml Water ...",
+                    "source": "Amazon",
+                    "price": 0,
+                    "link": "https://www.amazon.com.au/SUIOPPYUW-Humidifier-Bedroom-Droplet-Levitating/dp/B0G5B58YP3",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqEjaEyGi8ao_KRUqqXircPpKlPEH6eW8GrrpcBJmO-g&s&ec=122227091",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Generic anti-gravity humidifier from a different seller; the listing shows a different design (wider base with a button, flat top)."
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Anti Gravity Water Clock – Sharper Image",
+                    "source": "Sharper Image",
+                    "price": 0,
+                    "link": "https://sharperimage.com/products/anti-gravity-water-clock",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWp7NygriGMAUUk7fQ4acFk0U0FXBPd6z5SJDuQmH6CQ&s&ec=122227091",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Same Sharper Image product photo, with steam, a lit LED and a drop stream, and the title matches."
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Anti-Gravity Water Drop Humidifier, Anti Gravity Humidifier ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Anti-Gravity-Water-Drop-Humidifier-Anti-Gravity-Humidifier-Clock-800ml-Cool-Mist-Desk-Unit-Visual-Fountain-Water-Flow-Effect-Quiet-Operation-Bedroom/18959371320",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQoakE4CUmJ60bh-Teo2La-kLrLTWRJCtRFmfHoDOXeMg&s&ec=122227091",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Generic knockoff with a different base and a drop-sensor layout; cannot be tied to the Sharper Image model."
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Anti-Gravity Humidifier with Clock, 500 ml | Savellor",
+                    "source": "Savellor",
+                    "price": 0,
+                    "link": "https://savellor.com/products/gravity-mist-humidifier",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQs-z4gv8JwrE9cbZSn2JSob03XQFa6ausYYuCH21KVrg&s&ec=122227091",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "A different brand with a 500 ml capacity; the base is vented and the drops are shaped differently."
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Amazon.com: Baddie Anti-Gravity Humidifier With Clock Water Drop",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CFVGSZCZ",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI3HYTjWhv2NP60mnufv4pRmncjIaG5-P0_6v_fRN7Yg&s&ec=122227091",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Baddie generic version; the clock and base differ and it is not tied to Sharper Image."
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Cool Mist Humidifiers with Anti-Gravity Water Drops ...",
+                    "source": "Amazon",
+                    "price": 0,
+                    "link": "https://www.amazon.com.au/Humidifiers-Anti-Gravity-Creative-Humidifier-Prevention/dp/B0C415QYCR",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT01gqgKdAZH6daHYMCIXB330Y2aBN6gdLZzt7gUpbaKQ&s&ec=122227091",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Generic humidifier lookalike with no brand tie."
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 7003,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 1,
+                "title": "Anti Gravity Water Clock – Sharper Image",
+                "source": "Sharper Image",
+                "price": 0,
+                "link": "https://sharperimage.com/products/anti-gravity-water-clock",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWp7NygriGMAUUk7fQ4acFk0U0FXBPd6z5SJDuQmH6CQ&s&ec=122227091"
+              },
+              {
+                "step": "page_price",
+                "at": 7364,
+                "tried": [
+                  {
+                    "url": "https://sharperimage.com/products/anti-gravity-water-clock",
+                    "found": true,
+                    "amount": 99.99,
+                    "currency": "USD"
+                  }
+                ]
+              },
+              {
+                "step": "alternatives",
+                "at": 7365,
+                "retailerQuery": "Anti Gravity Water Clock",
+                "unbranded": 0,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "identified",
+                "at": 7365,
+                "engineUsed": "lens_serper+priced_page",
+                "confidence": "exact",
+                "title": "Anti Gravity Water Clock – Sharper Image",
+                "priced": true
+              },
+              {
+                "step": "market",
+                "at": 7373,
+                "asking": "USD",
+                "source": "USD",
+                "same": true
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "correct exact"
+      },
+      "costUsd": 0.017695
+    },
+    {
+      "caseId": "dl-sunset-lamp",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 8330,
+      "json": {
+        "found": true,
+        "mode": "FINDER",
+        "priceSource": "screenshot",
+        "engineUsed": "lens_serper+priced_page",
+        "matchConfidence": "exact",
+        "category": "home",
+        "sourceProduct": {
+          "title": "Smart Bluetooth Sunset Projector Lamp - 16-Color LED Rainbow ...",
+          "price": 27,
+          "currency": "USD",
+          "imageUrl": "/api/proxy-image?url=https%3A%2F%2Fencrypted-tbn0.gstatic.com%2Fimages%3Fq%3Dtbn%3AANd9GcTD8O2ar6KgN5l9PWOiYDh7k4laN_Kf8je5hw%26s&s=2a3645c15139067621bc091616b356a9",
+          "productUrl": "https://thekawaiishoppu.com/en-my/collections/electric-gadgets/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light?variant=50737032003865",
+          "affiliateUrl": "https://thekawaiishoppu.com/en-my/collections/electric-gadgets/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light?variant=50737032003865",
+          "linkIsDirect": true,
+          "platform": "The Kawaii Shoppu"
+        },
+        "analysis": {
+          "retailEstimate": 19.99,
+          "retailSource": "screenshot",
+          "markup": -26,
+          "verdict": "UNVERIFIED",
+          "savings": -7.01,
+          "savingsPercent": -35,
+          "confidence": "high"
+        },
+        "scanId": null,
+        "scanRef": "my4fi87m3283dcb444f1314810f23033",
+        "evaluation": {
+          "cached": false,
+          "ms": 7894,
+          "trace": {
+            "totalMs": 7869,
+            "claudeUsd": 0.014595,
+            "searchesByProvider": {
+              "serper": 1
+            },
+            "creditsByProvider": {
+              "serper": 3
+            },
+            "cache": {
+              "readTokens": 1478,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 2971,
+              "callsReading": 1,
+              "calls": 2
+            },
+            "msByLayer": {
+              "model:extraction": 2788,
+              "model:gate": 2580,
+              "search:lens": 1545
+            },
+            "thinkingPerCall": 95,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2788,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 180,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007415,
+                "stopReason": "end_turn",
+                "thinkingApprox": 90
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2580,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2011,
+                "outputTokens": 301,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0071798,
+                "stopReason": "end_turn",
+                "thinkingApprox": 99
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 1545,
+                "status": 200,
+                "credits": 3
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 2971,
+                "brand": "",
+                "productName": "Smart Bluetooth Sunset Projector Lamp – 16-Color LED Rainbow Night Light",
+                "visiblePrice": 19.99,
+                "currency": "USD",
+                "quantity": "1 unit",
+                "category": "home",
+                "storeName": "thekawaiishoppu",
+                "visibleUrl": "thekawaiishoppu.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 4641,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 4729,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: Sunset Lamp - 10 Colors Sunset Projection Lamp ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0B858T5G5",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2Rq_B7yO9-iPkMdVmo7opzFbQhie77MT5Tg&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Balkwan Sunset Lamp Projection Rotation Rainbow ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B09MVJJ3ZC",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR--d5eLtccDaEHaS3WYeQEv3cPLIR6WZ_eBg&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Smart Bluetooth Sunset Projector Lamp – 16-Color LED Rainbow ...",
+                    "source": "The Kawaii Shoppu",
+                    "price": 0,
+                    "link": "https://thekawaiishoppu.com/en-my/collections/electric-gadgets/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light?variant=50737032003865",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD8O2ar6KgN5l9PWOiYDh7k4laN_Kf8je5hw&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Amazon.com: Sunset LED Lamp Projector",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CGHS8V65",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNHfKV38j0iSm4wHwcrx8T77pH0aoNV45ouA&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Sunset Lamp Projector with APP Control - 21 Color Changing ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/366352607149",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbp7Rvd4utonfxI9a9yrov4vIRPn5fQUI-gQ&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Sunset Projection Lamp 6W LED, 180° Rotating, App ✓",
+                    "source": "VXB Bearings",
+                    "price": 0,
+                    "link": "https://vxb.com/es/products/sunset-projection-lamp-6w-led-with-180-degree-rota",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD5XE5wtr7vGHPM6YX6tXYygQxtTD4e7w75Q&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Amazon.com: Sunset Lamp Projector with Remote/APP Control,360°",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CFHLNK9Q",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROQ7kZhJglY8JqIavxlmH-TlIS8PPtrguTyw&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Sunset Lamp Projector,App & Remote Control Sunset Lamp for ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Sunset-Lamp-Projector-App-Remote-Control-Sunset-Lamp-Bedroom-Multiple-Colors-LED-Sunset-Light-Multi-Control-Methods-Night-Light-Room-Decor-Valentine/19889808284",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbreAvAScIL-hi2NwIdeTYhV16-algMPJH-g&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Lukvuzo RGB Multicolor Sunset Lamp Projector 360 Degree ...",
+                    "source": "Lowe's",
+                    "price": 0,
+                    "link": "https://www.lowes.com/pd/Lukvuzo-RGB-Multicolor-Sunset-Lamp-Projector-360-Degree-Rotating-Night-Light-Rainbow-LED-for-Bedroom-Photography-Party-Home-Decor-Mood-Lighting/9408787",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8Adyy6QtcKdBhy1ITqBPxZEqxyROC-q4eig&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Sunset Projector Lamp With App & Remote | DHgate",
+                    "source": "DHgate",
+                    "price": 0,
+                    "link": "https://www.dhgate.com/product/smart-bluetooth-night-light-rainbow-sunset/763407111.html",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLJeWN5tN3800LJ5verJiKfrLyYsob--Yk1Q&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Sunset Lamp (App Controlled with 16.7 Million Colors) – encalife",
+                    "source": "Encalife",
+                    "price": 0,
+                    "link": "https://www.encalife.com/products/sunset-lamp-app-controlled-with-16-7-million-colors",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbqMCY_dIw_cyazG10t3A63eLUAPGdZZE5Kg&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Amazon.com: CORATED Sunset Lamp",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B09NBG6MDP",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDGNwGCwjgR0bN93TRLsljvrnZs5jgheVCdQ&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 4752,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 7407,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 2,
+                    "title": "Smart Bluetooth Sunset Projector Lamp – 16-Color LED Rainbow ...",
+                    "source": "The Kawaii Shoppu",
+                    "price": 0,
+                    "link": "https://thekawaiishoppu.com/en-my/collections/electric-gadgets/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light?variant=50737032003865",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD8O2ar6KgN5l9PWOiYDh7k4laN_Kf8je5hw&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Identical product photo and matching title on The Kawaii Shoppu; same lamp, remote, phone and color grid"
+                  },
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: Sunset Lamp - 10 Colors Sunset Projection Lamp ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0B858T5G5",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2Rq_B7yO9-iPkMdVmo7opzFbQhie77MT5Tg&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different photo and remote layout; this is a 10-color lamp with a different setup"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Balkwan Sunset Lamp Projection Rotation Rainbow ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B09MVJJ3ZC",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR--d5eLtccDaEHaS3WYeQEv3cPLIR6WZ_eBg&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different remote and color swatches; the listing is a different model"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "Amazon.com: Sunset LED Lamp Projector",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0CGHS8V65",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNHfKV38j0iSm4wHwcrx8T77pH0aoNV45ouA&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Same kind of lamp with a different photo and remote; no specific tie"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Sunset Lamp Projector with APP Control - 21 Color Changing ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/366352607149",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbp7Rvd4utonfxI9a9yrov4vIRPn5fQUI-gQ&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different controller and a 21-color title; a different model"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Sunset Projection Lamp 6W LED, 180° Rotating, App ✓",
+                    "source": "VXB Bearings",
+                    "price": 0,
+                    "link": "https://vxb.com/es/products/sunset-projection-lamp-6w-led-with-180-degree-rota",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD5XE5wtr7vGHPM6YX6tXYygQxtTD4e7w75Q&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Same kind of lamp with a similar remote and app, but a different lamp head and photo"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 7407,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 2,
+                "title": "Smart Bluetooth Sunset Projector Lamp – 16-Color LED Rainbow ...",
+                "source": "The Kawaii Shoppu",
+                "price": 0,
+                "link": "https://thekawaiishoppu.com/en-my/collections/electric-gadgets/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light?variant=50737032003865",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD8O2ar6KgN5l9PWOiYDh7k4laN_Kf8je5hw&s"
+              },
+              {
+                "step": "page_price",
+                "at": 7864,
+                "tried": [
+                  {
+                    "url": "https://thekawaiishoppu.com/en-my/collections/electric-gadgets/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light?variant=507370320",
+                    "found": true,
+                    "amount": 27,
+                    "currency": "USD"
+                  }
+                ]
+              },
+              {
+                "step": "alternatives",
+                "at": 7864,
+                "retailerQuery": "Smart Bluetooth Sunset Projector Lamp – 16-Color LED Rainbow",
+                "unbranded": 0,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "identified",
+                "at": 7864,
+                "engineUsed": "lens_serper+priced_page",
+                "confidence": "exact",
+                "title": "Smart Bluetooth Sunset Projector Lamp – 16-Color LED Rainbow ...",
+                "priced": true
+              },
+              {
+                "step": "market",
+                "at": 7869,
+                "asking": "USD",
+                "source": "USD",
+                "same": true
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "correct exact"
+      },
+      "costUsd": 0.017595
+    },
+    {
+      "caseId": "dl-neck-cloud",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 16703,
+      "json": {
+        "found": true,
+        "mode": "VERDICT",
+        "priceSource": "screenshot",
+        "engineUsed": "lens_serper+priced_serper",
+        "matchConfidence": "exact",
+        "category": "other",
+        "sourceProduct": {
+          "title": "RESTCLOUD Neck and Shoulder Relaxer, Cervical Traction Device for TMJ Pain Relief and Cer…",
+          "price": 17.99,
+          "currency": "USD",
+          "imageUrl": "/api/proxy-image?url=https%3A%2F%2Fencrypted-tbn3.gstatic.com%2Fshopping%3Fq%3Dtbn%3AANd9GcTs4yzDwwjrBlSKhYmsgpCH77OxcAZk-Pdq_78wVyz7lNSyY5DM0iFJH098jJFLK-DRSEtWvQg8aYttrmS15qntrCQgBYPXWraKejyjU-0&s=bc7cc3c8e0fcc62e2726e3bec9d4d608",
+          "productUrl": "https://www.google.com/search?ibp=oshop&q=RESTCLOUD+Neck+and+Shoulder+Relaxer%2C+Cervical&prds=localAnnotatedOfferId:1,catalogid:12708684280897089646,gpcid:1230126490945233887,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "affiliateUrl": "https://www.google.com/search?ibp=oshop&q=RESTCLOUD+Neck+and+Shoulder+Relaxer%2C+Cervical&prds=localAnnotatedOfferId:1,catalogid:12708684280897089646,gpcid:1230126490945233887,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "linkIsDirect": false,
+          "platform": "Purely Relaxation"
+        },
+        "analysis": {
+          "retailEstimate": 50.49,
+          "retailSource": "screenshot",
+          "markup": 181,
+          "verdict": "HIGH_MARKUP",
+          "savings": 32.5,
+          "savingsPercent": 64,
+          "confidence": "high"
+        },
+        "scanId": null,
+        "scanRef": "my4finf01d425b2bbe15081026fd619a",
+        "evaluation": {
+          "cached": false,
+          "ms": 16147,
+          "trace": {
+            "totalMs": 16133,
+            "claudeUsd": 0.028272,
+            "searchesByProvider": {
+              "serper": 3
+            },
+            "creditsByProvider": {
+              "serper": 7
+            },
+            "cache": {
+              "readTokens": 4434,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 7197,
+              "callsReading": 3,
+              "calls": 4
+            },
+            "msByLayer": {
+              "model:extraction": 1901,
+              "model:gate": 7987,
+              "search:lens": 2739,
+              "search:shopping": 2166
+            },
+            "thinkingPerCall": 101,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 1901,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 169,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007305,
+                "stopReason": "end_turn",
+                "thinkingApprox": 82
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 3410,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2023,
+                "outputTokens": 340,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0075938,
+                "stopReason": "end_turn",
+                "thinkingApprox": 133
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2271,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 2312,
+                "outputTokens": 205,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0068218,
+                "stopReason": "end_turn",
+                "thinkingApprox": 86
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2306,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1902,
+                "outputTokens": 260,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0065518,
+                "stopReason": "end_turn",
+                "thinkingApprox": 102
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 2739,
+                "status": 200,
+                "credits": 3
+              },
+              {
+                "layer": "shopping",
+                "provider": "serper",
+                "engine": "shopping",
+                "ms": 676,
+                "status": 200,
+                "credits": 2
+              },
+              {
+                "layer": "shopping",
+                "provider": "serper",
+                "engine": "shopping",
+                "ms": 1490,
+                "status": 200,
+                "credits": 2
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 2056,
+                "brand": "RESTCLOUD",
+                "productName": "RESTCLOUD Neck and Shoulder Relaxer, Cervical Traction Device",
+                "visiblePrice": 50.49,
+                "currency": "USD",
+                "quantity": "",
+                "category": "other",
+                "storeName": "underyours.com",
+                "visibleUrl": "underyours.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 4878,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 4934,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: RESTCLOUD Neck and Shoulder Relaxer, Cervical ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/Dp/B07qsfj8s2?ascsubtag=7739650,19,28,d,0,0,bf-Bshp,900:2;974:3;1125:1;1338:1,0,0,0,bf&btn_ref=srctok-9ff15f2543754bc4&th=1&linkcode=ll1&tag=bpgazelle-20&linkid=e2dfc5298854cde2",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRV8DWGZA84NbRUE0gBLyy637X2TLA8b5VQg&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Fanlecy Neck and Shoulder Relaxer with Upper ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0FWC31BYF",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgWy_q-zEw7qIg60TKnagv3GvHPRAUpnzyiA&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Amazon.com: Neck Cloud Cervical Traction Device for TMJ Pain ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0B8JW1ZX1",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVqz22zhyBz3Tmd9MP1wsmnYf_Pbpuz7MtcQ&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "WeituSports Neck Stretcher, Cervical Traction Device Pillow ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Neck-Stretcher-for-Pain-Relief-Neck-and-Shoulder-Relaxer-Cervical-Traction-Device-Pillow-for-Muscle-Relax-and-TMJ-Pain-Relief-Blue/14630005246",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXcSTP3gHE-6LV0F54CispiphyixwuX8O_kA&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Amazon.com: RESTCLOUD Neck and Shoulder Relaxer",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B08C2G9GVW",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYAnoaIZH65xLb_0CGPrxao6rgJZrIaqH7Ow&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "NECK STRETCHER PILLOW ORTHOTIC CERVICAL TRACTION DEVICE ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/334059586748",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuqp_GmxNvOR1-8sGFsNgp4hk-gxbOrIxTLg&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Cervical Neck Stretcher Pillow, Ergonomic Neck and Shoulder ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Cervical-Neck-Stretcher-Pillow-Ergonomic-Neck-Shoulder-Relaxer-Daily-Neck-Support-Foam-Cervical-Traction-Device-Posture-Alignment-Tension-Relief-Home/20443704994",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzijSb8bRNwB2PfxvSzwSIaox1TewG2bVUkg&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "HAPOO, Cervical Traction Device, Neck and Shoulder Relaxer ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/HAPOO-Wellness-Neck-Shoulder-Relaxer-Cervical-Traction-Device-TMJ-Pain-Relief-Cervical-Spine-Alignment-Chiropractic-Pillow-Neck-Stretcher-Blue/16278502572",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQ2d9imTdVmbsBa5YrQ5IkdS-D50BaFG6Jlw&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Neck Shoulder Stretcher Cervical Traction Pillow Pain Relief ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/800138082367",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThrgtRn2uBKRL5_PMKqTXEuIadq4OmSgmZ1w&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Amazon.com: ComfortLife Neck Stretcher for Pain Relief",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0D293QXV6",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgQ9CEZ13HS2CqfWnn3EOrRNE7Srlt43Hf0w&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Have You Tried the \"Whale Pillow\"? : r/migraine",
+                    "source": "Reddit",
+                    "price": 0,
+                    "link": "https://www.reddit.com/r/migraine/comments/1ng1gfu/have_you_tried_the_whale_pillow/",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWpYpnCMyAmHrhSMMb6eMgHrcmwl9PM9SUGQ&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Neck and Shoulder Relaxer, Cervical Traction Device for TMJ ...",
+                    "source": "Moxey Health",
+                    "price": 0,
+                    "link": "https://moxey.health/product/neck-and-shoulder-relaxer-cervical-traction-device-for-tmj-pain-relief-and-cervical-spine-alignment-chiropractic-pillow-neck-stretcherblue/",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4NDlNNNEIddG3J1yUL5ZZlS8EydQHX437XA&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 4951,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 8394,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Amazon.com: RESTCLOUD Neck and Shoulder Relaxer, Cervical ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/Dp/B07qsfj8s2?ascsubtag=7739650,19,28,d,0,0,bf-Bshp,900:2;974:3;1125:1;1338:1,0,0,0,bf&btn_ref=srctok-9ff15f2543754bc4&th=1&linkcode=ll1&tag=bpgazelle-20&linkid=e2dfc5298854cde2",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRV8DWGZA84NbRUE0gBLyy637X2TLA8b5VQg&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Identical photo of the blue RESTCLOUD relaxer with the model and the product inset; title names RESTCLOUD"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Amazon.com: RESTCLOUD Neck and Shoulder Relaxer",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B08C2G9GVW",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYAnoaIZH65xLb_0CGPrxao6rgJZrIaqH7Ow&s",
+                    "match": "likely",
+                    "tie": "photo",
+                    "why": "Same photo and RESTCLOUD title, but navy colourway rather than blue"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Amazon.com: Fanlecy Neck and Shoulder Relaxer with Upper ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0FWC31BYF",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgWy_q-zEw7qIg60TKnagv3GvHPRAUpnzyiA&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Same photo but a different brand title (Fanlecy), so it cannot be tied to RESTCLOUD"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Amazon.com: Neck Cloud Cervical Traction Device for TMJ Pain ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0B8JW1ZX1",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVqz22zhyBz3Tmd9MP1wsmnYf_Pbpuz7MtcQ&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Different shape with a ridged top and different dot layout; Neck Cloud brand"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "WeituSports Neck Stretcher, Cervical Traction Device Pillow ...",
+                    "source": "Walmart",
+                    "price": 0,
+                    "link": "https://www.walmart.com/ip/Neck-Stretcher-for-Pain-Relief-Neck-and-Shoulder-Relaxer-Cervical-Traction-Device-Pillow-for-Muscle-Relax-and-TMJ-Pain-Relief-Blue/14630005246",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXcSTP3gHE-6LV0F54CispiphyixwuX8O_kA&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Blue neck relaxer with different dot placement; an infographic with no RESTCLOUD tie"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "NECK STRETCHER PILLOW ORTHOTIC CERVICAL TRACTION DEVICE ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/334059586748",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuqp_GmxNvOR1-8sGFsNgp4hk-gxbOrIxTLg&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Generic blue traction pillow with different dot layout and different brand"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 8394,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 0,
+                "title": "Amazon.com: RESTCLOUD Neck and Shoulder Relaxer, Cervical ...",
+                "source": "Amazon.com",
+                "price": 0,
+                "link": "https://www.amazon.com/Dp/B07qsfj8s2?ascsubtag=7739650,19,28,d,0,0,bf-Bshp,900:2;974:3;1125:1;1338:1,0,0,0,bf&btn_ref=srctok-9ff15f2543754bc4&th=1&linkcode=ll1&tag=bpgazelle-20&linkid=e2dfc5298854cde2",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRV8DWGZA84NbRUE0gBLyy637X2TLA8b5VQg&s"
+              },
+              {
+                "step": "page_price",
+                "at": 9138,
+                "tried": [
+                  {
+                    "url": "https://www.amazon.com/Dp/B07qsfj8s2?ascsubtag=7739650,19,28,d,0,0,bf-Bshp,900:2;974:3;1125:1;1338:1,0,0,0,bf&btn_ref=srctok-9ff15f2543754bc4&th=1&linkcode=ll1&",
+                    "found": false,
+                    "amount": null,
+                    "currency": null
+                  }
+                ]
+              },
+              {
+                "step": "gate",
+                "at": 12196,
+                "purpose": "pricing",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 4,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "RESTCLOUD Neck and Shoulder Relaxer, Cervical Traction Device for TMJ Pain Relief and Cervical Spine Alignment, Chiropra",
+                    "source": "Purely Relaxation",
+                    "price": 17.99,
+                    "link": "https://www.google.com/search?ibp=oshop&q=RESTCLOUD+Neck+and+Shoulder+Relaxer%2C+Cervical&prds=localAnnotatedOfferId:1,catalogid:12708684280897089646,gpcid:1230126490945233887,pvo:2,pvt:hg&gl=us&udm=2",
+                    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTs4yzDwwjrBlSKhYmsgpCH77OxcAZk-Pdq_78wVyz7lNSyY5DM0iFJH098jJFLK-DRSEtWvQg8aYttrmS15qntrCQgBYPXWraKejyjU-0",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Identical catalogue photo, same RESTCLOUD title, blue color"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "RESTCLOUD Neck and Shoulder Relaxer, Blue",
+                    "source": "GoWish - Partners",
+                    "price": 19.99,
+                    "link": "",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSHzlSuxb8VzEtDpJJboq7soeK6whXxG-vh8mmICKvsTS6M_gUKS0QjfiV28xklcxTM0YyMwHYsz9AuNSX9CkksvVaRskbD1gigjGxGQmqOCwTWgAf2ALY",
+                    "match": "exact",
+                    "tie": "part",
+                    "why": "Same blue product with identical bump layout and shape, titled RESTCLOUD"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Neck For Pain And Shoulder Relaxer Cervical Device Tmj Restcloud Blue",
+                    "source": "eBay",
+                    "price": 45,
+                    "link": "",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSLoPRXQqDjxlVjzYXCdg8Ag6RAR7G4_Nt4V3_DA1cRFj-ibdFcG5ZoRFZaUeS05OqgbRxtjiGWiANgex45ASZhD49I5rbocPs8Mm-saFKofmZ5-LzH4Yxo",
+                    "match": "likely",
+                    "tie": "part",
+                    "why": "Same shape and bump pattern, paler blue tint, titled RESTCLOUD"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Restcloud Neck And Shoulder Relaxer Cervical Traction Device For Tmj",
+                    "source": "eBay",
+                    "price": 10.99,
+                    "link": "",
+                    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRsgembLL5kS2X66x--tKgAdxzxuiv8FGSfWKbkhsnz8weswi-VOiwMcsiANjC7LTsAT6n-kYXFuhaYLpO8opw4HskZzRaxJjTGnRV6U6JhESQdoWc6uU4EkpQ",
+                    "match": "likely",
+                    "tie": "part",
+                    "why": "Same model and bump layout but black colourway instead of blue"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 12196,
+                "purpose": "pricing",
+                "confidence": "exact",
+                "rank": 0,
+                "title": "RESTCLOUD Neck and Shoulder Relaxer, Cervical Traction Device for TMJ Pain Relief and Cervical Spine Alignment, Chiropra",
+                "source": "Purely Relaxation",
+                "price": 17.99,
+                "link": "https://www.google.com/search?ibp=oshop&q=RESTCLOUD+Neck+and+Shoulder+Relaxer%2C+Cervical&prds=localAnnotatedOfferId:1,catalogid:12708684280897089646,gpcid:1230126490945233887,pvo:2,pvt:hg&gl=us&udm=2",
+                "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTs4yzDwwjrBlSKhYmsgpCH77OxcAZk-Pdq_78wVyz7lNSyY5DM0iFJH098jJFLK-DRSEtWvQg8aYttrmS15qntrCQgBYPXWraKejyjU-0"
+              },
+              {
+                "step": "pricing",
+                "at": 12196,
+                "adopted": true,
+                "confidence": "exact"
+              },
+              {
+                "step": "alternatives",
+                "at": 13688,
+                "retailerQuery": "RESTCLOUD Neck and Shoulder Relaxer, Cervical Traction Device for TMJ Pain Relief and Cervical Spine",
+                "unbranded": 30,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "gate",
+                "at": 16120,
+                "purpose": "rebrand+retailer",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 4,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Restcloud Neck Cloud Neck And Shoulder Relaxer Cervical Traction",
+                    "source": "eBay - trigon242",
+                    "price": 24.99,
+                    "link": "",
+                    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcToFEun6xU-BRw0ly6XnyX60Xgo0FCFdf7kQ9kjDDaLwBZyQ_CB0Zo0wrrsO5HyJpW47zuMlyXpKb79RtBdFQARm3FeHHrjLnrndL4HY-VW",
+                    "match": "likely",
+                    "tie": "text",
+                    "why": "Blue Restcloud neck relaxer in bag; Restcloud branding matches title, nubs mostly hidden by packaging"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Restcloud Neck And Shoulder Relaxer Cervical Traction Device Blue Foam",
+                    "source": "eBay",
+                    "price": 17.5,
+                    "link": "",
+                    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcS4YIE4xsV166o9V_KoV0_K-AJTRGlcJ_BI34ng0jEUZrismF2-gRF4HVyqqYG9uj8_TWriE66X1EZxp2V6wwpPVV-iLWU3DtiFiC5d-3Qp7n5YF7rUl52y",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Blue neck traction pillow with six nubs, but no visible brand marking; nub layout looks different from IMAGE A, which has an irregular scatter of nubs"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "Restcloud Neck Cloud Neck And Shoulder Relaxer Cervical Traction",
+                    "source": "eBay - echocollects",
+                    "price": 16.74,
+                    "link": "",
+                    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQXyKuRAikofY2ej9GeDCLCwVuhof4cIWoYJ-a2xKwKO7h3coDbpnCtT0YP5fplSnS8Nmatc8Yc1idEC8SFHMmntAioT1lGdsnyQeq4zN5MwWdAVD3owqZTdQ",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Navy colourway with ridges and nubs, differing nub layout; no visible brand"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Restcloud Neck And Shoulder Relaxer, Cervical Traction Device For Pain",
+                    "source": "eBay - dea529243",
+                    "price": 23,
+                    "link": "",
+                    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRNlz32Ob2-RJcu1QOKEsuFsHW9v_08yYw_Zn6BJIRgAyu99fN7vIh6HaaRk3KggJq7O_6ADrBT3IQpFeSScVZLdbAhg7_Rjnpf5w5ot79s1fLQqAQQVVTUEw",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Black unbranded neck pillow with six nubs; different colour and nub layout"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 16120,
+                "purpose": "rebrand+retailer",
+                "confidence": "likely",
+                "rank": 0,
+                "title": "Restcloud Neck Cloud Neck And Shoulder Relaxer Cervical Traction",
+                "source": "eBay - trigon242",
+                "price": 24.99,
+                "link": "",
+                "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcToFEun6xU-BRw0ly6XnyX60Xgo0FCFdf7kQ9kjDDaLwBZyQ_CB0Zo0wrrsO5HyJpW47zuMlyXpKb79RtBdFQARm3FeHHrjLnrndL4HY-VW"
+              },
+              {
+                "step": "identified",
+                "at": 16121,
+                "engineUsed": "lens_serper+priced_serper",
+                "confidence": "exact",
+                "title": "RESTCLOUD Neck and Shoulder Relaxer, Cervical Traction Device for TMJ Pain Relief and Cervical Spine Alignment, Chiropra",
+                "priced": true
+              },
+              {
+                "step": "market",
+                "at": 16132,
+                "asking": "USD",
+                "source": "USD",
+                "same": true
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "correct exact"
+      },
+      "costUsd": 0.035272
+    },
+    {
+      "caseId": "dl-posture",
+      "intent": "verdict",
+      "status": 200,
+      "ms": 13433,
+      "json": {
+        "found": true,
+        "mode": "FINDER",
+        "priceSource": "screenshot",
+        "engineUsed": "lens_serper+priced_page",
+        "matchConfidence": "exact",
+        "category": "fitness",
+        "sourceProduct": {
+          "title": "UPRIGHT GO 2™ - GetUprightpose",
+          "price": 79,
+          "currency": "USD",
+          "imageUrl": "/api/proxy-image?url=https%3A%2F%2Fencrypted-tbn0.gstatic.com%2Fimages%3Fq%3Dtbn%3AANd9GcTeyvJohHNFHPCkglNP96feZciIcT3YO0Rznw%26s&s=9f60c94e8fdd1644647cffa347733613",
+          "productUrl": "https://get.uprightpose.com/en-br/products/upright-go2",
+          "affiliateUrl": "https://get.uprightpose.com/en-br/products/upright-go2",
+          "linkIsDirect": true,
+          "platform": "GetUprightpose"
+        },
+        "analysis": {
+          "retailEstimate": 79,
+          "retailSource": "screenshot",
+          "markup": 0,
+          "verdict": "UNVERIFIED",
+          "savings": 0,
+          "savingsPercent": 0,
+          "confidence": "high"
+        },
+        "scanId": null,
+        "scanRef": "my4fj03jd78112e9fdeff3175e3c87aa",
+        "evaluation": {
+          "cached": false,
+          "ms": 13027,
+          "trace": {
+            "totalMs": 13011,
+            "claudeUsd": 0.021085,
+            "searchesByProvider": {
+              "serper": 2
+            },
+            "creditsByProvider": {
+              "serper": 5
+            },
+            "cache": {
+              "readTokens": 2956,
+              "writeTokens": 1478,
+              "uncachedInputTokens": 4847,
+              "callsReading": 2,
+              "calls": 3
+            },
+            "msByLayer": {
+              "model:extraction": 1698,
+              "model:gate": 5020,
+              "search:lens": 4442,
+              "search:shopping": 1056
+            },
+            "thinkingPerCall": 97,
+            "calls": [
+              {
+                "layer": "extraction",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 1698,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 960,
+                "outputTokens": 150,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 1478,
+                "costUsd": 0.007115,
+                "stopReason": "end_turn",
+                "thinkingApprox": 74
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2341,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1920,
+                "outputTokens": 307,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0070578,
+                "stopReason": "end_turn",
+                "thinkingApprox": 113
+              },
+              {
+                "layer": "gate",
+                "model": "claude-sonnet-5-5",
+                "effort": "low",
+                "ms": 2679,
+                "status": 200,
+                "kind": "ok",
+                "inputTokens": 1967,
+                "outputTokens": 283,
+                "cacheReadTokens": 1478,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.0069118,
+                "stopReason": "end_turn",
+                "thinkingApprox": 103
+              }
+            ],
+            "searches": [
+              {
+                "layer": "lens",
+                "provider": "serper",
+                "engine": "lens",
+                "ms": 4442,
+                "status": 200,
+                "credits": 3
+              },
+              {
+                "layer": "shopping",
+                "provider": "serper",
+                "engine": "shopping",
+                "ms": 1056,
+                "status": 200,
+                "credits": 2
+              }
+            ],
+            "failures": [],
+            "steps": [
+              {
+                "step": "extraction",
+                "at": 1865,
+                "brand": "Upright",
+                "productName": "UPRIGHT GO 2 posture trainer",
+                "visiblePrice": 79,
+                "currency": "USD",
+                "quantity": "",
+                "category": "fitness",
+                "storeName": "",
+                "visibleUrl": "get.uprightpose.com",
+                "imageQuality": "good"
+              },
+              {
+                "step": "serper_lens",
+                "at": 6464,
+                "list": "organic",
+                "rows": 60,
+                "usable": 40,
+                "priced": 0,
+                "fields": [
+                  "title",
+                  "source",
+                  "link",
+                  "imageUrl",
+                  "thumbnailUrl"
+                ],
+                "topLevel": [
+                  "searchParameters",
+                  "organic",
+                  "credits"
+                ]
+              },
+              {
+                "step": "lens",
+                "at": 6523,
+                "engine": "serper",
+                "candidates": 40,
+                "top": [
+                  {
+                    "rank": 0,
+                    "title": "UPRIGHT GO 2™ – GetUprightpose",
+                    "source": "GetUprightpose",
+                    "price": 0,
+                    "link": "https://get.uprightpose.com/en-br/products/upright-go2",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeyvJohHNFHPCkglNP96feZciIcT3YO0Rznw&s"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Upright GO S Posture Corrector Women & Men | Strapless ...",
+                    "source": "Amazon.se",
+                    "price": 0,
+                    "link": "https://www.amazon.se/-/en/Upright-GO-Corrector-Strapless-Discreet/dp/B09B2PS1M5",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR78XIAegVh_auG8-vN8KMBlanhgwEl6z3q3g&s"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Upright GO S Posture Corrector Women and Men | Backless Back ...",
+                    "source": "Amazon.it",
+                    "price": 0,
+                    "link": "https://www.amazon.it/-/en/Upright-GO-Corrector-Backless-Discreet/dp/B09B2PS1M5",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsZaoQ9S9cWbLW3bJRwygiwHDQH9yNmVILHA&s"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "UPRIGHT The World Leader In Connected Posture Trainers ...",
+                    "source": "store.uprightpose.com",
+                    "price": 0,
+                    "link": "https://store.uprightpose.com/",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzffYQ3bZxRdGkrHnS9bMXFWMnJhChs56BqA&s"
+                  },
+                  {
+                    "rank": 4,
+                    "title": "5 Weird Electronics That Can Help Kick Bad Habits",
+                    "source": "BGR",
+                    "price": 0,
+                    "link": "https://www.bgr.com/2287792/electronics-help-kick-bad-habits/",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThZxjt8kNAk1D_ELOYayRTRqv3KHTXWfUd_Q&s"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Amazon.com: Upright Bundle: GO S Posture Trainer & White ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0B9BF3P7R",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAFW_LLCLI6aTFVaCmUn2BYUyFM0zFfExpeg&s"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Upright Go S – GetUprightpose",
+                    "source": "GetUprightpose",
+                    "price": 0,
+                    "link": "https://get.uprightpose.com/en-br/products/upright-go-s",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQrbFae0rWMXETVc0dagFAi6Ahfl0qLfMHyw&s"
+                  },
+                  {
+                    "rank": 7,
+                    "title": "Vibrating Smart Posture Corrector – Sharper Image",
+                    "source": "Sharper Image",
+                    "price": 0,
+                    "link": "https://sharperimage.com/products/vibrating-smart-posture-corrector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlJUUQYWLVlQWUZApK3fhOpi_LWmFfyrfWKA&s"
+                  },
+                  {
+                    "rank": 8,
+                    "title": "Upright Go 2 review: a guide to better posture... but you'll ...",
+                    "source": "T3",
+                    "price": 0,
+                    "link": "https://www.t3.com/reviews/upright-go-2-posture-corrector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQole1FgtelsLg3glHeAORWcfeVUmxxxvHBaA&s"
+                  },
+                  {
+                    "rank": 9,
+                    "title": "Upright GO 2 Premium - Tri-State Orthopedic Products",
+                    "source": "Tri-State Orthopedic Products",
+                    "price": 0,
+                    "link": "https://www.tristateorthopedicproducts.com/collections/back/products/upright-go-2-premium",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGHvpRkAh3MQoxSSK0OxBJ3_0qgprn1gNG2A&s"
+                  },
+                  {
+                    "rank": 10,
+                    "title": "Strack Smart Posture Trainer – Brookstone",
+                    "source": "Brookstone",
+                    "price": 0,
+                    "link": "https://www.brookstone.com/products/strack-smart-posture-trainer-and-corrector",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXsUtis_798njD8ea_Qp4n1FAgXpyj86SQ6A&s"
+                  },
+                  {
+                    "rank": 11,
+                    "title": "Upright GO Posture Trainer & Corrector Wearable Device ...",
+                    "source": "eBay",
+                    "price": 0,
+                    "link": "https://www.ebay.com/itm/256196010812",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZR73e6hvcAM4KingYZJoVZia5wh1NRxEJzw&s"
+                  }
+                ]
+              },
+              {
+                "step": "reuse",
+                "at": 6549,
+                "hit": false
+              },
+              {
+                "step": "gate",
+                "at": 8963,
+                "purpose": "identify",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 6,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "UPRIGHT GO 2™ – GetUprightpose",
+                    "source": "GetUprightpose",
+                    "price": 0,
+                    "link": "https://get.uprightpose.com/en-br/products/upright-go2",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeyvJohHNFHPCkglNP96feZciIcT3YO0Rznw&s",
+                    "match": "exact",
+                    "tie": "photo",
+                    "why": "Identical product photo and the title names Upright GO 2, matching the screenshot"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "Upright GO S Posture Corrector Women & Men | Strapless ...",
+                    "source": "Amazon.se",
+                    "price": 0,
+                    "link": "https://www.amazon.se/-/en/Upright-GO-Corrector-Strapless-Discreet/dp/B09B2PS1M5",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR78XIAegVh_auG8-vN8KMBlanhgwEl6z3q3g&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Same photo but the title says GO S, a different model from the GO 2 shown in IMAGE A"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Upright GO S Posture Corrector Women and Men | Backless Back ...",
+                    "source": "Amazon.it",
+                    "price": 0,
+                    "link": "https://www.amazon.it/-/en/Upright-GO-Corrector-Backless-Discreet/dp/B09B2PS1M5",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsZaoQ9S9cWbLW3bJRwygiwHDQH9yNmVILHA&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Same photo but the title says GO S, a different model from the GO 2 shown in IMAGE A"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "UPRIGHT The World Leader In Connected Posture Trainers ...",
+                    "source": "store.uprightpose.com",
+                    "price": 0,
+                    "link": "https://store.uprightpose.com/",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzffYQ3bZxRdGkrHnS9bMXFWMnJhChs56BqA&s",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Upright device close-up, but the model can't be tied to the GO 2 in IMAGE A"
+                  },
+                  {
+                    "rank": 5,
+                    "title": "Amazon.com: Upright Bundle: GO S Posture Trainer & White ...",
+                    "source": "Amazon.com",
+                    "price": 0,
+                    "link": "https://www.amazon.com/clp/B0B9BF3P7R",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAFW_LLCLI6aTFVaCmUn2BYUyFM0zFfExpeg&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "GO S bundle with a different model and a charging accessory"
+                  },
+                  {
+                    "rank": 6,
+                    "title": "Upright Go S – GetUprightpose",
+                    "source": "GetUprightpose",
+                    "price": 0,
+                    "link": "https://get.uprightpose.com/en-br/products/upright-go-s",
+                    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQrbFae0rWMXETVc0dagFAi6Ahfl0qLfMHyw&s",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Title says Go S, a different model from the GO 2"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 8963,
+                "purpose": "identify",
+                "confidence": "exact",
+                "rank": 0,
+                "title": "UPRIGHT GO 2™ – GetUprightpose",
+                "source": "GetUprightpose",
+                "price": 0,
+                "link": "https://get.uprightpose.com/en-br/products/upright-go2",
+                "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeyvJohHNFHPCkglNP96feZciIcT3YO0Rznw&s"
+              },
+              {
+                "step": "page_price",
+                "at": 9219,
+                "tried": [
+                  {
+                    "url": "https://get.uprightpose.com/en-br/products/upright-go2",
+                    "found": true,
+                    "amount": 79,
+                    "currency": "USD"
+                  }
+                ]
+              },
+              {
+                "step": "alternatives",
+                "at": 10278,
+                "retailerQuery": "UPRIGHT GO 2™",
+                "unbranded": 26,
+                "retailer": 0,
+                "retailerSource": null,
+                "retailerSweep": false
+              },
+              {
+                "step": "gate",
+                "at": 13000,
+                "purpose": "rebrand+retailer",
+                "judge": "claude-sonnet-5-5",
+                "loaded": 4,
+                "candidates": [
+                  {
+                    "rank": 0,
+                    "title": "Upright GO 2 Posture Corrector Trainer",
+                    "source": "eBay - northbuynw_1",
+                    "price": 41.88,
+                    "link": "https://www.google.com/search?ibp=oshop&q=UPRIGHT+GO+2+posture+trainer+fitness&prds=localAnnotatedOfferId:1,catalogid:16424096253795520447,gpcid:8842767106983837621,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRysMVUyDYp8WKHvfaY18cyeeXWRSNSmfIN8DgUN-ORD2fmYESIKDlj3c9vKDJxxtT7ObL51jId5C7KWQ0QovpXAoiZ0nnTB_2M0KNVqb75GLcn1E6b_oALA1kz",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "White rounded-square device with a lightning-bolt mark, but it is shown as a bare unit; it is not clearly the same Go 2 and cannot be confirmed from the image"
+                  },
+                  {
+                    "rank": 1,
+                    "title": "UPRIGHT GO 2 Smart Posture Corrector & Trainer - Wearable Vibrating Posture Device Pro Kit / 1 Device + 1 Turquoise Neck",
+                    "source": "Upright Tech",
+                    "price": 99,
+                    "link": "",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQCwUf8vDxMC8lvMfsRNZI4QuR0L3ghr3ZPIBXpgywMWEu010lsgy3UD6bTSfqaEkvDeC6KVZTOvG0K3ncowMK02_wDQJuhLsA6FdIGlhgrNaKTX6OVvjlC",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Pro kit bundle with a turquoise necklace and palm rest; IMAGE A shows only the device, so this is a different variant"
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Upright Go 2 Premium Posture Trainer & Black Magnetic Necklace Bundle",
+                    "source": "eBay",
+                    "price": 153.32,
+                    "link": "",
+                    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQB9WuRT9oVAk44Bmx0vcbuOXHJ4UQ6S5l2jcbzVd9KGYoLkHI2ERWbnUCaJl9e15TA6YxvcKbkBkVU9fDGUzqf4cE_BlhtNqlCHQTICnkFRnFgP-StyY_n",
+                    "match": "similar",
+                    "tie": "none",
+                    "why": "Bundle with a black magnetic necklace; the device is similar but the bundle and variant differ from IMAGE A"
+                  },
+                  {
+                    "rank": 3,
+                    "title": "UPRIGHT GO 2 Smart Posture Corrector & Trainer - Wearable Vibrating Posture Device Pro Kit / 1 Device + 1 Pink Necklace ",
+                    "source": "Upright Tech",
+                    "price": 99,
+                    "link": "",
+                    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRBfmyN-CU2g7LozmHzKRuW8qmuJOdF8vKlG1OqXgYsI0HZ9eyno1A4bp664fXVfqaSDGDp3n1zwsjvltershXjCK9GFEyqMiGWe946wpgLdGax8r0CV5PBNg",
+                    "match": "different",
+                    "tie": "none",
+                    "why": "Pro kit bundle with a pink necklace and palm rest; a different variant from the device alone in IMAGE A"
+                  }
+                ]
+              },
+              {
+                "step": "settled",
+                "at": 13000,
+                "purpose": "rebrand+retailer",
+                "confidence": "unverified",
+                "rank": 0,
+                "title": "Upright GO 2 Posture Corrector Trainer",
+                "source": "eBay - northbuynw_1",
+                "price": 41.88,
+                "link": "https://www.google.com/search?ibp=oshop&q=UPRIGHT+GO+2+posture+trainer+fitness&prds=localAnnotatedOfferId:1,catalogid:16424096253795520447,gpcid:8842767106983837621,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=",
+                "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRysMVUyDYp8WKHvfaY18cyeeXWRSNSmfIN8DgUN-ORD2fmYESIKDlj3c9vKDJxxtT7ObL51jId5C7KWQ0QovpXAoiZ0nnTB_2M0KNVqb75GLcn1E6b_oALA1kz"
+              },
+              {
+                "step": "identified",
+                "at": 13000,
+                "engineUsed": "lens_serper+priced_page",
+                "confidence": "exact",
+                "title": "UPRIGHT GO 2™ – GetUprightpose",
+                "priced": true
+              },
+              {
+                "step": "market",
+                "at": 13011,
+                "asking": "USD",
+                "source": "USD",
+                "same": true
+              }
+            ]
+          }
+        }
+      },
+      "classification": {
+        "label": "correct exact"
+      },
+      "costUsd": 0.026085
+    }
+  ],
+  "freeAllowance": {
+    "before": 2,
+    "after": 2
+  },
+  "serpapiLeftAfter": null,
+  "scanSpendUsd": 0.189014,
+  "finishedAt": "2026-12-26T13:02:38.241Z",
+  "spend": {
+    "claudeUsd": 0.14901399999999998,
+    "serpapiSearches": 1,
+    "serperCredits": 30,
+    "serpapiPerSearch": 0.01,
+    "searchUsd": 0.04,
+    "totalUsd": 0.189014,
+    "spentBeforeUsd": 7.157400000000001,
+    "capUsd": 25
+  }
+}
