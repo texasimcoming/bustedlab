@@ -1,6 +1,6 @@
 """The edit: shot order, lengths and every timed word. Both the picture and the sound read this."""
 FPS=24
-EDIT=[('opn',36),('s0',271),('s1',84),('s2',100),('blk',42),('s4',72),('s6',90),('s5',108),('s7',144),('s8',168),('s10',126),('s11',164),('s12',138),('s9',234)]
+EDIT=[('opn',24),('s0',271),('s1',84),('s2',100),('blk',42),('s4',72),('s6',90),('s5',108),('s7',144),('s8',168),('s10',126),('s11',164),('s12',138),('s9',234)]
 START={}; f=0
 for k,n in EDIT: START[k]=f/FPS; f+=n
 TOTAL=f; DUR=f/FPS

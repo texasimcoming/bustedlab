@@ -52,7 +52,7 @@ def frame(i,avail=None):
         h=ss(5.25,5.72,t) if s=='s12' else (1-ss(.24,.62,t) if s=='s9' else 0)
         if h>0: v=np.abs(yy-HOR); g=(np.exp(-(v/1.6)**2)*1.5+np.exp(-v/9)*.22+np.exp(-v/60)*.035)[...,None]*h*(1-.35*np.clip(np.abs(cxn),0,1.2))[...,None]; o=o+g*np.array([1.,.16,.20])+(np.exp(-(v/1.0)**2)*.5*h)[...,None]
     # the entrance: one line draws itself across the dark, then opens like an eye
-    if s=='opn': r=1.35*ss(.42,1.12,t)**1.6; o=line(o,0,ss(.40,.55,t)*(1+.9*ss(1.30,1.5,t)),r)
+    if s=='opn': r=1.35*ss(.02,.74,t)**1.5; o=line(o,0,ss(0,.14,t)*(1+.9*ss(.82,1.0,t)),r)
     if s=='s0' and t<1.0:
         q=ss(0,.95,t); gap=640*(clamp(t/.95)**2.2); y=np.abs(yy-HOR); lens=gap*(1.-.42*np.clip(np.abs(cxn),0,1.3)**2*(1-q)); o=o*np.clip((lens-y)/(1.5+gap*.10),0,1)[...,None]
         o=line(o,lens,1.9*(1-ss(.25,.95,t)),1.35)
