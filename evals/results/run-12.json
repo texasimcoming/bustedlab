@@ -1,0 +1,159 @@
+{
+  "run": 12,
+  "note": "Free probe ($0): which store pages answer and give a photo and a price, before any paid scan is planned on them.",
+  "base": "https://www.bustedlab.com",
+  "startedAt": "2026-12-26T12:58:25.033Z",
+  "steps": {},
+  "photos": {
+    "dl-neck-cloud": {
+      "source": {
+        "shopify": "https://underyours.com/products/restcloud-neck-and-shoulder-relaxer-cervical-traction-device-for-tmj-pain-relief-and-cervical-spine-alignment-chiropractic-pillow-neck-stretcher-blue",
+        "currency": "USD"
+      },
+      "page": "https://underyours.com/products/restcloud-neck-and-shoulder-relaxer-cervical-traction-device-for-tmj-pain-relief-and-cervical-spine-alignment-chiropractic-pillow-neck-stretcher-blue",
+      "title": "RESTCLOUD Neck and Shoulder Relaxer, Cervical Traction Device for TMJ Pain Relief and Cervical Spine Alignment, Chiropractic Pillow Neck Stretcher (Blue)",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 50.49,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 187716,
+      "sha256": "a6faf5e7109b9f48",
+      "skippedSources": [
+        "fetch failed",
+        "HTTP 404 from https://kateminimalist.com/products/neck-cloud%e2%84%a2-cervical-traction-device-for-hump-cervical-neck-traction-device-neck-and-shoulder-relaxer-neck-stretcher-cervical-traction-for-tmj"
+      ]
+    },
+    "dl-gravity-humidifier": {
+      "source": {
+        "shopify": "https://www.brookstone.com/products/artistic-anti-gravity-humidifier-and-night-light",
+        "currency": "USD"
+      },
+      "page": "https://www.brookstone.com/products/artistic-anti-gravity-humidifier-and-night-light",
+      "title": "Artistic Anti Gravity Humidifier And Night Light",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 149.95,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 96361,
+      "sha256": "fadb8696e523734c",
+      "skippedSources": [
+        "HTTP 404 from https://www.brookstone.com/products/anti-gravity-humidifier.json"
+      ]
+    },
+    "dl-gravity-clock": {
+      "source": {
+        "shopify": "https://sharperimage.com/products/anti-gravity-water-clock",
+        "currency": "USD"
+      },
+      "page": "https://sharperimage.com/products/anti-gravity-water-clock",
+      "title": "Anti Gravity Water Clock",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 99.99,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 105191,
+      "sha256": "f3aeeb21a7459a7c"
+    },
+    "dl-sunset-lamp": {
+      "source": {
+        "shopify": "https://thekawaiishoppu.com/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light",
+        "currency": "USD"
+      },
+      "page": "https://thekawaiishoppu.com/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light",
+      "title": "Smart Bluetooth Sunset Projector Lamp – 16-Color LED Rainbow Night Light",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 19.99,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 221023,
+      "sha256": "43163164ebf755f4"
+    },
+    "dl-flame-diffuser": {
+      "error": "HTTP 404 from https://salefinestcom.bigcartel.com/product/flame-air-humidifier-multi-color-led-aroma-diffuser-essential-oil-lamp-use-electric-air-humidifier",
+      "errors": [
+        "HTTP 404 from https://salefinestcom.bigcartel.com/product/flame-air-humidifier-multi-color-led-aroma-diffuser-essential-oil-lamp-use-electric-air-humidifier"
+      ]
+    },
+    "dl-astronaut": {
+      "error": "HTTP 403 from https://store.moma.org/products/astronaut-galaxy-light-projector.json",
+      "errors": [
+        "HTTP 403 from https://store.moma.org/products/astronaut-galaxy-light-projector.json"
+      ]
+    },
+    "dl-scalp-massager": {
+      "source": {
+        "shopify": "https://shop.simon.com/products/electric-scalp-massager-rechargeable-head-mssager-ipx7-waterproof-dog-cat-massager-with-red-light-3-modes-3-types-of-massage-claws-for-men-women-elders",
+        "currency": "USD"
+      },
+      "page": "https://shop.simon.com/products/electric-scalp-massager-rechargeable-head-mssager-ipx7-waterproof-dog-cat-massager-with-red-light-3-modes-3-types-of-massage-claws-for-men-women-elders",
+      "title": "Electric Scalp Massager Rechargeable Head Mssager IPX7 Waterproof Dog Cat Massager with Red Light 3 Modes 3 Types of Massage Claws for Men Women Elders",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 70.3,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 166339,
+      "sha256": "44796af9004bc80e"
+    },
+    "dl-posture": {
+      "source": {
+        "shopify": "https://get.uprightpose.com/products/upright-go2",
+        "currency": "USD"
+      },
+      "page": "https://get.uprightpose.com/products/upright-go2",
+      "title": "UPRIGHT GO 2™",
+      "license": "",
+      "author": "",
+      "description": "",
+      "askingPrice": {
+        "amount": 79,
+        "currency": "USD"
+      },
+      "width": 1080,
+      "height": 2340,
+      "bytes": 199682,
+      "sha256": "37f3d71c3e89d892"
+    },
+    "dl-govee": {
+      "error": "HTTP 404 from https://us.govee.com/products/govee-galaxy-light-projector-2-pro.json",
+      "errors": [
+        "HTTP 404 from https://us.govee.com/products/govee-galaxy-light-projector-2-pro.json"
+      ]
+    }
+  },
+  "finishedAt": "2026-12-26T12:58:38.233Z",
+  "spend": {
+    "claudeUsd": 0,
+    "serpapiSearches": 0,
+    "serperCredits": 0,
+    "serpapiPerSearch": 0.01,
+    "searchUsd": 0,
+    "totalUsd": 0,
+    "spentBeforeUsd": 7.157400000000001,
+    "capUsd": 25
+  }
+}
