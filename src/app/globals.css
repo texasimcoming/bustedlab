@@ -330,7 +330,7 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden;padding-bottom:var(
 .record-link{display:flex;flex-direction:column;gap:9px;padding:22px 20px;margin-bottom:12px;border-radius:18px;background:var(--bg-card);color:var(--text-2);font-size:14.5px;line-height:1.45;text-decoration:none}
 .record-link b{font:900 24px/1 var(--font-display),sans-serif;color:#fff}
 .after-scan{margin-top:36px;padding-top:36px;border-top:1px solid var(--border);text-align:left}
-.after-scan p{font:900 clamp(28px,7.6vw,34px)/1.02 var(--font-display),sans-serif;color:#fff}
+.after-scan p{font:900 clamp(28px,7.6vw,34px)/1.02 var(--font-display),sans-serif;color:#fff;text-wrap:balance}
 .after-scan p+p{color:var(--accent-2);margin-bottom:24px}
 .after-scan p[role]{font:400 13px/1.5 var(--font-sans),sans-serif;color:var(--yellow);margin-top:12px}
 .sheet-grip{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,0.18);margin:8px auto 0}
@@ -478,7 +478,6 @@ html:has(.menu[open]){overflow:hidden}
 /* The arm fades to the page before the line under it, so no words lie on the picture. */
 @media (max-width: 1099px){ .hero-visual .sc-phone{margin-bottom:-6%} .hero-visual .sc-phone img{-webkit-mask-image:linear-gradient(#000 71.5%,transparent 78%);mask-image:linear-gradient(#000 71.5%,transparent 78%)} .hero-visual .sc-note{margin-top:0} }
 .cta-big{width:100%;min-height:58px;padding:17px 16px;border-radius:16px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
-.hero-help{font-size:13px;color:var(--text-3);margin-top:12px;line-height:1.5;text-align:center}
 .link-row{display:flex;gap:10px;margin-top:20px}
 .hero-free{font-size:13px;color:var(--text-3);margin-top:14px;text-align:center}
 .link-btn{background:none;border:none;color:var(--accent-bright);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px;padding:12px 4px;margin:-12px -4px}
@@ -585,8 +584,7 @@ html:has(.menu[open]){overflow:hidden}
 
 /* ═══ WOULD YOU PAY IT? ═══ WorthIt.tsx, on a shared scan. */
 .worth{position:relative;z-index:1;margin-top:20px;padding:26px 20px 20px;border-radius:20px;text-align:center}
-.worth h2{font-size:16px;font-weight:600;letter-spacing:-0.005em;line-height:1.4;color:var(--text-2);text-wrap:balance}
-.worth h2 span{font-family:var(--font-display),sans-serif;font-weight:900;letter-spacing:-0.008em;display:block;margin-top:10px;font-size:36px;line-height:1;color:var(--text)}
+.worth h2{font-family:var(--font-display),sans-serif;font-weight:900;letter-spacing:-0.008em;font-size:36px;line-height:1;color:var(--text);text-wrap:balance}
 .worth-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 .worth-sides button{min-height:56px;border-radius:14px;font:650 16.5px/1 var(--font-sans),sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:transform 0.15s ease,background 0.18s ease,opacity 0.18s ease}
 .worth-yes{color:#2ee6b0;background:rgba(16,217,160,0.08);border:1px solid rgba(16,217,160,0.34)}
@@ -633,7 +631,6 @@ html:has(.menu[open]){overflow:hidden}
 .sky-story{background:#34303f;clip-path:inset(0 calc((1 - (1 - var(--cut)) / var(--ask)) * 100%) 0 0)}
 .sky-real{right:auto !important;width:calc(var(--part) * 100%);background:#12d596;opacity:var(--cut)}
 .sky-gap{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--text-2);white-space:nowrap;opacity:calc((var(--cut) - 0.9) * 10)}
-.sky-gap small{font-size:12px;font-weight:450;margin-left:4px;color:var(--text-3)}
 .sky-line{position:absolute;top:-8px;bottom:-8px;width:2px;left:calc((1 - var(--cut)) * 100%);background:#fff;opacity:calc(var(--cut) * 12 * (1 - var(--cut)));pointer-events:none}
 
 /* ═══ THE RULES ═══ RuleDial.tsx. --tone is the verdict's own colour. */
@@ -813,7 +810,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
   .nav-sound { display: block; }
   .nav-right { gap: 24px; }
   .hero-action { grid-area: action; align-self: start; padding-top: 28px; }
-  .hero-help, .hero-free { text-align: left; }
+  .hero-free { text-align: left; }
   .hero-light { height: 900px; }
   /* The bar's two ends sit over the content column, not at the screen's edges. */
   .sticky-bar { padding-left: var(--gutter); padding-right: var(--gutter); }
@@ -830,7 +827,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
   .hero-visual { grid-area: visual; margin: 0; }
   .hero-visual .sc-phone { width: min(100%, 78svh); }
   .hero-action { grid-area: action; margin: 18px 0 0; max-width: none; }
-  .hero-help, .hero-free { text-align: left; }
+  .hero-free { text-align: left; }
   .site-nav { min-height: 56px; }
   .sticky-bar { padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
 }
@@ -861,7 +858,6 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
   .sky-story { clip-path: inset(calc((1 - (1 - var(--cut)) / var(--ask)) * 100%) 0 0 0); }
   .sky-real { top: auto !important; width: 100%; height: calc(var(--part) * 100%); }
   .sky-gap { right: auto; left: 0; width: 100%; top: 14px; transform: none; text-align: center; font-size: 17px; color: var(--text); }
-  .sky-gap small { display: block; margin: 2px 0 0; font-size: 12.5px; }
   .sky-line { left: -40px; right: -40px; bottom: auto; width: auto; height: 2px; top: calc(var(--cut) * 440px);  }
   .dial { margin-top: 64px; }
   .dial-say { font-size: 24px; }
@@ -1003,7 +999,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
   .hero-title { margin-bottom: 24px; }
   .hero-hook { font-size: 23px; max-width: 560px; }
   .cta-big { min-height: 72px; font-size: 20px; border-radius: 18px; }
-  .hero-help, .hero-free, .hero-visual .sc-note { font-size: 15.5px; }
+  .hero-free, .hero-visual .sc-note { font-size: 15.5px; }
   .lede { font-size: 23px; }
   .fine { font-size: 15px; }
   .nav-links a, .nav-text, .nav-scan { font-size: 16px; }

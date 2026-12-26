@@ -25,7 +25,8 @@ export interface CopyInput {
 // Computed from the real numbers on every render, never a static template
 // dropped over any result. Three rules, and they are not stylistic:
 //
-//  1. EVERY message states the exact dollar gap. The percentage is the
+//  1. EVERY message states the exact dollar gap, and no line repeats all three
+//     prices: the card already shows them above it. The percentage is the
 //     headline; the dollar figure is what a person feels. A card that omits
 //     it is a card that gets scrolled past.
 //  2. Sharp, human, funny, angry where anger is earned. This is the copy that
@@ -114,24 +115,24 @@ export function buildMessage(data: CopyInput): string {
 
   // ── BUSTED. Outrage with receipts. ──
   const HIGH = [
-    `It sells for $${source}. They charged you $${retail}. That $${s} gap has a name.`,
+    `The product is real. So is the $${s} on top of it.`,
     `You were about to pay ${m}x what it sells for elsewhere. $${s} of it was the story.`,
     `$${s}. That is what the aesthetic cost you.`,
     `Somebody's rent got paid with your $${s}.`,
     `The product is $${source}. The other $${s} is ${data.priceTyped ? "the shelf it sits on" : "the ad you fell for"}.`,
     `$${s} above another listing for it. They were betting you would not check.`,
     `${m}x the price, $${s} deep, and the ${data.priceTyped ? "shop" : "ad"} had soft lighting.`,
-    `A $${source} item in a $${retail} costume. The costume runs $${s}.`,
+    `Same item, in a costume. The costume runs $${s}.`,
     `$${s} of that price is not the product. It never was.`,
-    `Same item, $${source}, publicly listed. Yours was $${retail}. The logo cost $${s}.`,
+    `Same item, publicly listed. The logo cost $${s}.`,
     `You nearly funded a $${s} marketing budget. One scan.`,
     `$${s}. Not a discount you missed. A markup you were handed.`,
-    `Listed at $${source}, sold to you at $${retail}. The $${s} in the middle is the entire company.`,
+    `One product, two prices. The $${s} in between is the entire company.`,
     `${m}x the real price. That is not a margin, that is a personality, and it costs $${s}.`,
     `They called it premium. The market calls it $${source}. You were charged $${s} extra for the adjective.`,
     `$${s}. Screenshot this and send it to whoever recommended it.`,
-    `Available right now for $${source}. You were quoted $${retail}. Do what you like with that. ($${s}.)`,
-    `They are not selling a product. They are selling a $${retail} price tag with a $${source} product attached. You keep the $${s}.`,
+    `You were quoted one price. The open market has another. Do what you like with the $${s}.`,
+    `They are not selling a product. They are selling a price tag with a product attached. The tag is $${s}.`,
     `${m}x. $${s}. And the cheap listing was one search away.`,
     `$${s} over market. That is not a business model, that is a magic trick, and you just saw the wires.`,
   ];
@@ -143,7 +144,7 @@ export function buildMessage(data: CopyInput): string {
     `$${s}. The kind of gap you only catch when something is actually checking.`,
     `They are not robbing you. They are rounding up, by $${s}.`,
     `$${s} above market. Small enough to shrug at. That is exactly the point.`,
-    `The market says $${source}. They say $${retail}. Somebody is $${s} braver than the data.`,
+    `The market says one thing. They say another. Somebody is $${s} braver than the data.`,
     `$${s} of confidence baked into the price.`,
     `Not outrageous. Just $${s} more than it needed to be.`,
     `$${s} over the going rate, and nothing about the product explains it.`,
@@ -153,7 +154,7 @@ export function buildMessage(data: CopyInput): string {
     `The listing looks completely normal. The price runs $${s} hot.`,
     `$${s} above what this openly sells for elsewhere. Your call now.`,
     `A $${s} premium for the privilege of not checking.`,
-    `Market rate $${source}, asking $${retail}. That is $${s} of nerve.`,
+    `The market rate, plus $${s} of nerve.`,
     `$${s} over. Not the worst we have seen today. Not nothing either.`,
     `They are $${s} ahead of the market and hoping nobody keeps score.`,
     `Overpriced by $${s}. Now it is a decision instead of an accident.`,

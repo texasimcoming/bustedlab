@@ -6,8 +6,8 @@ import { track } from "@/lib/track";
 /**
  * "WOULD YOU PAY IT?"
  *
- * The argument under every shared scan. The page states two prices anyone can
- * check and asks for an opinion; what the crowd said is shown only once the
+ * The argument under every shared scan. The card states two prices anyone can
+ * check, and this asks for an opinion on the one being asked; what the crowd said is shown only once the
  * visitor has said it too, and then the next tap sends it to the person most
  * likely to disagree. Every number here is a vote somebody cast.
  */
@@ -52,7 +52,7 @@ export default function WorthIt({ id, asking, listed }: { id: string; asking: nu
   return (
     <section className="card worth" aria-labelledby="worth-q">
       <h2 id="worth-q">
-        They asked ${asking.toFixed(2)}. It is listed at ${listed.toFixed(2)}. <span>Would you pay it?</span>
+        Would you pay ${asking.toFixed(2)}?
       </h2>
       {!count ? (
         <div className="worth-sides">

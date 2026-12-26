@@ -72,19 +72,19 @@ export const CLASSIFICATION_RULES = [
     label: "BUSTED",
     tone: "red" as const,
     rule:
-      `At least ${THRESHOLDS.MIN_MARKUP_FOR_DOLLAR_RULE}% and $${THRESHOLDS.BUSTED_SAVINGS} more than it sells for elsewhere. ` +
+      `At least ${THRESHOLDS.MIN_MARKUP_FOR_DOLLAR_RULE}% and $${THRESHOLDS.BUSTED_SAVINGS} more. ` +
       `Or ${THRESHOLDS.BUSTED_MARKUP / 100 + 1} times the price, when that is at least $${THRESHOLDS.BUSTED_MARKUP_SAVINGS} more.`,
   },
   {
     label: "OVERPRICED",
     tone: "yellow" as const,
-    rule: "More than it sells for elsewhere, but not by enough to be busted.",
+    rule: "More than elsewhere, but not by enough to be busted.",
   },
   {
     label: "FAIR PRICE",
     tone: "green" as const,
     rule:
-      `Less than ${THRESHOLDS.FAIR_MARKUP}% and less than $${THRESHOLDS.FAIR_SAVINGS} more than it sells for elsewhere.`,
+      `Less than ${THRESHOLDS.FAIR_MARKUP}% and less than $${THRESHOLDS.FAIR_SAVINGS} more.`,
   },
   {
     label: "NO CONFIRMED MATCH",

@@ -903,9 +903,6 @@ export default function Home() {
               onClick={startScan}>
               Scan a product
             </button>
-            <p className="hero-help">
-              Works on a screen, on a shelf, in your hand.
-            </p>
 
             {/* The secondary path: a link. */}
             <div className="link-row">
@@ -1046,7 +1043,7 @@ export default function Home() {
         </picture>
         <div className="offer-words reveal">
           <h2 className="offer-line">One payment. Unlimited scans.</h2>
-          <p className="offer-terms">No subscription. Nothing to cancel.</p>
+          <p className="offer-terms">No subscription, ever.</p>
           <button onClick={handleCheckout} onPointerEnter={warmCheckout} onPointerDown={warmCheckout} onFocus={warmCheckout} disabled={!checkoutAvailable} className="btn-primary offer-buy">
             {checkoutAvailable ? "Get unlimited access" : "Checkout offline"}
           </button>

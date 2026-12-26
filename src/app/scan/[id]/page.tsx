@@ -6,7 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { unstable_cache } from "next/cache";
 import { getProductAggregate, getRecentRecords, type ScanRecord } from "@/lib/redis";
 import { loadScanRecord } from "@/lib/scan-record";
-import { recordToVerdictData, recordHeadline, VERDICT_COLOR, VERDICT_LABEL } from "@/lib/scan-record-view";
+import { recordToVerdictData, recordHeadline, VERDICT_COLOR } from "@/lib/scan-record-view";
 import SharedVerdict from "@/components/SharedVerdict";
 import WorthIt from "@/components/WorthIt";
 import ViewBeacon from "@/components/ViewBeacon";
@@ -92,20 +92,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
-  return (
-    <div className="card" style={{ borderRadius: "14px", padding: "18px 18px 16px" }}>
-      <div style={{
-        fontSize: "13px", color: "var(--text-3)", marginBottom: "8px",
-      }}>{label}</div>
-      <div style={{
-        fontFamily: "var(--font-display), sans-serif", fontSize: "28px", fontWeight: "900",
-        color: color || "var(--text)", lineHeight: "1", fontVariantNumeric: "tabular-nums",
-      }}>{value}</div>
-    </div>
-  );
-}
-
 function RelatedRow({ record }: { record: ScanRecord }) {
   return (
     <Link href={`/scan/${record.id}`} className="row">
@@ -177,17 +163,10 @@ export default async function ScanPage({ params }: Props) {
             display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: "54px",
             padding: "15px 30px", borderRadius: "16px", fontSize: "16px", textDecoration: "none",
           }}>
-            Scan a product
+            Check yours
           </Link>
         </div>
 
-        {/* Its own layer, so the card's drop shadow does not paint over it. */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "20px", position: "relative", zIndex: 1 }}>
-          <Stat label={record.priceTyped ? "They ask, typed in" : "They ask"} value={`$${record.retailPrice.toFixed(2)}`} color="#ff6b79" />
-          <Stat label="Sells for elsewhere" value={`$${record.wholesalePrice.toFixed(2)}`} color="#10d9a0" />
-          <Stat label="Markup" value={`${record.markup.toLocaleString()}%`} color={VERDICT_COLOR[record.verdict]} />
-          <Stat label="Difference" value={`$${record.savings.toFixed(2)}`} color={VERDICT_COLOR[record.verdict]} />
-        </div>
         {record.retailOriginal && (
           <p style={{ fontSize: "13px", color: "var(--text-3)", textAlign: "center", marginTop: "14px", lineHeight: 1.5 }}>
             {conversionNote(record.retailOriginal)}
@@ -195,12 +174,11 @@ export default async function ScanPage({ params }: Props) {
         )}
 
         <div style={{
-          marginTop: "10px", padding: "20px 18px", borderRadius: "14px",
+          marginTop: "20px", padding: "20px 18px", borderRadius: "14px",
           background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)",
           display: "flex", flexDirection: "column", gap: "12px",
         }}>
           {[
-            ["Verdict", VERDICT_LABEL[record.verdict]],
             ["Category", record.category ? record.category[0].toUpperCase() + record.category.slice(1) : "Other"],
             ["Found on", record.platform || "Another shop"],
             ["Scanned", timestamp],
@@ -250,8 +228,7 @@ export default async function ScanPage({ params }: Props) {
           fontSize: "12px", color: "var(--text-3)", lineHeight: "1.6",
           marginTop: "36px", textAlign: "center",
         }}>
-          Market analysis based on publicly available listings for the identified product at the
-          time of the scan. Prices change. Results are editorial market analysis, not verified
+          Prices change after a scan. Results are editorial market analysis, not verified
           statements about any specific product or brand.{" "}
           <Link href="/terms" style={{ color: "var(--accent-bright)", textDecoration: "underline" }}>Terms</Link>
         </p>

@@ -109,7 +109,7 @@ export default function PriceTower() {
             <p>This is what another shop asks for the same one.</p>
             <p className="tower-rest">The other <span className="tnum">{money(ex.savings)}</span> was markup.</p>
             <p className="tower-note">{ex.scanned
-              ? `Real scan, ${ex.scanned}: ${ex.label.toLowerCase()}, two shops, before shipping.`
+              ? "The same scan as above. Two shops, before shipping."
               : `Example: ${ex.label.toLowerCase()}, from two listings we checked.`}</p>
           </div>
         </div>

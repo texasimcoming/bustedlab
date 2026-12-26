@@ -84,15 +84,18 @@ export default function Leaderboards() {
           ? "Most checked this week. Resets Monday."
           : active === "category"
             ? "The average markup in each category, once it has five scans."
-            : "The highest markups we have ever found. Each product once."}
+            : "Real scans, highest markup first. Each product once."}
       </p>
-      <div className="chips" style={{ margin: "32px 0 20px" }}>
-        {usable.map(t => (
-          <button key={t.key} type="button" onClick={() => setTab(t.key)} className="chip" style={{ textTransform: "none" }} data-on={active === t.key || undefined} aria-pressed={active === t.key}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {/* One board needs no tab: a lone button that changes nothing is a puzzle. */}
+      {usable.length > 1 ? (
+        <div className="chips" style={{ margin: "32px 0 20px" }}>
+          {usable.map(t => (
+            <button key={t.key} type="button" onClick={() => setTab(t.key)} className="chip" style={{ textTransform: "none" }} data-on={active === t.key || undefined} aria-pressed={active === t.key}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      ) : <div style={{ height: "32px" }} />}
 
       <div className="rows">
         {active === "markup" && boards.topMarkup.map((r, i) => (

@@ -182,7 +182,7 @@ export default async function IndexPage({ searchParams }: Props) {
               display: "inline-block", padding: "14px 32px", borderRadius: "14px",
               fontSize: "15px", textDecoration: "none",
             }}>
-              Scan a product
+              Check yours
             </Link>
           </div>
         )}

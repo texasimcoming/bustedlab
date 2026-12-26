@@ -9,7 +9,7 @@ const GROUPS = [
 export default function SiteFooter() {
   return (
     <footer className="site-footer">
-      <p className="foot-line"><span>The price was always real.</span> <span>Now you can see it.</span></p>
+      <p className="foot-line"><span>The real price was always there.</span> <span>Now you can see it.</span></p>
       <div className="foot-groups">
         {GROUPS.map(g => (
           <div key={g.title}>

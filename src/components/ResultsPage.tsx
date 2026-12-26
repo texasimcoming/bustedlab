@@ -460,10 +460,10 @@ export default function ResultsPage({
                 href={`/scan/${result.scanId}`}
                 className="record-link"
               >
-                <b>{mode === "VERDICT" ? "On the record." : "Keep this one."}</b>
+                <b>{mode !== "VERDICT" ? "Keep this one." : an.verdict === "FAIR" ? "On the record." : "Worth it, or a rip-off?"}</b>
                 <span>{mode !== "VERDICT" ? "It has its own page. Come back to it, or send it to someone."
                   : an.verdict === "FAIR" ? "They played it straight, and now it says so. Open the page."
-                  : `Send the page to anyone about to pay $${an.retailEstimate.toFixed(2)}.`}</span>
+                  : "Vote on its page. The count shows once you have."}</span>
               </a>
             )}
 

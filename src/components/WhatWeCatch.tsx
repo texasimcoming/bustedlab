@@ -80,11 +80,11 @@ export default function WhatWeCatch() {
                   <i className="sky-ghost" />
                   <i className="sky-story" />
                   <i className="sky-real" />
-                  <b className="sky-gap tnum">{money(p.ask - p.source)}<small>extra</small></b>
+                  <b className="sky-gap tnum">+{money(p.ask - p.source)}</b>
                 </span>
               </span>
               <span className="sky-asked tnum"><s>{/^\S+/.exec(p.asked)?.[0]}</s>{p.asked.replace(/^\S+/, "")}</span>
-              <span className="sky-src tnum">{p.real}</span>
+              <span className="sky-src tnum">{p.real.replace(/ real$/, "")}</span>
             </>
           );
           return (

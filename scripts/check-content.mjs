@@ -78,9 +78,14 @@ const asserts = [...verdictLines].filter(l => /actually costs|what it costs|abov
 check("all 60 verdict lines reached", verdictLines.size === 60, String(verdictLines.size));
 check("none says what the item actually costs, where it ships from, or what the seller buys it at",
       asserts.length === 0, asserts.join(" | "));
-check("the listed-at line reads as written",
-      [...verdictLines].some(l => /^Listed at \$5\.00, sold to you at \$50\.00\. The \$\d+\.\d{2} in the middle is the entire company\.$/.test(l)),
-      [...verdictLines].find(l => l.startsWith("Listed at")) ?? "missing");
+check("the two-prices line reads as written",
+      [...verdictLines].some(l => /^One product, two prices\. The \$\d+\.\d{2} in between is the entire company\.$/.test(l)),
+      [...verdictLines].find(l => l.startsWith("One product")) ?? "missing");
+const gapless = [...verdictLines].filter(l => !/\$10\.[01]\d/.test(l));
+check("every line states the dollar gap", gapless.length === 0, gapless.join(" | "));
+// The card prints both prices and the gap right above this line.
+const recited = [...verdictLines].filter(l => l.includes("$50.00") && l.includes("$5.00"));
+check("no line recites all three prices again", recited.length === 0, recited.join(" | "));
 
 check("only a wholesaler's price is called wholesale", copy.sourceLabel("Alibaba.com") === "Wholesale from" && copy.sourceLabel("AliExpress") === "Wholesale from"
   && ["eBay", "Walmart", "Purely Relaxation", "", undefined].every(p => copy.sourceLabel(p) === "Sells for"));
