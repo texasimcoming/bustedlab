@@ -46,6 +46,7 @@ import { SOURCES, isTrafficSource, type TrafficSource } from "@/lib/source";
  *   share_tapped, paywall_shown, email_captured, checkout_clicked
  *   deal_opened         the cheaper listing was opened, from a result or from
  *                       a shared scan's page: what a commission is paid on
+ *   comment_copied      the ready comment for the place it was seen was copied
  *   match_opened        "Make them match it" was opened on a verdict
  *   match_won           the person said the seller matched the price
  *   shared_viewed       a shared verdict page (/scan/[id]) rendered in a
@@ -86,6 +87,7 @@ export const EVENTS = [
   "film_played",
   "film_finished",
   "deal_opened",
+  "comment_copied",
   "match_opened",
   "match_won",
 ] as const;
@@ -109,6 +111,7 @@ export const CLIENT_EVENTS: readonly EventName[] = [
   "film_played",
   "film_finished",
   "deal_opened",
+  "comment_copied",
   "match_opened",
   "match_won",
 ];

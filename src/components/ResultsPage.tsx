@@ -8,7 +8,8 @@ import { Brand } from "@/components/SiteNav";
 import EvidencePanel from "@/components/EvidencePanel";
 import OfferCompare from "@/components/OfferCompare";
 import MatchIt from "@/components/MatchIt";
-import { matchProof } from "@/lib/match-request";
+import WarnNext from "@/components/WarnNext";
+import { matchProof, warnComment } from "@/lib/match-request";
 import type { OfferFacts } from "@/lib/offer-facts";
 import type { ScanEvidence } from "@/lib/live-events";
 import { track } from "@/lib/track";
@@ -458,6 +459,9 @@ export default function ResultsPage({
                 <span>Hold up the proof, or send it. The worst they can say is no.</span>
               </button>
             )}
+
+            {/* A price somebody typed in is theirs to say, not ours to hand out. */}
+            {proof && !an.priceTyped && <WarnNext comment={warnComment(proof, resolvedAt)} />}
 
             {result.scanId && (
               <a

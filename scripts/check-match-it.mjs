@@ -8,7 +8,7 @@
  */
 import { localModule } from "./lib/engine.mjs";
 
-const { matchProof, matchRequest } = await import(localModule("match-request"));
+const { matchProof, matchRequest, warnComment, COMMENT_LIMIT } = await import(localModule("match-request"));
 let failures = 0;
 const check = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok ? `\n        ${JSON.stringify(detail)}` : ""}`);
@@ -30,6 +30,15 @@ const eur = matchProof({ ...scan, asking: 60, found: 30, original: { amount: 54,
 check("a seller who asks in euros is asked in euros", eur.asking === "\u20ac54.00" && eur.found === "\u20ac27.00", eur);
 check("the message carries both prices, the shop and the link", ["$59.99", "$34.00", "Lamp Shop", scan.link].every((t) => matchRequest(p).includes(t)));
 check("a link that is only a search is not sent as proof", !matchRequest(matchProof({ ...scan, linkIsDirect: false })).includes("http"));
+
+// The comment a person can post where they saw it.
+const all = (proof) => [0, 1, 2, 3, 4].map((n) => warnComment(proof, n));
+const dear = matchProof({ ...scan, asking: 1299.99, found: 1034.5, original: { amount: 12999.9, currency: "MAD" } });
+check("five different comments, each with the found price", new Set(all(p)).size === 5 && all(p).every((c) => c.includes("$34.00")), all(p));
+check("each fits the shortest comment box, long prices included", [...all(p), ...all(dear)].every((c) => c.length <= COMMENT_LIMIT), [...all(p), ...all(dear)].map((c) => c.length));
+check("each says whether shipping is in the price", all(p).every((c) => /before shipping/.test(c)) && all(matchProof({ ...scan, deliveryFee: 0 })).every((c) => /free shipping/.test(c)));
+check("none names a shop, links anywhere or accuses anyone", all(p).every((c) => !/Lamp Shop|http|www|\.com|scam|fraud|rip|fake|steal/i.test(c)));
+check("each carries our name, so a reader can look it up", all(p).every((c) => /BustedLab/.test(c)));
 
 console.log(`\n${failures === 0 ? "All match-it checks passed." : `${failures} FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

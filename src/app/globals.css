@@ -957,6 +957,9 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
 
 /* "Make them match it": addressed to the seller, so it is paper. Black on
    white reads in a bright shop and accuses nobody. */
+.warn q{quotes:none;padding-left:14px;border-left:3px solid var(--accent-2);font-size:16px;line-height:1.45;color:#fff;user-select:text;-webkit-user-select:text}
+.warn button{align-self:flex-start;min-height:46px;margin-top:7px;padding:0 20px;border-radius:12px;font-size:14.5px;font-weight:600}
+.warn [role=status]:empty{display:none}
 .match-open{width:100%;border:0;text-align:left;font-family:inherit;cursor:pointer}
 .match{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;background:#fff;color:#0b0a10;outline:none;overflow-y:auto}
 .match-face{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:560px;margin:0 auto;padding:22px;transition:transform 0.5s cubic-bezier(0.3,1.2,0.4,1)}
