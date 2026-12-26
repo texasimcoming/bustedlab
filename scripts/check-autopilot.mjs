@@ -64,6 +64,9 @@ section("WATCHDOG: WHAT FAILS A RUN");
     { event: "scan_started", days: [{ day: "2026-10-05", count: 20 }] }, { event: "scan_failed", days: [{ day: "2026-10-05", count: 8 }] },
   ] }) });
   check("8 of 20 scans failing today is a spike", rate.problems.some(p => p.layer === "scan_failed"), JSON.stringify(rate.problems));
+  const search = (serperCreditsLeft) => evaluateHourly({ preflight: ready, now: NOW, stats: statsOf({ providers: { serperCreditsLeft } }) }).problems;
+  check("search credits running low raise the alarm within the hour, in scans",
+    search(450).some(p => p.layer === "serper" && /about 100 scans/.test(p.error)) && search(2300).length === 0 && search(null).length === 0, JSON.stringify(search(450)));
   const day = (usedToday) => evaluateHourly({ preflight: ready, now: NOW, stats: statsOf({ spend: { mode: "full", globalDailyFreeScanCap: 50, fund: { usedToday, fundedToday: 12, fundLeft: 88 } } }) }).problems;
   check("a crowd raises the alarm before the day's free scans run out, and an ordinary day does not",
     day(41).some(p => p.layer === "a crowd is here" && /88 left/.test(p.error)) && day(20).length === 0, JSON.stringify(day(41)));

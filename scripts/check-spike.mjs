@@ -51,6 +51,24 @@ check("what is left over is kept for the days after, not lost", (await fund.read
 reset(); redis.down = true;
 check("with Redis down no free scan runs", (await fund.takeFreeSlot().catch(() => "refused")) === "refused");
 
+section("A MONTHLY CREDIT SAVES UP FOR THE LOUD DAY");
+{
+  reset(); env({ ANTHROPIC_API_KEY: undefined, MONTHLY_CREDIT_USD: "200", CREDIT_RENEWS_ON_DAY: "14" });
+  const on = (d) => new Date(`2027-01-${d}T12:00:00Z`);
+  const month = (d) => fund.creditMonth(new Date(d));
+  check("a credit month starts on its renewal day, over a year's end too",
+    month("2027-01-13T23:59:00Z").start === "2026-12-14" && month("2027-01-14T00:00:00Z").start === "2027-01-14" && month("2027-01-13T09:00:00Z").lastDay && !month("2027-01-12T23:00:00Z").lastDay);
+  const first = fund.ownScansToday(0, on(20));
+  check("$200 lets 1,829 people in on one day, where 50 were let in before", first === 1829, String(first));
+  let used = 0; const days = [];
+  for (let i = 0; i < 30; i++) { const n = fund.ownScansToday(used, i === 29 ? on(13) : on(20)); days.push(n); used += n; }
+  check("a month of nothing but loud days never closes the door, and stays inside the credit", days.every(n => n >= CAP) && used * FRESH_SCAN_USD < 200, `${used} scans, $${(used * FRESH_SCAN_USD).toFixed(0)}`);
+  check("what is left on the last day is used, not lost", fund.ownScansToday(1000, on(13)) === 2658, String(fund.ownScansToday(1000, on(13))));
+  const { ownToday } = await fund.readFreeFund();
+  check("a crowd bigger than the day's share is stopped exactly at it", (await crowd(ownToday + 300)).length === ownToday && (await fund.readFreeFund()).ownToday === ownToday, String(ownToday));
+  env({ ANTHROPIC_API_KEY: undefined });
+}
+
 section("A PLACE COSTS WHAT ITS SCAN COST");
 reset();
 const [cheap] = await crowd(1);

@@ -254,7 +254,7 @@ globalThis.fetch = async (input, init = {}) => {
       return new Response(JSON.stringify({ error: "emulated outage" }), { status: 500, headers: { "content-type": "application/json" } });
     }
     const body = init.body ? JSON.parse(init.body) : [];
-    const pipeline = Array.isArray(body[0]);
+    const pipeline = Array.isArray(body[0]); // MULTI/EXEC arrives the same way, and runs here without a gap
     const result = pipeline
       ? body.map(a => ({ result: encode(runRedisCommand(a)) }))
       : { result: encode(runRedisCommand(body)) };

@@ -33,6 +33,9 @@ export const FAILURE_SPIKE_DAY_MIN = 5;
 export const FAILURE_SPIKE_DAY_RATE = 0.25;
 /** The share of the day's own free scans used at which the owner is told a crowd is here. */
 export const CROWD_AT = 0.8;
+/** Search credits a scan uses on average (4.5 over runs 13 to 15), and how few may be left before the owner is told. */
+export const SERPER_CREDITS_PER_SCAN = 4.5;
+export const SERPER_LOW = 1000;
 const ACCOUNT_FAILURE = /credit_exhausted|spend_cap|credit balance is too low/i;
 
 /**
@@ -84,10 +87,14 @@ export function evaluateHourly({ preflight, stats, now = Date.now() }) {
     problems.push({ layer: "scan_failed", error: `${failedToday} of ${startedToday} scans started today failed (${Math.round((100 * failedToday) / startedToday)}%)` });
   }
   notes.push(`scan failures: ${lastHour.length} in the last hour, ${failedToday} of ${startedToday} started today`);
+  const credits = s.providers?.serperCreditsLeft;
+  if (typeof credits === "number" && credits < SERPER_LOW) {
+    problems.push({ layer: "serper", error: `${credits} search credits are left, about ${Math.floor(credits / SERPER_CREDITS_PER_SCAN)} scans. Top up at serper.dev: when they run out, scans fall back to SerpApi's 250 searches a month.` });
+  }
   // Good news that needs a person: the day's own free scans are nearly gone,
   // so from here only sales keep the door open (src/lib/free-fund.ts).
-  const cap = s.spend?.globalDailyFreeScanCap ?? 0;
   const fund = s.spend?.fund;
+  const cap = fund?.ownToday ?? s.spend?.globalDailyFreeScanCap ?? 0;
   if (fund && cap > 0 && fund.usedToday >= cap * CROWD_AT) {
     problems.push({
       layer: "a crowd is here",
