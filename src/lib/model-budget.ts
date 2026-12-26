@@ -116,7 +116,9 @@ export function priceUsage(model: string, usage: ClaudeUsage | undefined): numbe
 // redis.ts) on the full path; the engine degrades only when paid scans or
 // dearer scans push the day past it, and it never refuses a scan. `npm run
 // cost-model` prints both; `--measured` prices real production traces.
-export const DAILY_MODEL_BUDGET_USD = Number(process.env.DAILY_MODEL_BUDGET_USD || 2);
+// Unset, it follows the free scans we pay for (4 cents each, so $2 at 50):
+// letting more people in must not hand them a weaker engine.
+export const DAILY_MODEL_BUDGET_USD = Number(process.env.DAILY_MODEL_BUDGET_USD || Number(process.env.GLOBAL_DAILY_SCAN_CAP || 50) * 0.04);
 
 // How long the engine stays degraded after the API pushes back. Long enough
 // that a tripped limit is not retried into the ground, short enough that a
