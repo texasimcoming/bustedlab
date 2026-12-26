@@ -1,19 +1,45 @@
 {
-  "run": 12,
-  "note": "Free probe ($0): which store pages answer and give a photo and a price, before any paid scan is planned on them.",
+  "run": 13,
+  "note": "Baseline: six real small-store gadget pages, as a shopper would screenshot them, on the engine now live. What stops a factory item sold under a store's label from being caught. Hard cap $0.45 all-in.",
   "steps": [
-    "photos"
+    "photos",
+    "scan"
   ],
   "cases": [
-    "dl-neck-cloud",
     "dl-gravity-humidifier",
+    "dl-scalp-massager",
     "dl-gravity-clock",
     "dl-sunset-lamp",
-    "dl-flame-diffuser",
-    "dl-astronaut",
-    "dl-scalp-massager",
-    "dl-posture",
-    "dl-govee"
+    "dl-neck-cloud",
+    "dl-posture"
   ],
-  "maxUsd": 0.01
+  "plan": [
+    [
+      "dl-gravity-humidifier",
+      "verdict"
+    ],
+    [
+      "dl-scalp-massager",
+      "verdict"
+    ],
+    [
+      "dl-gravity-clock",
+      "verdict"
+    ],
+    [
+      "dl-sunset-lamp",
+      "verdict"
+    ],
+    [
+      "dl-neck-cloud",
+      "verdict"
+    ],
+    [
+      "dl-posture",
+      "verdict"
+    ]
+  ],
+  "maxUsd": 0.45,
+  "scanCapUsd": 0.45,
+  "scanReserveUsd": 0.08
 }
