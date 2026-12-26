@@ -8,8 +8,10 @@ A 73.5 second film: a 2.39:1 picture inside a 1920x1080 frame, with every subtit
 - `mix.py`, `score.py` the score and sound design, synthesised from nothing, so there is no music licence to clear.
 - `lines.py`, `voice_takes.py`, `voice.sh` the voiceover. The voice is synthetic and belongs to nobody. `voice_ref.py` auditions the base voices.
 - `feed_models.py`, `feed_products.py`, `feed_strip.py`, `feed_ui.mjs` the invented shopping feed on the phone at the start. It copies no real app; the 3D products in it are CC0, from Poly Haven.
-- `hand.py`, `handpath.py` solve how a right hand holds the phone and how its thumb reaches the button. The hand is the WebXR generic hand (MIT, `@webxr-input-profiles/assets`).
+- `photo.py`, `shot0.py`, `shot10.py` the hand that holds the phone. It is one picture (`pictures/hand.jpg`, supplied by the owner and not stored here); the phone and the screens in it are ours, matched to it to a third of a pixel, and the sleeve is carried on past the edge of the picture. `shot0.py` puts it in the room from `plate.py` with the feed running; `shot10.py` is the scan.
+- `her.py`, `patch.py` the person in the hall (`pictures/woman.jpg`, supplied by the owner and not stored here): cut out, lit like the hall and stood in the finished frames of shots 2, 8, 11 and 12, so that only the part of the frame around her is rendered again. The two cut-out models are IS-Net and U2-Net (human), from the rembg project.
 - `phone_bars.mjs` the clock, signal and battery on the phone. The phone is a generic one: no maker's logo.
+- `web.py`, `hero.py`, `tower.py` make the website's own files from the same scenes: the caption track and cover, the phone in the first screen (`src/components/HeroScan.tsx`), and the tower that follows the scroll (`src/components/PriceTower.tsx`).
 - `shot_ui.mjs` captures the site's own verdict card for the phone shot.
 
 Textures are from Poly Haven (CC0). The type is Geist (SIL Open Font License). Paths in `lib.py` and `shot_ui.mjs` point at the machine it was rendered on; change them before running it elsewhere. Rendered frames, audio and the finished film are not stored here.

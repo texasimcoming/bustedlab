@@ -1,11 +1,12 @@
 import subprocess, sys, json; from grade import *; from cut import *
+import shot10,shot0
 FR=os.environ.get('FR',f'{S}/frames'); VOD=json.load(open('audio/vo.json')) if os.path.exists('audio/vo.json') else {k:2. for k in VO}
 # SUBTITLES. The picture is 2.39:1 inside a 16:9 frame; every spoken line that is not already
 # set as a title in the picture sits on one fixed baseline on the black band below it, never on the image.
 HOR=283; OH=1080; TOP=(OH-H)//2; BASE=1024; SUBSIZE=42
 ENDS=dict(L23=1.42)   # the rest of this line is the title
 C=[("It's late. You're scrolling. And then you find it.",'L21'),('Everyone has it. Only three left.','L22'),('And a quiet voice asks:','L23'),('Everything you buy has two prices.','L01'),('The one you are shown.','L02'),('So we built a machine to find the second one.','L04'),('Show it what you are about to buy. A screenshot, or a link.','L05'),('It identifies what it sees.','L06'),
-   ('It searches the market.','L07'),('It doubts every match.','L08'),('And it would rather stay silent than be wrong.','L09'),('This is what they ask.','L10'),('And this is what it sells for at the source.','L11'),('The gap is over $18.','L15'),('The machine costs $4.99. Once.','L16'),('Now look at everything else you buy.','L19'),('They hope you never do.','L20')]
+   ('It searches the market.','L07'),('And it would rather stay silent than be wrong.','L09'),('And this is what it sells for at the source.','L11'),('The gap is over $18.','L15'),('The machine costs $4.99. Once.','L16'),('Now look at everything else you buy.','L19'),('They hope you never do.','L20')]
 _f=ImageFont.truetype(f'{S}/tex/Geist-500.ttf',SUBSIZE*2); _s={}
 def submask(txt):
     if txt not in _s:
@@ -29,6 +30,8 @@ def line(o,off,a,r):
 def frame(i,avail=None):
     T=i/FPS; s=[k for k,_ in EDIT if START[k]<=T+1e-6][-1]; t=T-START[s]; n=dict(EDIT)[s]; f=round(t*FPS)
     if s in('blk','opn'): o=np.zeros((H,W,3),'f')
+    elif s=='s0': o=shot0.shot(t)
+    elif s=='s10': o=shot10.shot(t)*(ss(-.1,.35,t)*(1-ss(4.95,5.24,t)))
     else:
         last=dict(s9=119).get(s,n-1); q=min(f,last); p=f'{FR}/{s}/{q:04d}.exr'
         if not os.path.exists(p): 
@@ -62,20 +65,15 @@ def frame(i,avail=None):
         t0=VO['L23']-START['s0']+1.50; a=ss(t0,t0+.3,t); b=ss(t0+.42,t0+.72,t); z=1-ss(10.38,10.66,t)
         o=word(o,'Am I being',a*z,size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=400,shade=.5,blur=5*(1-a)); o=word(o,'ripped off?',b*z,(1.,.36,.42),size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=500,shade=.5,blur=5*(1-b))
     if s=='s8' and t>4.7:
-        R=(1.,.30,.36); G_=(.12,.88,.62); D=(.62,.60,.70); a=ss(4.9,5.3,t); b=ss(5.4,5.8,t); x=1310
-        o=word(o,'ASKED',a,D,size=25,fn='GeistMono-400',track=.10,anchor='l',x=x,y=330); o=word(o,'$22.99',a,size=46,fn='Geist-400',anchor='l',x=x+170,y=338)
-        o=word(o,'SOURCE',a,D,size=25,fn='GeistMono-400',track=.10,anchor='l',x=x,y=396); o=word(o,'$4.30',a,G_,size=46,fn='Geist-400',anchor='l',x=x+170,y=404)
-        o=word(o,'435%',b,R,size=128,fn='Geist-600',track=-.03,anchor='l',x=x-6,y=546,blur=6*(1-b)); o=word(o,'MARKUP',b,R,size=28,fn='GeistMono-500',track=.14,anchor='l',x=x,y=598)
-        o=word(o,'EXAMPLE',b*.8,D,size=24,fn='GeistMono-400',track=.12,anchor='l',x=x,y=650)
+        R=(1.,.30,.36); D=(.62,.60,.70); b=ss(5.2,5.6,t); x=1310          # both prices are in the picture already: only the distance is written
+        o=word(o,'435%',b,R,size=150,fn='Geist-600',track=-.035,anchor='l',x=x-6,y=470,blur=6*(1-b)); o=word(o,'MARKUP',b,R,size=30,fn='GeistMono-500',track=.14,anchor='l',x=x,y=524)
+        o=word(o,'EXAMPLE',b*.8,D,size=24,fn='GeistMono-400',track=.12,anchor='l',x=x,y=576)
     if s=='s10':
-        g=ss(VO['L18']-START['s10'],VO['L18']-START['s10']+.35,t); g2=ss(1.25,1.6,t); z0=1-ss(2.15,2.5,t)
-        o=word(o,'See it.',g*z0,size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=400,blur=6*(1-g)); o=word(o,'Scan it.',g2*z0,(.72,.62,1.),size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=500,blur=6*(1-g2))
         t0=VO['L12']-START['s10']; a=ss(t0,t0+.4,t); b=ss(t0+.95,t0+1.4,t); z=1-ss(4.95,5.24,t)
         o=word(o,'The real price.',a*z,size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=400,blur=6*(1-a)); o=word(o,'Before you pay.',b*z,(.72,.62,1.),size=86,fn='Geist-500',track=-.022,anchor='l',x=170,y=500,blur=6*(1-b))
     if s=='s11':
         D=(.66,.64,.74); out=1-ss(6.5,6.8,t); a=ss(.35,.7,t)*out; b=ss(.60,.95,t)*out; e=ss(.85,1.2,t)*out      # where the number comes from
-        o=word(o,'$22.99',a,size=46,fn='Geist-500',anchor='l',x=150,y=236); o=word(o,'asked',a,D,size=36,fn='Geist-400',anchor='l',x=322,y=236)
-        o=word(o,'$4.30',b,(.12,.88,.62),size=46,fn='Geist-500',anchor='l',x=150,y=298); o=word(o,'at the source',b,D,size=36,fn='Geist-400',anchor='l',x=322,y=298); o=word(o,'EXAMPLE',e*.85,D,size=24,fn='GeistMono-400',track=.12,anchor='l',x=152,y=356)
+        o=word(o,'EXAMPLE',e*.85,D,size=24,fn='GeistMono-400',track=.12,anchor='l',x=152,y=236)
         for j,(tx,t0) in enumerate((('Unlimited scans.',4.05),('One payment.',4.45),('No subscription.',4.85))): b=ss(t0,t0+.35,t); o=word(o,tx,b*out,(.93,.91,1.),size=36,fn='Geist-500',track=-.01,anchor='l',x=1325,y=604+j*52,blur=5*(1-b))
     if s=='s9':
         a=ss(1.15,1.7,t); t2=VO['L13a']-START['s9']; t3=VO['L13b']-START['s9']; t4=VO['L17']-START['s9']; q=1-ss(t4-.40,t4-.05,t); b=ss(t2,t2+.4,t)*q; c=ss(t3,t3+.4,t)*q; d=ss(t4,t4+.4,t); u=ss(t4+.45,t4+.95,t)

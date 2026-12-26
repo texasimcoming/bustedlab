@@ -116,6 +116,12 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=86400" }],
       },
       {
+        // The introduction film. Every file name carries a version
+        // (src/content/film.ts), so a browser may keep it for good.
+        source: "/film/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         // Public leaderboard data, identical for every visitor and containing
         // nothing personal. Without this exception the blanket no-store above
         // would force a Redis read for every person who loads the homepage.

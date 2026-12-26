@@ -20,12 +20,14 @@ import WhatWeCatch from "@/components/WhatWeCatch";
 import { REACTIONS } from "@/content/reactions";
 import { loadLemonJs, openLemonOverlay } from "@/lib/lemon-overlay";
 import StickyBar from "@/components/StickyBar";
-import StaticVerdictDemo from "@/components/StaticVerdictDemo";
-import HeroInstrument from "@/components/HeroInstrument";
+import HeroScan from "@/components/HeroScan";
+import IntroFilm from "@/components/IntroFilm";
+import PriceTower from "@/components/PriceTower";
 import SoundToggle from "@/components/SoundToggle";
 import Leaderboards from "@/components/Leaderboards";
 import type { CardMode, MatchConfidence, VerdictType } from "@/components/VerdictCard";
 import { CLASSIFICATION_RULES } from "@/lib/verdict";
+import { QUESTIONS } from "@/content/questions";
 import { armAudio } from "@/lib/sound";
 import { track } from "@/lib/track";
 
@@ -655,10 +657,10 @@ export default function Home() {
 
   const handleReset = () => { setState("landing"); setPreview(null); setResult(null); setUploadedFile(null); setUrlInput(""); setScanNotice(null); };
 
-  // What the visitor wants to know. Asked again directly above the scan
-  // button once a photo is picked, with the verdict preselected, so the choice
-  // can still be changed before scanning; on arrival it sits under the two
-  // ways in, so the first screen leads with the example and the one action.
+  // What the visitor wants to know. Asked once there is something to ask it
+  // about: directly above the scan button when a photo is picked, and under the
+  // link field when a link is typed. The verdict is preselected. Before that
+  // the first screen holds one example and one action, and nothing else.
   const intentPanel = (
     <div className="intent-panel">
       <p className="intent-rule">
@@ -740,6 +742,12 @@ export default function Home() {
           />
           <span className="brand-wordmark nav-wordmark">BustedLab</span>
         </div>
+        <div className="nav-links">
+          <a href="#film">The film</a>
+          <a href="#how">How it works</a>
+          <a href="/the-index">The Index</a>
+          <a href="#price">$4.99</a>
+        </div>
         <div className="nav-right-group" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           {/* Desktop only - the same live count moves to the hero anchor
               on mobile instead of duplicating here. */}
@@ -810,12 +818,12 @@ export default function Home() {
           </h1>
 
           <p className="hero-hook">
-            Drop a screenshot or paste a link. See what it sells for elsewhere, what they are asking, and the number they hoped you would never calculate.
+            Screenshot anything you are about to buy. See what it sells for at the source, before you pay.
           </p>
         </div>
 
         <div className="hero-visual">
-          <HeroInstrument />
+          <HeroScan />
         </div>
 
         {/* ── THE ACTION ──
@@ -905,21 +913,33 @@ export default function Home() {
           </p>
         )}
 
-        {!preview && intentPanel}
+        {/* The question comes up once there is something to ask it about. */}
+        {!preview && !!urlInput.trim() && intentPanel}
         </div>
       </div>
 
-      {/* ═══ THE CARD ═══ */}
-      <section className="section">
-        <div className="label">EXAMPLE SCAN</div>
-        <p className="section-lede">
-          Any product. Any store. The source price, the asking price, and the exact distance between them.
+      {/* ═══ THE FILM ═══ */}
+      <IntroFilm onScan={() => fileInputRef.current?.click()} />
+
+      {/* ═══ HOW IT WORKS ═══
+          The hero already says what to do. This says what comes back, with the
+          thing itself where the noun would be. */}
+      <section className="band how reveal" id="how" aria-label="How it works">
+        <p className="how-line">
+          <span>Price in the shot? <i className="how-chip how-want">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/film/chip-want.webp" alt="" width={132} height={88} loading="lazy" decoding="async" />
+          </i> You get a verdict.</span>{" "}
+          <span>No price? <i className="how-chip how-shot" aria-hidden="true"><b className="hi-corner hi-tl" /><b className="hi-corner hi-tr" /><b className="hi-corner hi-bl" /><b className="hi-corner hi-br" /></i> You get the closest match and its cheapest link.</span>{" "}
+          <span>Either way, it saves as an image. Send it to the friend who is about to buy.</span>
         </p>
-        <StaticVerdictDemo />
       </section>
 
+      {/* ═══ THE TOWER ═══ */}
+      <PriceTower />
+
       {/* ═══ STATS ═══ */}
-      <section className="section reveal">
+      <section className="band reveal">
         <div className="stats-row">
           {[
             { v: `${totalScans.toLocaleString("en-US")}+`, l: "Products scanned" },
@@ -945,64 +965,74 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ═══ WHAT WE CATCH ═══ */}
+      <WhatWeCatch />
+
       {/* ═══ THE BOARDS ═══ */}
       <Leaderboards />
 
       {/* ═══ REACTIONS ═══ */}
-      <section className="section reveal">
-        <div className="label">WHAT IT SOUNDS LIKE WHEN THE MATH LANDS</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <section className="band reveal">
+        <h2 className="h-big">What it sounds like when the math lands</h2>
+        <div className="quotes">
           {REACTIONS.quotes.map(r => (
-            <figure key={r.name} className="card quote">
+            <figure key={r.name} className="quote">
               <blockquote>&ldquo;{r.quote}&rdquo;</blockquote>
               <figcaption>{r.name}, {r.loc}</figcaption>
             </figure>
           ))}
         </div>
-        {REACTIONS.illustrative && (
-          <p style={{ fontSize: "12px", color: "var(--text-2)", marginTop: "10px", textAlign: "center" }}>
-            Illustrative reactions.
-          </p>
-        )}
+        {REACTIONS.illustrative && <p className="fine">Illustrative reactions.</p>}
       </section>
 
-      {/* ═══ WHAT WE CATCH ═══ */}
-      <WhatWeCatch />
-
       {/* ═══ CLASSIFICATION RULES ═══ */}
-      <section className="section reveal">
-        <div className="label">CLASSIFICATION THRESHOLDS</div>
-        <div className="rules">
+      <section className="band split rules-split reveal">
+        <div className="split-words">
+          <h2 className="h-big">The rules are public</h2>
+          <p className="lede">
+            Every verdict is produced by these thresholds and nothing else. No manual review. No exceptions.
+          </p>
+        </div>
+        <dl className="rules">
           {CLASSIFICATION_RULES.map(c => (
             <div key={c.label} className="rule" style={{ "--tone": TONE_COLOR[c.tone] } as React.CSSProperties}>
-              <div className="rule-label">{c.label}</div>
-              <div className="rule-text">{c.rule}</div>
+              <dt className="rule-label">{c.label}</dt>
+              <dd className="rule-text">{c.rule}</dd>
             </div>
           ))}
-        </div>
-        <p className="mono-note">
-          Every verdict is produced by these thresholds and nothing else. No manual review. No exceptions.
-        </p>
+        </dl>
       </section>
 
       {/* ═══ UPGRADE CTA ═══
           The price is set in plain white on a quiet surface, with one line of
           light along the top edge: no red anywhere near the $4.99, no badge,
           no countdown. The calm is the point at the moment someone pays. */}
-      <section className="section reveal" style={{ marginBottom: "76px" }}>
+      <section className="band reveal" id="price">
         <div className="offer">
-          <p className="offer-eyebrow">UNLIMITED ACCESS</p>
-          <h2 className="offer-price tnum">$4.99</h2>
-          <p className="offer-terms">One time. No subscription.</p>
-          <p className="offer-copy">
-            Scan anything. Share the verdict. No limits, no renewal.
-          </p>
-          <button onClick={handleCheckout} onPointerEnter={warmCheckout} onPointerDown={warmCheckout} onFocus={warmCheckout} disabled={!checkoutAvailable} className="btn-primary" style={{ padding: "15px 36px", borderRadius: "14px", fontSize: "16px", minWidth: "240px" }}>
+          <h2 className="offer-line">Checking costs <span className="tnum">$4.99</span>. Once.</h2>
+          <p className="offer-terms">Unlimited scans. No subscription.</p>
+          <button onClick={handleCheckout} onPointerEnter={warmCheckout} onPointerDown={warmCheckout} onFocus={warmCheckout} disabled={!checkoutAvailable} className="btn-primary offer-buy">
             {checkoutAvailable ? "Get unlimited access" : "Checkout offline"}
           </button>
-          <p style={{ fontSize: "12.5px", color: "var(--text-3)", margin: "14px 0 0" }}>
+          <p className="fine">
             {checkoutAvailable ? "Card, Apple Pay and Google Pay. Access is instant." : "Payment channel temporarily closed. Free scans reset at midnight UTC."}
           </p>
+          {!userStatus.isPaid && userStatus.remaining > 0 && (
+            <button type="button" className="link-btn offer-free" onClick={() => fileInputRef.current?.click()}>Or scan one free first</button>
+          )}
+        </div>
+      </section>
+
+      {/* ═══ QUESTIONS ═══ */}
+      <section className="band split questions reveal">
+        <h2 className="h-big">Before you ask</h2>
+        <div>
+          {QUESTIONS.map(q => (
+            <details key={q.q}>
+              <summary>{q.q}</summary>
+              <p>{q.a}{q.link && <> <a href={q.link.href}>{q.link.label}</a></>}</p>
+            </details>
+          ))}
         </div>
       </section>
 

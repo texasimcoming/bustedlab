@@ -46,6 +46,8 @@ import { SOURCES, isTrafficSource, type TrafficSource } from "@/lib/source";
  *   share_tapped, paywall_shown, email_captured, checkout_clicked
  *   shared_viewed       a shared verdict page (/scan/[id]) rendered in a
  *                       browser: the top of the share loop's funnel
+ *   film_played, film_finished   the introduction film on the landing page,
+ *                       each at most once per page load
  *
  * WHERE VISITS CAME FROM. The browser's counts can carry one channel label
  * from a fixed list (src/lib/source.ts: tiktok, instagram, shared, direct...).
@@ -74,6 +76,8 @@ export const EVENTS = [
   "email_captured",
   "checkout_clicked",
   "shared_viewed",
+  "film_played",
+  "film_finished",
 ] as const;
 
 export type EventName = (typeof EVENTS)[number];
@@ -92,6 +96,8 @@ export const CLIENT_EVENTS: readonly EventName[] = [
   "paywall_shown",
   "checkout_clicked",
   "shared_viewed",
+  "film_played",
+  "film_finished",
 ];
 
 const EVENT_SET = new Set<string>(EVENTS);

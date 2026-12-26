@@ -103,7 +103,7 @@ export default function Leaderboards() {
   const active = has[tab] ? tab : usable[0].key;
 
   return (
-    <section className="section reveal">
+    <section className="band reveal">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "14px" }}>
         <div className="label" style={{ marginBottom: 0, flex: 1 }}>
           THE BOARDS

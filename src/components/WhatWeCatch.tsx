@@ -36,11 +36,9 @@ export default function WhatWeCatch() {
   const card = { borderRadius: "14px", padding: "14px", display: "flex", alignItems: "center", gap: "11px" } as const;
 
   return (
-    <section className="section reveal">
-      <div className="label">
-        WHAT WE CATCH
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
+    <section className="band reveal">
+      <h2 className="h-big">What we catch</h2>
+      <div className="catches">
         {real
           ? real.map(r => (
               <Link key={r.id} href={`/scan/${r.id}`} className="card" style={{ ...card, minWidth: 0, textDecoration: "none" }}>
@@ -71,9 +69,7 @@ export default function WhatWeCatch() {
             ))}
       </div>
       {!real && (
-        <p style={{ fontSize: "12px", color: "var(--text-2)", marginTop: "10px", textAlign: "center" }}>
-          Illustrative examples.
-        </p>
+        <p className="fine">Illustrative examples.</p>
       )}
     </section>
   );

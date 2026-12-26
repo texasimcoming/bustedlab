@@ -107,7 +107,7 @@ Each browser count carries one channel word (`src/lib/source.ts`). Tag every lin
 
 ## Example photos: the shot list
 
-The landing page's hero and example card read `src/content/examples.ts`. It works with the one photo there is now and cycles through more. For each new example: one product you own, bought cheaply, with its two prices verified by you (the asking price on an ad or shop listing, and the source price on a wholesale listing for the same configuration).
+The landing page's hero and price tower read the first entry in `src/content/examples.ts`. The hero's phone and the tower are pictures of that example (`film/hero.py`, `film/tower.py`), so a new first entry needs both rendered again. For each new example: one product you own, bought cheaply, with its two prices verified by you (the asking price on an ad or shop listing, and the source price on a wholesale listing for the same configuration).
 
 - **Products:** an LED light therapy face mask (`led-face-mask`), an electric scalp massager (`scalp-massager`), a galaxy star projector night light (`star-projector`), a USB portable blender (`portable-blender`), a posture corrector brace (`posture-corrector`).
 - **Framing:** square, at least 2400 px, the product about 60% of the frame's width, centred, held or used by one hand to show its size. Keep everything important in the middle band: phones crop the top and bottom fifth.
