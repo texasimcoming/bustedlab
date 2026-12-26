@@ -433,6 +433,240 @@
       },
       "expectCurrency": "MAD",
       "note": "A Moroccan store's decorative lamp at its real dirham price. Whether the identical item is listed elsewhere is unknown, so a lookalike or no-match is honest; the test is that 'DH' is read as dirhams and converted before any comparison."
+    },
+    {
+      "id": "dl-neck-cloud",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://neck-cloud.com/products/neck-cloud",
+          "currency": "USD"
+        },
+        {
+          "shopify": "https://kateminimalist.com/products/neck-cloud%e2%84%a2-cervical-traction-device-for-hump-cervical-neck-traction-device-neck-and-shoulder-relaxer-neck-stretcher-cervical-traction-for-tmj-pain-relief-pink",
+          "currency": "USD"
+        },
+        {
+          "shopify": "https://underyours.com/products/restcloud-neck-and-shoulder-relaxer-cervical-traction-device-for-tmj-pain-relief-and-cervical-spine-alignment-chiropractic-pillow-neck-stretcher-blue",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "neck-cloud.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "neck"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-gravity-humidifier",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://www.brookstone.com/products/anti-gravity-humidifier",
+          "currency": "USD"
+        },
+        {
+          "shopify": "https://www.brookstone.com/products/artistic-anti-gravity-humidifier-and-night-light",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "brookstone.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "humidifier"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-gravity-clock",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://sharperimage.com/products/anti-gravity-water-clock",
+          "currency": "USD"
+        },
+        {
+          "shopify": "https://www.sharperimage.com/products/anti-gravity-water-clock",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "sharperimage.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "humidifier",
+          "clock",
+          "water drop"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-sunset-lamp",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://thekawaiishoppu.com/products/smart-bluetooth-sunset-projector-lamp-16-color-led-rainbow-night-light",
+          "currency": "USD"
+        },
+        {
+          "shopify": "https://shop.soil911.com/products/sunset-ocean-wave-projector-double-rgb-mood-lamp-with-360-rotation-diy-color",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "thekawaiishoppu.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "sunset",
+          "projector",
+          "lamp"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-flame-diffuser",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "page": "https://salefinestcom.bigcartel.com/product/flame-air-humidifier-multi-color-led-aroma-diffuser-essential-oil-lamp-use-electric-air-humidifier",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "salefinestcom.bigcartel.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "flame",
+          "fire"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-astronaut",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://store.moma.org/products/astronaut-galaxy-light-projector",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "store.moma.org"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "astronaut",
+          "spaceman"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-scalp-massager",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://shop.simon.com/products/electric-scalp-massager-rechargeable-head-mssager-ipx7-waterproof-dog-cat-massager-with-red-light-3-modes-3-types-of-massage-claws-for-men-women-elders",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "shop.simon.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "scalp",
+          "head massager"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "A small store's product page, as a shopper would screenshot it. The same factory item is sold elsewhere without the store's name."
+    },
+    {
+      "id": "dl-posture",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://get.uprightpose.com/products/upright-go2",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "get.uprightpose.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "upright"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "Control: a real maker's own product, sold under its own name. A cheaper unbranded copy must never be shown as it."
+    },
+    {
+      "id": "dl-govee",
+      "kind": "store-label gadget, dollar price",
+      "source": [
+        {
+          "shopify": "https://us.govee.com/products/govee-galaxy-light-projector-2-pro",
+          "currency": "USD"
+        }
+      ],
+      "screenshot": {
+        "locale": "en",
+        "shop": "us.govee.com"
+      },
+      "findable": true,
+      "brand": "",
+      "identity": {
+        "any": [
+          "govee"
+        ]
+      },
+      "expectCurrency": "USD",
+      "note": "Control: a real maker's own product."
     }
   ]
 }

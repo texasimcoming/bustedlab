@@ -1,6 +1,9 @@
-// The picture a shared link shows: node film/og.cjs <folder with Geist-600.ttf, Geist-500.ttf>. Needs Playwright. Kept well under 300 KB for WhatsApp.
-const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
-const pub = path.join(__dirname, "../public"), fonts = process.argv[2];
+// The picture a shared link shows: node film/og.mjs <folder with Geist-600.ttf, Geist-500.ttf>. Needs Playwright. Kept well under 300 KB for WhatsApp.
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const pub = path.join(import.meta.dirname, "../public"), fonts = process.argv[2];
 const data = (f, t) => `data:${t};base64,${fs.readFileSync(f).toString("base64")}`;
 const face = w => `@font-face{font-family:G;font-weight:${w};src:url(${data(path.join(fonts, `Geist-${w}.ttf`), "font/ttf")})}`;
 (async () => {
@@ -13,6 +16,6 @@ p{position:absolute;left:66px;top:386px;font-size:28px;font-weight:500;letter-sp
 <img class=h src="${data(path.join(pub, "film/hero-b-1200.webp"), "image/webp")}"><div class=n><img src="${data(path.join(pub, "logo-120.webp"), "image/webp")}">BustedLab</div>
 <h1>They built the price.<br><b>We built the scanner.</b></h1><p>See what it sells for at the source,<br>before you pay.</p>`);
   await p.waitForTimeout(500);
-  await p.screenshot({ path: path.join(__dirname, "../src/app/opengraph-image.jpg"), type: "jpeg", quality: 90 });
+  await p.screenshot({ path: path.join(import.meta.dirname, "../src/app/opengraph-image.jpg"), type: "jpeg", quality: 90 });
   await b.close();
 })();
