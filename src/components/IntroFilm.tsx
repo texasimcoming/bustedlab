@@ -180,6 +180,7 @@ export default function IntroFilm({ onScan }: { onScan: () => void }) {
 
           {state === "ended" && (
             <div className="film-end">
+              <p>What are you about to buy?</p>
               <button type="button" className="btn-primary film-scan" onClick={onScan}>Scan a product</button>
               <button type="button" className="btn-ghost film-again" onClick={() => { seek(0); play(); }}>Watch again</button>
             </div>

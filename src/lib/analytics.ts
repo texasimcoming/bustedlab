@@ -51,6 +51,8 @@ import { SOURCES, isTrafficSource, type TrafficSource } from "@/lib/source";
  *   seller_answered     the negotiator wrote an answer to what a seller said,
  *                       counted by the server
  *   match_won           the person said the seller matched the price
+ *   own_film_opened     "your film" was played on a verdict (YourFilm.tsx)
+ *   own_film_saved      and the recording was kept or shared
  *   shared_viewed       a shared verdict page (/scan/[id]) rendered in a
  *                       browser: the top of the share loop's funnel
  *   vote_cast           "Would you pay it?" answered on a shared scan page,
@@ -92,6 +94,8 @@ export const EVENTS = [
   "comment_copied",
   "match_opened",
   "match_won",
+  "own_film_opened",
+  "own_film_saved",
   "seller_answered",
 ] as const;
 
@@ -117,6 +121,8 @@ export const CLIENT_EVENTS: readonly EventName[] = [
   "comment_copied",
   "match_opened",
   "match_won",
+  "own_film_opened",
+  "own_film_saved",
 ];
 
 const EVENT_SET = new Set<string>(EVENTS);

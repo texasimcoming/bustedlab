@@ -9,6 +9,8 @@ import EvidencePanel from "@/components/EvidencePanel";
 import OfferCompare from "@/components/OfferCompare";
 import SamePhoto from "@/components/SamePhoto";
 import MatchIt from "@/components/MatchIt";
+import YourFilm from "@/components/YourFilm";
+import { canFilm } from "@/lib/your-film";
 import WarnNext from "@/components/WarnNext";
 import { untrueListPrice } from "@/lib/offer-facts";
 import { matchProof, warnComment } from "@/lib/match-request";
@@ -91,6 +93,7 @@ export default function ResultsPage({
   // never in a saved or shared image.
   const [reported, setReported] = useState(false);
   const [matching, setMatching] = useState(false);
+  const [filming, setFilming] = useState(false);
   const reportWrongProduct = () => {
     if (reported) return;
     setReported(true);
@@ -324,6 +327,8 @@ export default function ResultsPage({
     setSharing(false);
   };
 
+  const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const filmed = mode === "VERDICT" && canFilm({ verdict: an.verdict, asking: an.retailEstimate, found: sp.price, image: sp.imageUrl });
   const isUnresolved = mode === "UNRESOLVED";
   // A price nobody can open is a claim nobody can check. Some records come
   // back without a link of their own, and then the way to it is a search for
@@ -399,6 +404,14 @@ export default function ResultsPage({
                 {sharing ? "One moment" : copied ? "Copied" : "Share"}
               </button>
             </div>
+            {filmed && (
+              <button type="button" className="own-open" onClick={() => setFilming(true)}>
+                <span className="own-thumb" style={{ backgroundImage: `url("${sp.imageUrl}")` }} aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                </span>
+                <span><b>{an.verdict === "HIGH_MARKUP" ? "Watch it get busted" : "Watch the price get cut"}</b>Ten seconds, starring this one. Yours to post.</span>
+              </button>
+            )}
           </>
         )}
         </div>
@@ -520,6 +533,12 @@ export default function ResultsPage({
         </div>
         </div>
       </div>
+      {filming && (
+        <YourFilm onClose={() => setFilming(false)} facts={{
+          image: sp.imageUrl || "", asking: an.retailEstimate, found: sp.price, askingText: money(an.retailEstimate), foundText: money(sp.price), write: money,
+          markup: Math.round(an.markup), verdict: an.verdict === "HIGH_MARKUP" ? "HIGH_MARKUP" : "OVERPRICED", exact: matchConfidence === "exact", typed: an.priceTyped,
+        }} />
+      )}
       {matching && proof && <MatchIt proof={proof} scanId={result.scanId} facts={{ tie: result.evidence?.tie, samePhoto: result.evidence?.samePhoto, offers: result.offers }} onClose={() => setMatching(false)} />}
     </main>
   );
