@@ -7,7 +7,7 @@ def ok(p):
     try: a=load(p)[0]; return None if np.isfinite(a).all() and a.shape[1]>800 and a.max()>.01 else p+' empty'
     except Exception as e: return f'{p} {e}'
 need=[]
-for s in 's00 s1 s2 s4 s5 s6 s7 s8 s11 s12'.split():
+for s in 's00 s0 s1 s2 s4 s5 s6 s7 s8 s11 s12 s13 s14'.split():
     for i in range(dict(EDIT)[s]): need.append(f'frames/{s}/{i:04d}.exr')
 need+=[f'frames/s9/{i:04d}.exr' for i in range(234)]+['test/offer_hd.exr']
 if len(sys.argv)>1: need=[p for p in need if p.split('/')[1] in sys.argv[1].split(',')]

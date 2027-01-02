@@ -6,24 +6,54 @@ def pad(t,d,notes,g,cut=700,at=1.2,rl=1.5,send=.5,bus='music'):
 A1=a('s1')
 # the entrance: black, one line, and then it opens
 ad('fx',tick(620,.3),.42,.55,1.3); ad('fx',laser(1.25,73.42),.42,.17,.5); ad('fx',riser(1.05,180,3000),.45,.16,.4); pad(.42,1.3,[36.71,73.42],.22,200,.9,.2)
-# the cold open: two of the same thing, and what each one costs
-Z0=a('s00'); ad('sub',boom(3.5,90,32,6,1.8),Z0,.70,.3); ad('fx',whoosh(1.4,520),Z0-.42,.34,.6); pad(Z0,5.0,[73.42,146.83,220.,293.66],.24,900,.5,.25,.8); pad(Z0+.5,4.4,[587.33,880.],.05,3000,1.2,.3,1.2)
-for t,f,g in((2.15,293.66,.13),(3.20,440.,.15)): ad('fx',clunk(),Z0+t,.42,.8); ad('sub',boom(2.2,74,36.7,7,1.4),Z0+t,.48,.25); ad('music',bell(f,5),Z0+t,g,1.2,-.35 if f<300 else .35); ad('music',bell(f*2,4),Z0+t+.02,g*.55,1.2,-.35 if f<300 else .35)
-[ad('music',bell(f,4),Z0+.45+d,.035,1.5,p) for d,f,p in((0,1174.66,-.6),(.22,1479.98,.6),(.47,1760.,0),(1.0,1318.5,.4))]; ad('fx',riser(.9,300,5200),Z0+4.12,.16,.3)
+# the eyes: something very large is looking at you. Then every one of them turns round
+Z0=a('s13'); ad('sub',boom(3.5,90,30,6,1.8),Z0,.80,.3); ad('fx',whoosh(1.4,520),Z0-.42,.34,.6); pad(Z0,5.4,[36.71,73.42,77.78],.40,420,.6,.5,.6); pad(Z0+.4,4.6,[311.13,329.63],.05,1500,1.6,.4,1.4)
+ad('fx',servo(.7,140,300),Z0+.25,.16,.6); ad('fx',servo(.45,320,210),Z0+1.05,.10,.6)
+for i in range(70): u=(i/70)**1.5; ad('fx',servo(.16+.12*rng.random(),rng.uniform(180,420),rng.uniform(300,800)),Z0+.7+2.6*u,.030+.02*rng.random(),.6,rng.uniform(-.9,.9)); ad('fx',tick(rng.uniform(1200,3800),.04),Z0+.85+2.6*u,rng.uniform(.02,.06),.6,rng.uniform(-.9,.9))
+ad('fx',riser(2.2,110,3800,73.42),Z0+1.95,.34,.3)
+TN=Z0+4.15; ad('sub',boom(4.5,110,29,5,2.6),TN+.05,1.0,.3); ad('music',braam(4.,36.71),TN+.05,.34,.5); ad('fx',whoosh(1.6,700),TN-.25,.42,.5)
+for i in range(110): u=(i/110)**.8; ad('fx',servo(.55,rng.uniform(160,300),rng.uniform(420,900)),TN+.95*u,.028,.6,(-1)**i*u*.9); ad('fx',clunk(),TN+.75+.95*u,.05,.7,(-1)**i*u*.9)
+pad(TN+.7,3.1,[73.42,146.83,220.,293.66,369.99],.34,2200,.7,.35,.9); [ad('music',bell(f,6),TN+1.0+d,g,1.3,p) for f,d,g,p in((587.33,0,.10,0),(880.,.10,.07,-.5),(1108.73,.22,.05,.5),(1479.98,.4,.035,0))]
+# the proof: both come apart, both parts meet, both go back
+Q0=a('s00'); ad('sub',boom(3,84,33,6,1.6),Q0,.55,.3); pad(Q0,6.6,[73.42,146.83,220.,293.66],.24,1100,.6,.4,.8); pad(Q0+.5,5.6,[587.33,880.],.05,3000,1.2,.4,1.2)
+for i in range(16): ad('fx',servo(.5,170+18*i,520+30*i),Q0+.42+.04*i,.06,.4,-.6+.08*i); ad('fx',clunk(),Q0+.50+.045*i,.10,.5,.6-.08*i)
+ad('fx',whoosh(.9,520),Q0+1.18,.30,.4,-.7); ad('fx',whoosh(.9,560),Q0+1.18,.30,.4,.7); ad('fx',riser(.72,220,3800,146.83),Q0+1.22,.18,.2)
+ad('fx',clunk(),Q0+1.94,.60,1.); ad('sub',boom(2.8,96,36.7,7,1.8),Q0+1.94,.80,.3); ad('fx',laser(.9,293.66),Q0+1.94,.10,.6)
+for i,t in enumerate((1.94,2.04,2.26,2.48)): ad('music',bell([587.33,739.99,880.,1174.66][i],5),Q0+t,(.13,.07,.07,.07)[i],1.2,(0,.4,.4,.4)[i])
+for i in range(16): ad('fx',servo(.4,520-14*i,180),Q0+3.10+.03*i,.05,.4,.6-.08*i); ad('fx',clunk(),Q0+3.58+.018*i,.12,.5,-.5+.07*i)
+for t,f,g in((3.86,293.66,.13),(4.66,440.,.15)): ad('fx',clunk(),Q0+t,.42,.8); ad('sub',boom(2.2,74,36.7,7,1.4),Q0+t,.48,.25); ad('music',bell(f,5),Q0+t,g,1.2,-.35 if f<300 else .35); ad('music',bell(f*2,4),Q0+t+.02,g*.55,1.2,-.35 if f<300 else .35)
+# the words: each one falls
+WD=a('s14'); ad('sub',boom(3,70,31,5,1.6),WD,.5,.3); pad(WD,1.6,[36.71,73.42,110.],.34,520,.1,.35,.5)
+# three signs slam on over her: each one a lie, each one louder
+for k,tc in enumerate((.10,.42,.74)): ad('sub',boom(1.6,112+8*k,32,9,2.2),WD+tc,.62+.12*k,.3); ad('fx',clunk(),WD+tc,.5+.08*k,.9,(-.5,.5,0)[k]); ad('fx',laser(.34,110*(1+.12*k)),WD+tc,.20,.4,(-.5,.5,0)[k]); z=T(.2); ad('fx',rng.normal(0,1,(len(z),2))*np.exp(-z*34)[:,None],WD+tc,.22,.5)
+ad('fx',rumble(1.5),WD+.8,.18,.3)
+# the answer: one clean tone, and the signs go out one after another
+[ad('music',bell(f,6),WD+1.58+d,g,1.3,p) for f,d,g,p in((587.33,0,.15,0),(880.,.05,.08,-.4),(1174.66,.12,.05,.4))]; pad(WD+1.55,3.2,[73.42,146.83,220.,293.66],.26,1500,.4,.7,.8)
+for k,tc in enumerate((1.80,2.02,2.26)): ad('fx',servo(.22,520-90*k,90),WD+tc,.16,.5,(-.5,.5,0)[k]); ad('fx',clunk(),WD+tc+.04,.22,.7,(-.5,.5,0)[k]); ad('fx',shards(1.3,160),WD+tc,.06,.4)
+# the same sentence in four languages
+for k,tc in enumerate((2.90,3.32,3.74,4.16)): ad('fx',tick(1500+220*k,.05),WD+tc,.26,.8,(-.4,.4,-.2,0)[k]); ad('music',bell((587.33,659.25,739.99,880.)[k],3),WD+tc,.07,1.2,(-.4,.4,-.2,0)[k])
+# and the wall itself opens
+ad('fx',rumble(2.5),WD+4.45,.34,.3); ad('sub',boom(4,58,29,2.5,1.8),WD+4.55,.85,.4); ad('fx',servo(1.9,70,120),WD+4.55,.15,.6); ad('fx',whoosh(2.2,620),WD+4.5,.30,.6); ad('fx',riser(1.7,120,3600,73.42),WD+4.75,.18,.5)
+pad(WD+4.5,3.0,[73.42,146.83,220.,293.66,369.99,587.33],.40,3000,1.1,.7,1.0); [ad('music',bell(f,6),WD+5.3+d,g,1.4,p) for f,d,g,p in((1174.66,0,.09,0),(1479.98,.12,.05,-.5),(1760.,.26,.04,.5))]
+RN=int(11.6*SR); rn=bp(noise(RN),700,6500); rn=rn*(.8+.2*np.sin(2*np.pi*.13*np.arange(RN)/SR))[:,None]; ad('fx',(rn+.7*bp(noise(RN),120,480))*env(RN,.5,.35)[:,None],a('s0')-.05,.030,.15)
+for _ in range(420): ad('fx',tick(rng.uniform(900,3600),.03),a('s0')+11.0*rng.random(),rng.uniform(.004,.022),.25,rng.uniform(-.95,.95))
 E0=a('s0'); ad('sub',boom(2.0,70,34,7,1.2),E0,.35,.3)
 # the bedroom: warm, small, half asleep. The feed ticks by under the thumb
 pad(E0+.1,8.3,[146.83,220.,261.63,329.63],.20,620,1.6,1.0,.7); pad(E0+.1,8.3,[73.42],.16,300,1.6,.6,.2); ad('fx',lp(noise(int(9*SR)),900,2)*env(int(9*SR),1.2,.8)[:,None],E0,.05,.2)
-for q,f in enumerate((.55,1.0,1.42,1.82,2.28)): ad('fx',whoosh(.26,1500-120*q),E0+f-.05,.10,.25,.2); ad('fx',tick(1900-130*q,.03),E0+f+(.24 if q<4 else .5),.24,.35,.25)
-ad('music',bell(587.33,4),E0+2.80,.075,1.1); ad('music',bell(880.,4),E0+2.92,.05,1.1)
+for q,f in enumerate((.50,.98,1.36,1.70,2.16,3.02)): ad('fx',whoosh(.26,1500-120*q),E0+f-.05,.10,.25,.2); ad('fx',tick(1900-130*q,.03),E0+f+(.24 if q<4 else .45),.24,.35,.25)
+ad("music",bell(587.33,4),E0+3.50,.075,1.1); ad("music",bell(880.,4),E0+3.62,.05,1.1)
 # only three left: the pulse in your ears, quicker, then it stops with the question
 t=E0+4.45; g=.62
 while t<E0+8.35: ad('sub',boom(.42,78,42,20,1.3),t,.34+.05*(t-E0-4.4),.08); ad('sub',boom(.36,70,40,24,1.1),t+.17,.20+.04*(t-E0-4.4),.08); t+=g; g=max(.40,g*.945)
 [ad('fx',tick(2600,.02),E0+4.6+.25*k,.05+.006*k,.3,-.4 if k%2 else .4) for k in range(15)]
 ad('fx',riser(1.35,140,7000,73.42),E0+9.93,.55,.3); ad('fx',whoosh(1.0,900),E0+10.52,.34,.4)
 ad('sub',boom(4.5,100,29,5,2.4),A1,1.05,.3); ad('music',braam(3.4,36.71),A1,.24,.5); ad('music',bell(293.66,6),A1+.02,.07,1.4)
+# the scales are let go: a held breath, a click, and the dear one drops like a stone. Then the next pair, and the next, down the hall
+ad('fx',servo(.5,90,60),A1+1.20,.07,.6); ad('fx',clunk(),A1+1.72,.30,.6); ad('fx',whoosh(.62,700),A1+1.76,.30,.4)
+ad('sub',boom(2.6,108,31,6,2.2),A1+2.25,.95,.35); ad('fx',clunk(),A1+2.25,.55,.9); ad('music',bell(146.83,6),A1+2.26,.16,1.3); ad('music',bell(293.66,6),A1+2.26,.10,1.4); ad('fx',laser(.5,110),A1+2.27,.14,.5)
+for k in range(8): d=.72**(k+1); ad('fx',clunk(),A1+2.45+.2*k,.50*d,1.1,(-.5,.5)[k%2]); ad('sub',boom(1.1,90,36,9,1.5),A1+2.45+.2*k,.42*d,.4); ad('music',bell([369.99,440.,587.33,659.25,739.99,880.,987.77,1174.66][k],4),A1+2.46+.2*k,.07*d**.5,1.4,(-.5,.5)[k%2])
 pad(A1-.4,8.0,[36.71,73.42],.42,260,1.6,.12); pad(A1+1.0,6.6,[146.83,220.],.13,900,2.4,.10,.9)
 ad('fx',bp(noise(int(7.6*SR)),300,2400)*env(int(7.6*SR),2,.1)[:,None],A1,.012,.6)
-for t in (A1+1.32,A1+2.52): ad('sub',boom(1.2,62,40,9,1.2)*np.array([1,1]),t,.22); 
 ad('fx',whoosh(3.2,1500),A1+.1,.10,.6); [ad('music',bell(f,5),A1+t,.030,1.4,p) for f,t,p in((880,.5,-.4),(1174.7,1.7,.5),(1318.5,2.7,-.2))]
 ad('fx',riser(1.2,120,2400),a('s2')-1.2,.20,.3); ad('sub',boom(5,88,29,6),a('s2'),.85,.25); ad('music',braam(4.2,36.71),a('s2',.02),.20,.45); ad('fx',rumble(3.5),a('s2'),.18,.2)
 ad('fx',clunk(),a('s2',1.72),.55,.9); ad('fx',laser(2.2,60),a('s2',1.75),.07,.3); [ad('fx',tick(1500,.04),a('s2',q),.3,.8) for q in(1.86,2.0)]
@@ -43,7 +73,7 @@ while t<e0:
     if i%2==1 and t>a('s5',1.5): ad('fx',hp(rng.normal(0,1,int(.05*SR)),7000)*np.exp(-T(.05)*90),t,.035+.03*u,.2,.4 if i%4==1 else -.4)
     t+=st16; i+=1
 # scan
-S6=a('s6'); ad('fx',whoosh(.9,700),S6-.4,.22,.4); ad('fx',tick(900,.2),S6+.27,.5,.9); ad('fx',laser(3.45,146.83),S6+.27,.20,.4)
+S6=a('s6'); ad('fx',whoosh(.9,700),S6-.4,.22,.4); ad('fx',tick(900,.2),S6+.27,.5,.9); [(ad('fx',laser(.64,146.83*(1+.12*k)),S6+q,.20,.4),ad('fx',clunk(),S6+q+.64,.22,.5),ad('sub',boom(.9,96,44,14,1.5),S6+q+.64,.25,.2)) for k,q in enumerate((.42,1.12,1.78,2.42))]
 for i in range(46): ad('fx',tick(1900+60*i,.03),S6+.6+i*.06,.045,.5,-.7+i*.03)
 ad('music',bell(587.33,4),S6+3.35,.07,1.); ad('music',bell(880,4),S6+3.45,.05,1.)
 # the eye
@@ -52,12 +82,12 @@ ad('sub',boom(3,70,36,5),S5+1.78,.6,.3); ad('fx',laser(2.6,73.42),S5+1.75,.26,.3
 ad('fx',riser(2.75,150,9500,110),S5+1.72,.62,.35)
 for k in range(12): u=(k/11)**.55; ad('fx',whoosh(.28,1300+90*k),S5+2.9+1.55*u-.12,.14+.02*k,.3,-.7 if k%2 else .7)
 # III. inside: the search
-S7=a('s7'); ad('sub',boom(4.5,100,30,5,2.6),S7,1.,.3); ad('music',braam(4.,48.99),S7,.30,.5); ad('fx',rumble(3),S7,.26,.2); ad('fx',whoosh(2.4,420),S7-.3,.34,.4)
+S7=a('s7'); ad('sub',boom(4.5,100,30,5,2.6),S7,1.,.3); ad('music',braam(4.,48.99),S7,.30,.5); ad('fx',rumble(3),S7,.26,.2); ad('fx',whoosh(2.4,420),S7-.3,.34,.4); ad('fx',laser(2.5,98.),S7+.30,.16,.5); ad('fx',riser(2.3,120,2600,98.),S7+.30,.20,.3)
 pad(S7,4.4,[98.,146.83,196.,233.08],.26,1700,.3,.10,.7)
-for i in range(150): ad('fx',tick(rng.uniform(1600,6200),.03),S7+.05+1.25*rng.random()**.8,rng.uniform(.02,.06),.5,rng.uniform(-.9,.9))
-kill=np.sort(S7+2.55+rng.random(130)**.75*1.75)
+for i in range(260): u=rng.random()**.7; ad('fx',tick(rng.uniform(1600,6200),.03),S7+.32+2.4*u,rng.uniform(.02,.055)*(1.2-.6*u),.4+.8*u,rng.uniform(-.95,.95))
+kill=np.sort(S7+2.95+rng.random(170)**.8*1.55)
 for i,t in enumerate(kill): q=T(.16); x=np.sin(2*np.pi*(rng.uniform(150,420)*np.exp(-q*9)+50)*q)*np.exp(-q*34)+rng.normal(0,.25,len(q))*np.exp(-q*120); ad('fx',x,t,rng.uniform(.05,.17),.35,rng.uniform(-.9,.9))
-ad('fx',riser(1.7,300,5200),S7+2.65,.24,.3)
+ad('fx',riser(1.45,300,5200),S7+2.92,.24,.3)
 [ad('music',bell(f,6),S7+4.42+d,g,1.2,p) for f,d,g,p in((293.66,0,.16,0),(587.33,.03,.12,-.3),(880.,.06,.08,.3),(1318.5,.10,.045,0))]; ad('sub',boom(3,64,36,6,1.3),S7+4.42,.5,.3); pad(S7+4.5,2.6,[73.42,146.83],.16,420,.5,.8)
 # IV. the cut
 S8=a('s8'); T0=S8+2.35; ad('sub',boom(3,60,31,5,1.4),S8,.45,.3); pad(S8,2.02,[36.71,73.42,77.78],.34,480,.7,.02,.3); ad('fx',laser(2.02,55),S8+.06,.34,.4)

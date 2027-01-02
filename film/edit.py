@@ -1,12 +1,12 @@
 import subprocess, sys, json; from grade import *; from cut import *
-import shot10,shot0
+import shot10
 FR=os.environ.get('FR',f'{S}/frames'); VOD=json.load(open('audio/vo.json')) if os.path.exists('audio/vo.json') else {k:2. for k in VO}
 # SUBTITLES. The picture is 2.39:1 inside a 16:9 frame; every spoken line that is not already
 # set as a title in the picture sits on one fixed baseline on the black band below it, never on the image.
 HOR=283; OH=1080; TOP=(OH-H)//2; BASE=1024; SUBSIZE=42
 ENDS=dict(L23=1.42)   # the rest of this line is the title
-C=[('These two are identical.','L24'),('One costs almost $26 more.','L25'),("It's late. You're scrolling. And then you find it.",'L21'),('Everyone has it. Only three left.','L22'),('And a quiet voice asks:','L23'),('Everything you buy has two prices.','L01'),('The one you are shown.','L02'),('So we built a machine to find the second one.','L04'),('Show it what you are about to buy. A screenshot, or a link.','L05'),('It identifies what it sees.','L06'),
-   ('It searches the market.','L07'),('And it would rather stay silent than be wrong.','L09'),('The same astronaut. $34.','L26'),('One scan, and you keep the difference.','L27'),('The machine costs $4.99. Once.','L16'),('Now look at everything else you buy.','L19'),('They hope you never do.','L20')]
+C=[('They pointed all of their technology at you.','L30'),('These two are identical.','L24'),('One costs almost $26 more.','L25'),("It's late. You're scrolling. And then you find it.",'L21'),('Everyone has it. Only three left.','L22'),('And a quiet voice asks:','L23'),('Everything you buy has two prices.','L01'),('The one you are shown.','L02'),('So we built a machine to find the second one.','L04'),('Show it what you are about to buy. A screenshot, or a link.','L05'),('It identifies what it sees.','L06'),
+   ('It searches the market.','L07'),('And it would rather stay silent than be wrong.','L09'),('The rest was never the product.','L37'),('When they argue, it has an answer.','L33'),('In any language.','L34'),('For once, the machine is on your side.','L38'),('A machine like this should cost a fortune.','L35'),('It costs $4.99. Once.','L36'),('Now look at everything else you buy.','L19'),('They hope you never do.','L20')]
 _f=ImageFont.truetype(f'{S}/tex/Archivo-600.ttf',SUBSIZE*2); _s={}
 def submask(txt):
     if txt not in _s:
@@ -30,7 +30,6 @@ def line(o,off,a,r):
 def frame(i,avail=None):
     T=i/FPS; s=[k for k,_ in EDIT if START[k]<=T+1e-6][-1]; t=T-START[s]; n=dict(EDIT)[s]; f=round(t*FPS)
     if s in('blk','opn'): o=np.zeros((H,W,3),'f')
-    elif s=='s0': o=shot0.shot(t)
     elif s=='s10': o=shot10.shot(t)*(ss(-.1,.35,t)*(1-ss(4.95,5.24,t)))
     else:
         last=dict(s9=233).get(s,n-1); q=min(f,last); p=f'{FR}/{s}/{q:04d}.exr'
@@ -39,9 +38,11 @@ def frame(i,avail=None):
             if not c: return deliver(np.zeros((H,W,3),'u1'),T)
             p=f'{FR}/{s}/{min(c,key=lambda x:abs(x-q)):04d}.exr'
         ex=1.; sun=(W*.52,H*.42)
-        if s=='s00': ex=1-.0*t
+        if s=='s13': ex=1-ss(7.38,7.75,t)
+        if s=='s00': ex=ss(-.05,.45,t)
+        if s=='s14': ex=ss(-.05,.5,t)*(1-ss(6.75,7.08,t))
         if s=='s1': ex=1+.9*(1-ss(0,.3,t))**2
-        if s=='s0': ex=.35+.65*ss(0,.5,t)+.9*ss(10.92,11.27,t)**2
+        if s=='s0': ex=.10+.90*ss(0,.6,t)+2.2*ss(10.86,11.27,t)**2
         if s=='s2': ex=ss(-.1,.35,t)
         if s=='s4': ex=.10+.90*ss(.0,.7,t)
         if s=='s5': ex=1+1.6*ss(4.15,4.5,t); sun=(W/2,H/2)
@@ -59,13 +60,20 @@ def frame(i,avail=None):
         if h>0: v=np.abs(yy-HOR); g=(np.exp(-(v/1.6)**2)*1.5+np.exp(-v/9)*.22+np.exp(-v/60)*.035)[...,None]*h*(1-.35*np.clip(np.abs(cxn),0,1.2))[...,None]; o=o+g*np.array([1.,.16,.20])+(np.exp(-(v/1.0)**2)*.5*h)[...,None]
     # the entrance: one line draws itself across the dark, then opens like an eye
     if s=='opn': r=1.35*ss(.02,.74,t)**1.5; o=line(o,0,ss(0,.14,t)*(1+.9*ss(.82,1.0,t)),r)
-    if s=='s00' and t<1.0:
+    if s=='s13' and t<1.0:
         q=ss(0,.95,t); gap=640*(clamp(t/.95)**2.2); y=np.abs(yy-HOR); lens=gap*(1.-.42*np.clip(np.abs(cxn),0,1.3)**2*(1-q)); o=o*np.clip((lens-y)/(1.5+gap*.10),0,1)[...,None]
         o=line(o,lens,1.9*(1-ss(.25,.95,t)),1.35)
     if START['blk']<=T<START['s4']:                       # the lights are out: this line is the whole picture
         t0=VO['L03']-.05; a=ss(t0,t0+.4,T)*(1-ss(START['s4']-.30,START['s4']-.04,T)); o=word(o,'And the one you are not.',a,size=86,fn='Archivo-disp',track=-.004,x=W/2,y=420,blur=5*(1-ss(t0,t0+.45,T)))
+    if s=='s13' and t>4.4:                                # they are all turned round, and the line has the wall to itself
+        t0=VO['L31']-START['s13']; o=o*(1-.46*ss(t0-.15,t0+.45,t)); q=ss(t0-.15,t0+.45,t); o=o*(1-.72*q*np.exp(-np.clip(np.abs((xx-960)/470),0,9)**4-np.clip(np.abs((yy-372)/190),0,9)**4))[...,None]; z=1-ss(7.38,7.70,t); a=ss(t0,t0+.4,t); b=ss(t0+1.05,t0+1.5,t)
+        o=word(o,'It is time to use',a*z,size=112,fn='Archivo-disp',track=-.006,x=W/2,y=330,blur=6*(1-a)); o=word(o,'technology right.',b*z,(.78,.70,1.),size=112,fn='Archivo-disp',track=-.006,x=W/2,y=446,blur=6*(1-b))
+    if s=='s00':                                          # what was checked by hand on the two real ones
+        z=1-ss(2.92,3.12,t)
+        for j,(tx,t0) in enumerate((('Same mold',2.04),('Same 125 by 85 mm',2.26),('Same photos',2.48))): b=ss(t0,t0+.25,t); o=word(o,tx,b*z,(.80,1.,.90),size=52,fn='Archivo-disp',track=0,anchor='l',x=1270+14*(1-b),y=430+j*68,blur=4*(1-b))
     if s=='s0' and t>8:                                   # the question. The film answers it later, in this same place
         t0=VO['L23']-START['s0']+1.50; a=ss(t0,t0+.3,t); b=ss(t0+.42,t0+.72,t); z=1-ss(10.38,10.66,t)
+        o=o*(1-.62*a*z*np.exp(-np.clip(np.abs((xx-400)/400),0,9)**4-np.clip(np.abs((yy-440)/200),0,9)**4))[...,None]
         o=word(o,'Am I being',a*z,size=132,fn='Archivo-disp',track=-.006,anchor='l',x=170,y=400,shade=.5,blur=5*(1-a)); o=word(o,'ripped off?',b*z,(1.,.36,.42),size=132,fn='Archivo-disp',track=-.006,anchor='l',x=170,y=530,shade=.5,blur=5*(1-b))
     if s=='s8' and t>4.7:
         R=(1.,.30,.36); D=(.62,.60,.70); b=ss(5.2,5.6,t); x=1310          # both prices are in the picture already: only the distance is written
@@ -76,7 +84,7 @@ def frame(i,avail=None):
         o=word(o,'The real price.',a*z,size=118,fn='Archivo-disp',track=-.006,anchor='l',x=132,y=400,blur=6*(1-a)); o=word(o,'Before you pay.',b*z,(.72,.62,1.),size=118,fn='Archivo-disp',track=-.006,anchor='l',x=132,y=518,blur=6*(1-b))
     if s=='s11':
         D=(.66,.64,.74); out=1-ss(6.5,6.8,t); a=ss(.35,.7,t)*out; b=ss(.60,.95,t)*out; e=ss(.85,1.2,t)*out      # where the number comes from
-        o=word(o,'$59.99 less $34.00',e*.9,D,size=30,fn='Archivo-500',track=0,anchor='l',x=152,y=236)
+        o=word(o,'One scan: $59.99 less $34.00',e*.9,D,size=30,fn='Archivo-500',track=0,anchor='l',x=152,y=236)
         for j,(tx,t0) in enumerate((('Unlimited scans.',4.05),('One payment.',4.45),('No subscription.',4.85))): b=ss(t0,t0+.35,t); o=word(o,tx,b*out,(.93,.91,1.),size=54,fn='Archivo-disp',track=-.002,anchor='l',x=1325,y=604+j*58,blur=5*(1-b))
     if s=='s9':
         a=ss(1.15,1.7,t); t2=VO['L13a']-START['s9']; t3=VO['L13b']-START['s9']; t4=VO['L17']-START['s9']; q=1-ss(t4-.40,t4-.05,t); b=ss(t2,t2+.4,t)*q; c=ss(t3,t3+.4,t)*q; d=ss(t4,t4+.4,t); u=ss(t4+.45,t4+.95,t)

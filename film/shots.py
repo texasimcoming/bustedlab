@@ -327,10 +327,10 @@ def s7(n):
     at=X.new('ShaderNodeAttribute'); at.attribute_name='st'; mu=X.new('ShaderNodeVectorMath'); mu.operation='MULTIPLY'; L.new(im.outputs[0],mu.inputs[0]); L.new(at.outputs['Color'],mu.inputs[1])
     p=X.new('ShaderNodeBsdfPrincipled'); p.inputs['Base Color'].default_value=(.012,.011,.018,1); p.inputs['Roughness'].default_value=.12; p.inputs['Specular IOR Level'].default_value=.10; p.inputs['Emission Strength'].default_value=1; L.new(mu.outputs[0],p.inputs['Emission Color'])
     ou=X.new('ShaderNodeOutputMaterial'); L.new(p.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE'
-    o=meshobj('cards',V.reshape(-1,3),F,m); me=o.data; uv=me.uv_layers.new(name='u'); kind=rnd.integers(1,16,N+1); kind[-1]=0
+    o=meshobj('cards',V.reshape(-1,3),F,m); me=o.data; uv=me.uv_layers.new(name='u'); kind=rnd.integers(1,25,N+1); kind[-1]=0
     uvs=np.zeros((N+1,4,2))
     for i in range(N+1):
-        cx,cy=kind[i]%4,3-kind[i]//4; uvs[i]=[(cx/4,cy/4),((cx+1)/4,cy/4),((cx+1)/4,(cy+1)/4),(cx/4,(cy+1)/4)]
+        cx,cy=kind[i]%5,4-kind[i]//5; uvs[i]=[(cx/5,cy/5),((cx+1)/5,cy/5),((cx+1)/5,(cy+1)/5),(cx/5,(cy+1)/5)]
     uv.data.foreach_set('uv',uvs.astype('f').ravel()); ca=me.color_attributes.new('st','FLOAT_COLOR','CORNER')
     ge,gs=emis('gframe',GREEN,0); hw,hh=w*1.35,h*1.35
     for nm,sz,lc in(('t',(2*hw+.04,.03,.022),(0,-.02,hh)),('b',(2*hw+.04,.03,.022),(0,-.02,-hh)),('l',(.022,.03,2*hh),(-hw,-.02,0)),('r',(.022,.03,2*hh),(hw,-.02,0))): box('gf'+nm,sz,(hero[0]+lc[0],hero[1]+lc[1]-.03,hero[2]+lc[2]),ge)
@@ -577,7 +577,7 @@ def s0(n):
     k=area('k',(-4.2,-3.2,4.5),(PX,0,-1),(1.2,4),260,(.62,.50,1)); area('r',(5.2,3.4,1.8),(PX,0,-.4),(.6,5),330,(.52,.22,1)); area('w',(-3.2,4.5,1.5),(PX,0,0),(.8,4),120,(1,.55,.30))
     TZ=.10+(.5-.4285)/SY
     def cam(t):
-        e=ss(-.4,8.6,t); g=clamp((t-9.92)/1.32)**2.7; loc=[lerp(.62,.52,e)+.02*math.sin(t*.8),lerp(-7.3,-5.35,e),lerp(.45,.02,e)+.015*math.sin(t*1.3)]; look=[lerp(.40,.28,e),0,lerp(.02,-.28,e)]
+        e=ss(-.4,8.6,t); g=clamp((t-9.92)/1.32)**2.7; loc=[lerp(.62,.52,e)+.02*math.sin(t*.8),lerp(-7.3,-5.35,e),lerp(.45,.02,e)+.015*math.sin(t*1.3)]; look=[lerp(.40,.28,e),0,lerp(-.07,-.28,e)]
         tgt=(PX-.02,-.13,TZ); loc=[lerp(l,q,g) for l,q in zip(loc,(tgt[0],-.52,tgt[2]))]; gl_=ss(0,.35,g); look=[lerp(l,q,gl_) for l,q in zip(look,tgt)]
         dist=max(.3,abs(loc[1])-.1); return dict(loc=loc,look=look,lens=lerp(40,34,e),fstop=lerp(.16,.8,ss(0,.6,g)),focus=dist,roll=-.42*ss(.05,.9,g))
     camera(cam,n)

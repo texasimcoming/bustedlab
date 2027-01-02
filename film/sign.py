@@ -1,6 +1,6 @@
 # the far numbers again, in a more open cut of the same type and at twice the sharpness: from that distance the holes in the black cut's 9s close.
 # python sign.py SHOT [i,n | f,f,f=]
-import sys,os,time,json; import shots; from shots import *; import patch; shots.figure=patch.figure
+import sys,os,time,json; import shots; from shots import *; import patch; shots.figure=patch.figure; import shots2; shots2.figure=patch.figure
 from bpy_extras.object_utils import world_to_camera_view as wc
 s=sys.argv[1]; fn,n,sm=SHOTS[s]; u=fn(n); sc=bpy.context.scene; r=sc.render; r.resolution_percentage=150 if s=='s00' else 200; W,H=3840,1608
 F=bpy.data.fonts.load(f'{S}/tex/Archivo-sign.ttf'); T=[o for o in bpy.data.objects if o.name in('p','g','p0','p1')]
