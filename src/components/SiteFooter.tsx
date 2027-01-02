@@ -6,10 +6,10 @@ const GROUPS = [
   { title: "The small print", links: [["Terms", "/terms"], ["Privacy", "/privacy"], ["DMCA", "/dmca"], ["Email us", "mailto:support@bustedlab.com"]] },
 ];
 
-export default function SiteFooter() {
+export default function SiteFooter({ line = true }: { line?: boolean }) {
   return (
-    <footer className="site-footer">
-      <p className="foot-line"><span>The real price was hiding.</span> <span>Now you can see it.</span></p>
+    <footer className="site-footer" data-bare={line ? undefined : ""}>
+      {line && <p className="foot-line"><span>The real price was hiding.</span> <span>Now you can see it.</span></p>}
       <div className="foot-groups">
         {GROUPS.map(g => (
           <div key={g.title}>

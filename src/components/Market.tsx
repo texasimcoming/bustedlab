@@ -14,8 +14,11 @@ import { clamp, ease, mix } from "@/lib/gl";
  * It is scenery. The page is complete without it, so it loads last, stops
  * when it is out of sight, holds still for anyone who asked for less motion,
  * and never appears on a device that cannot draw it or is saving data.
+ *
+ * `last` is the same hall at the other end of the page, in the dark until
+ * someone gets there. Then everything for sale lights up at once.
  */
-export default function Market() {
+export default function Market({ last: closing = false }: { last?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,7 +27,7 @@ export default function Market() {
     const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (net?.saveData) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let gone = false, seen = true, frame = 0, end = () => {};
+    let gone = false, seen = !closing, frame = 0, end = () => {};
 
     const open = async () => {
       const canvas = document.createElement("canvas");
@@ -46,11 +49,12 @@ export default function Market() {
         if (!W || !H) return;
         speed = mix(speed, hurry > 0 ? 13 : 1.1, 1 - Math.exp(-dt * 2.2)); hurry -= dt; fly += speed * dt;
         if (pulse > FAR * 1.2) { rest -= dt; if (rest <= 0) pulse = 0; } else { pulse += dt * (20 + pulse * 0.55); rest = 3.4; }
+        if (closing && !hero.hasAttribute("data-lit")) { t = Math.min(t, 0.02); pulse = -4; }
         lean = mix(lean, aimX, 1 - Math.exp(-dt * 2.4)); tilt = mix(tilt, aimY, 1 - Math.exp(-dt * 2.4));
         world.draw({
-          t: calm ? 3 : t, W, H, ratio: Math.min(small ? 1.6 : 1.3, window.devicePixelRatio || 1) * scale, F: 0.55 * H + 0.34 * W, hz: H * (small ? 0.6 : 0.78) + tilt * 10,
-          fly, wave: calm ? FAR * 1.2 : 16 * t + 16 * t * t, pulse: calm ? -40 : pulse, kill: -10, quiet: 0,
-          dawn: 0.9 * ease(0, 2, calm ? 2 : t), pool: [0, 9, 0], tint: COLOUR.violet, ex: 0.92, fringe: 0.0012, zoom: 1, shake: [0, 0], pan: lean * 0.035, glass: [], beams: [],
+          t: calm ? 3 : t, W, H, ratio: Math.min(small ? 1.6 : 1.3, window.devicePixelRatio || 1) * scale, F: 0.55 * H + 0.34 * W, hz: H * (closing ? 0.72 : small ? 0.6 : 0.78) + tilt * 10,
+          fly, wave: calm ? FAR * 1.2 : closing ? (t < 0.03 ? -10 : 9 * t + 26 * t * t) : 16 * t + 16 * t * t, pulse: calm ? -40 : pulse, kill: -10, quiet: 0,
+          dawn: closing ? 0.25 + 0.75 * ease(0, 1.6, calm ? 2 : t) : 0.9 * ease(0, 2, calm ? 2 : t), pool: [0, 9, 0], tint: COLOUR.violet, ex: closing ? 1.15 : 0.92, fringe: 0.0012, zoom: 1, shake: [0, 0], pan: lean * 0.035, glass: [], beams: [],
         });
         el.setAttribute("data-on", "");
       };
@@ -73,9 +77,13 @@ export default function Market() {
     // After the page itself: the headline and the button never wait for it.
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 400));
     const start = () => idle(() => { if (!gone) open().catch(() => el.replaceChildren()); });
-    if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
-    return () => { gone = true; cancelAnimationFrame(frame); window.removeEventListener("load", start); end(); el.removeAttribute("data-on"); };
-  }, []);
+    let near: IntersectionObserver | undefined;
+    if (closing) {
+      near = new IntersectionObserver(([x]) => { if (x.isIntersecting) { near?.disconnect(); seen = true; start(); } }, { rootMargin: "700px 0px" });
+      near.observe(hero);
+    } else if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
+    return () => { gone = true; near?.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("load", start); end(); el.removeAttribute("data-on"); };
+  }, [closing]);
 
   return <div className="market" ref={box} aria-hidden="true" />;
 }

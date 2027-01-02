@@ -26,6 +26,7 @@ import { loadLemonJs, openLemonOverlay } from "@/lib/lemon-overlay";
 import StickyBar from "@/components/StickyBar";
 import Market from "@/components/Market";
 import HeroScan from "@/components/HeroScan";
+import Ending from "@/components/Ending";
 import HowItWorks from "@/components/HowItWorks";
 import IntroFilm from "@/components/IntroFilm";
 import PriceTower from "@/components/PriceTower";
@@ -1069,7 +1070,8 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <SiteFooter />
+      <Ending />
+      <SiteFooter line={false} />
     </main>
   );
 }
