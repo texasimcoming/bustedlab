@@ -447,7 +447,7 @@ img[src^="data:image/gif"][width="1"][height="1"] { display: inline; }
 .nav-text,.nav-menu{min-height:44px;font:600 14.5px/1 var(--font-sans),sans-serif;color:var(--text);background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
 .nav-menu{padding:0 16px;border:1.5px solid var(--border-mid);border-radius:12px}
 .nav-scan{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-size:14.5px;text-decoration:none;white-space:nowrap}
-@media (max-width:1099px){ .site-nav[data-away],body:has(.tower[data-on]) .site-nav{transform:translateY(-101%)} }
+@media (max-width:1099px){ .site-nav[data-away],body:has(:is(.tower,.works)[data-on]) .site-nav{transform:translateY(-101%)} }
 @media (max-width:479px){ .nav-right{gap:12px} .site-nav{gap:10px} .site-nav:has(.nav-scan) .nav-right{gap:8px} .site-nav:has(.nav-scan) :is(.nav-scan,.nav-menu){padding:0 12px;font-size:14px} }
 @media (max-width:387px){ .site-nav:has(.nav-scan) .brand-wordmark{display:none} }
 @media (min-width:641px){ .nav-count{display:inline-flex} }
@@ -567,6 +567,48 @@ html:has(.menu[open]){overflow:hidden}
 /* ═══ THE PRICE TOWER ═══
    PriceTower.tsx. The section is taller than the screen; the stage stays put
    while it passes, and the scroll is the machine's lever. */
+.works{position:relative;height:520vh;margin:72px 0 0;background:#050409;scroll-margin-top:0}
+.works-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.works canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s ease}
+.works[data-live] canvas{opacity:1}
+.works-stage::before,.works-stage::after{content:'';position:absolute;z-index:1;left:0;right:0;pointer-events:none}
+.works-stage::before{top:0;height:90px;background:linear-gradient(#050409,transparent)}
+.works-stage::after{bottom:0;height:48%;background:linear-gradient(transparent,rgba(5,4,9,0.9) 42%,#050409)}
+.works-tag{position:absolute;z-index:2;left:0;top:0;opacity:0;white-space:nowrap;font-size:13px;font-weight:650;color:#ff8b95;text-shadow:0 1px 8px #050409,0 0 3px #050409;will-change:transform,opacity}
+.works-tag[data-same]{color:#3df0b0}
+.works-words{position:absolute;z-index:3;left:20px;right:20px;bottom:calc(var(--bar-space) + 22px)}
+.works-words h2{font-size:15px;font-weight:600;color:var(--text-2);margin-bottom:10px}
+.works-words ol{display:grid;list-style:none;margin:0;padding:0}
+.works-words li{grid-area:1/1;align-self:end;opacity:0;transform:translateY(12px);transition:opacity 0.35s ease,transform 0.6s var(--ease-lock)}
+.works-words li[data-now]{opacity:1;transform:none}
+.works-words h3{font-family:var(--font-display),sans-serif;font-weight:900;letter-spacing:-0.008em;font-size:clamp(36px,10.6vw,64px);line-height:0.96;color:var(--text);text-wrap:balance}
+.works-words li p{margin-top:12px;font-size:16.5px;line-height:1.45;color:var(--text-2);text-wrap:balance}
+.works-bar{display:flex;gap:6px;margin-top:20px}
+.works-bar i{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,0.14);transition:background 0.4s ease}
+.works-bar i[data-past]{background:#fff}
+.works-note{margin-top:12px;font-size:12.5px;color:var(--text-3)}
+.works[data-plain]{height:auto;margin-bottom:0}
+.works[data-plain] .works-stage{position:relative;height:auto}
+.works[data-plain] :is(canvas,.works-bar,.works-note),.works[data-plain] .works-stage::before,.works[data-plain] .works-stage::after{display:none}
+.works[data-plain] .works-words{position:relative;left:auto;right:auto;bottom:auto;padding:0 var(--gutter,20px)}
+.works[data-plain] .works-words li{grid-area:auto;opacity:1;transform:none;padding:22px 0;border-bottom:1px solid var(--border)}
+.works+.tower{margin-top:0}
+@media (min-width:900px){
+  .works-stage::after{top:0;bottom:0;right:auto;width:56%;height:auto;background:linear-gradient(90deg,rgba(5,4,9,0.92) 30%,transparent)}
+  .works-words{left:var(--gutter);right:auto;width:clamp(330px,31vw,560px);bottom:auto;top:50%;transform:translateY(-50%)}
+  .works[data-plain] .works-words{width:auto;transform:none;top:auto}
+  .works-words h3{font-size:clamp(46px,4.7vw,92px)}
+  .works-words li{align-self:start}
+  .works-words li p{font-size:clamp(17px,1.35vw,23px);margin-top:16px}
+  .works-words h2{font-size:17px;margin-bottom:16px}
+  .works-bar{margin-top:32px;max-width:300px}
+  .works-tag{font-size:15px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .works-words{left:var(--gutter);right:auto;width:44%;bottom:auto;top:calc(50% - var(--bar-space)/2);transform:translateY(-50%)}
+  .works-stage::after{top:0;bottom:0;right:auto;width:60%;height:auto;background:linear-gradient(90deg,rgba(5,4,9,0.92) 30%,transparent)}
+  .works-words h3{font-size:30px}.works-words li p{font-size:14px;margin-top:8px}.works-bar{margin-top:14px}.works-note{display:none}
+}
 .tower{position:relative;height:300vh;margin:0 0 72px;background:#050409}
 .tower-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .tower-picture{position:absolute;left:0;right:0;bottom:var(--bar-space);aspect-ratio:540/724;-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 16%,#000 86%,transparent)}
@@ -722,7 +764,7 @@ html:has(.menu[open]){overflow:hidden}
 body:has(.film[data-state="playing"]) .toast{visibility:hidden}
 /* In the tower the title is at the top of a phone, so the toast goes to the
    bottom, above the bar. */
-@media (max-width: 640px){ .toast{transition:translate 0.45s var(--ease-lock)} body:has(.tower[data-on]) .toast{translate:0 calc(100svh - var(--bar-space) - 156px - env(safe-area-inset-top, 0px))} }
+@media (max-width: 640px){ .toast{transition:translate 0.45s var(--ease-lock)} body:has(.works[data-on]) .toast{translate:0 -56px} body:has(.tower[data-on]) .toast{translate:0 calc(100svh - var(--bar-space) - 156px - env(safe-area-inset-top, 0px))} }
 
 .site-footer{position:relative;z-index:2;padding:56px var(--gutter) 60px;border-top:1px solid var(--border)}
 .foot-line{font:900 clamp(28px,8.7vw,46px)/1 var(--font-display),sans-serif}
@@ -1112,7 +1154,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
   .tower-beat[data-n="2"]{top:50%}
   .tower-note{font-size:12.5px;margin-top:10px}
 }
-@media (orientation:landscape) and (max-height:500px){ body:has(.tower[data-on]) .toast{visibility:hidden} }
+@media (orientation:landscape) and (max-height:500px){ body:has(:is(.tower,.works)[data-on]) .toast{visibility:hidden} }
 
 
 /* ═══ THE RESULT ═══

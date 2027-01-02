@@ -373,14 +373,14 @@ export default function ResultsPage({
         {/* No product was shown on a no-match card, so there is nothing to
             call the wrong product. */}
         {!isUnresolved && (
-        <p style={{ textAlign: "center", margin: "-4px 0 12px", fontSize: "12px", lineHeight: "1.5", position: "relative", zIndex: 1 }}>
+        <p style={{ textAlign: "center", margin: "2px 0 8px", fontSize: "12px", lineHeight: "1.5", position: "relative", zIndex: 1 }}>
           {reported ? (
             <span style={{ color: "var(--text-2)" }} role="status">Thanks, noted.</span>
           ) : (
             <button
               type="button"
               onClick={reportWrongProduct}
-              style={{ background: "none", border: "none", padding: "10px 6px", margin: "-6px 0", cursor: "pointer", fontSize: "12px", color: "var(--text-2)", textDecoration: "underline", fontFamily: "var(--font-sans), sans-serif" }}
+              style={{ background: "none", border: "none", padding: "10px 6px", cursor: "pointer", fontSize: "12px", color: "var(--text-2)", textDecoration: "underline", fontFamily: "var(--font-sans), sans-serif" }}
             >
               Wrong product? Tell us
             </button>

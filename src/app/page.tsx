@@ -26,6 +26,7 @@ import { loadLemonJs, openLemonOverlay } from "@/lib/lemon-overlay";
 import StickyBar from "@/components/StickyBar";
 import Market from "@/components/Market";
 import HeroScan from "@/components/HeroScan";
+import HowItWorks from "@/components/HowItWorks";
 import IntroFilm from "@/components/IntroFilm";
 import PriceTower from "@/components/PriceTower";
 import SiteNav from "@/components/SiteNav";
@@ -950,19 +951,15 @@ export default function Home() {
       {/* ═══ THE FILM ═══ */}
       <IntroFilm onScan={startScan} />
 
-      {/* ═══ HOW IT WORKS ═══
-          The hero already says what to do. This says what comes back, with the
-          thing itself where the noun would be. */}
-      <section className="band reveal" id="how">
-        <h2 className="h-big">How it works</h2>
+      {/* ═══ HOW IT WORKS ═══ */}
+      <HowItWorks />
+
+      {/* ═══ THE TOWER ═══ */}
+      <PriceTower />
+
+      {/* ═══ WHERE ELSE IT WORKS ═══ */}
+      <section className="band reveal">
         <dl className="how">
-          <div>
-            <dt>A price in your screenshot? <span className="how-want">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/film/chip-want.webp" alt="" width={132} height={88} loading="lazy" decoding="async" />
-            </span></dt>
-            <dd>We tell you if it is fair, overpriced or busted.</dd>
-          </div>
           <div>
             <dt>In a shop? <span className="how-tag tnum" aria-hidden="true">$59.99</span></dt>
             <dd>Point the camera at it, then type what they ask.</dd>
@@ -977,9 +974,6 @@ export default function Home() {
           </div>
         </dl>
       </section>
-
-      {/* ═══ THE TOWER ═══ */}
-      <PriceTower />
 
       {/* ═══ STATS ═══ */}
       <section className="band reveal">

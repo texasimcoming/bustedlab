@@ -16,7 +16,7 @@ import { FILM, clock } from "@/content/film";
  */
 const PLACES = [
   { id: "film", href: "/#film", label: "The film", note: `${clock(FILM.seconds)}, with sound` },
-  { id: "how", href: "/#how", label: "How it works", note: "What you get back" },
+  { id: "how", href: "/#how", label: "How it works", note: "Watch a scan happen" },
   { id: "rules", href: "/#rules", label: "The rules", note: "What counts as busted" },
   { id: "index", href: "/the-index", label: "The Index", note: "Worst of the last 30 days" },
   { id: "price", href: "/#price", label: "Unlimited", note: "$4.99, once" },

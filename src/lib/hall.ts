@@ -332,6 +332,9 @@ export async function openHall(canvas: HTMLCanvasElement, calm: boolean): Promis
       if (view.stage !== stageWas) { if (view.stage === 1) pulse = 0; if (view.stage === 2 && wave < 0) wave = 0; stageWas = view.stage; }
       const ending = !!view.winner || view.stage >= 4 || view.lost;
       if (ending && kill < 0) kill = 0;
+      // The landing page's scan can be wound back with a thumb. A real one never is.
+      if (!ending) kill = -10;
+      if (view.stage === 0) wave = -10;
       const want = calm ? 0 : ending ? 0.5 : view.stage === 1 ? 15 : view.stage === 3 ? 9 : view.stage === 2 ? 3.2 : 1.6;
       speed = mix(speed, want, 1 - Math.exp(-dt * 1.3)); fly += speed * dt;
       if (wave >= 0) wave += dt * (26 + wave * 0.9); else if (view.stage >= 1) wave = Math.min(-0.01, wave);
