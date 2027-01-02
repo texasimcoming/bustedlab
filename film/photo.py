@@ -63,5 +63,4 @@ P_='../site/public/film/hero'
 for n,I in(('a',pa),('b',pb)):
     R=(np.dstack([np.clip(I,0,1),f])*255).round().astype('u1')
     for w in(560,840,1200): cv2.imwrite(f'{P_}-{n}-{w}.webp',cv2.resize(R,(round(w*CW/W),round(w*CH/W)),interpolation=cv2.INTER_AREA) if w<W else R,[cv2.IMWRITE_WEBP_QUALITY,86])
-cv2.imwrite('../site/public/film/chip-want.webp',cv2.resize((np.clip(a,0,1)*255).astype('u1')[395:675,290:710],(264,176),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,86])
 v=lambda I:((I*f[...,None]+np.array([60,20,34])/255*(1-f[...,None]))*255).clip(0,255).astype('u1'); cv2.imwrite('test/ph.png',np.hstack([v(pa),v(pb)]))

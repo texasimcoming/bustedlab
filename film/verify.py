@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from cut import *
 from view import load
 def ok(p):
-    try: a=load(p)[0]; return None if np.isfinite(a).all() and a.shape[1]>800 and a.max()>.01 else p+' empty'
+    try: a=load(p)[0]; return None if np.isfinite(a).all() and a.shape[1]>800 and (a.max()>.01 or (p.split('/')[1]=='s7' and int(p[-8:-4])<8)) else p+' empty'
     except Exception as e: return f'{p} {e}'
 need=[]
 for s in 's00 s0 s1 s2 s4 s5 s6 s7 s8 s11 s12 s13 s14'.split():

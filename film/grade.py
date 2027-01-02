@@ -30,6 +30,13 @@ def visor(r,p):
     cx,cy,R=v; q=f'{S}/frames_v/{s}/{int(i):04d}.exr'; c=load(q)[0]; x0,y0=map(int,open(q+'.txt').read().split()); h,w=c.shape[:2]
     yy_,xx_=np.mgrid[y0:y0+h,x0:x0+w].astype('f'); f=np.clip(np.minimum(np.minimum(xx_-(cx-2.95*R),cx-.2*R-xx_),np.minimum(yy_-(cy-1.3*R),cy+1.4*R-yy_)),0,1)[...,None]
     o=r.copy(); a=o[y0:y0+h,x0:x0+w]; o[y0:y0+h,x0:x0+w]=a+(np.minimum(a,c[:a.shape[0]])-a)*f[:a.shape[0]]; return o
+def noslit(r,m,p):
+    """The strip slit.py rendered again, laid in with soft sides."""
+    i=p.replace('.exr','').split('/')[-1]; q=f'{S}/frames_v/s8slit/{i}.exr'
+    if not i.isdigit() or not os.path.exists(q+'.txt'): return r,m
+    c,d=load(q); c=np.clip(c,0,60); x0,y0=map(int,open(q+'.txt').read().split()); h,w=c.shape[:2]; x=np.arange(w)+.5; y=np.arange(h)+.5
+    f=np.clip(np.minimum(x,w-x)/44,0,1)[None]*(np.clip((h-y)/14,0,1) if y0+h<H else np.ones(h))[:,None]*(np.clip(y/14,0,1) if y0>0 else np.ones(h))[:,None]
+    o=r.copy(); a=o[y0:y0+h,x0:x0+w]; o[y0:y0+h,x0:x0+w]=a+(c-a)*f[...,None]; n=m.copy(); b=n[y0:y0+h,x0:x0+w]; n[y0:y0+h,x0:x0+w]=b+(d-b)*f; return o,n
 def sign(r,lost,p):
     """Lays in the far numbers as sign.py rendered them: an open cut, twice the size of the frame, brought down to white before it is made small."""
     s,i=p.replace('.exr','').split('/')[-2:]
@@ -66,7 +73,7 @@ def lettering(r):
     return out,lost
 TEXT_WHITE=1.7
 def look(p,shot,t,fi,sun=(W*.52,H*.42),ex=1.):
-    L=LOOK[shot]; r,m=load(p); r=np.clip(r,0,60); r=visor(r,p) if 0 else r; r,lost=lettering(r) if shot in LETTERS else (r,None)
+    L=LOOK[shot]; r,m=load(p); r=np.clip(r,0,60); r,m=noslit(r,m,p) if shot=='s8' else (r,m); r,lost=lettering(r) if shot in LETTERS else (r,None)
     if r.shape[1]!=W: r=np.exp(cv2.resize(np.log(r+1e-3),(W,H),interpolation=cv2.INTER_LANCZOS4))-1e-3; m=cv2.resize(m,(W,H)); r=np.clip(r+.35*(r-cv2.GaussianBlur(r,(0,0),1.1))*(r<3),0,60)
     if shot in LETTERS: r,lost=sign(r,lost,p)
     h=L.get('haze',0)
