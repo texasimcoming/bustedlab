@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
+import CheckYours from "@/components/CheckYours";
 import SiteFooter from "@/components/SiteFooter";
 import { unstable_cache } from "next/cache";
 import { getProductAggregate, getRecentRecords, type ScanRecord } from "@/lib/redis";
@@ -151,23 +152,7 @@ export default async function ScanPage({ params }: Props) {
 
         {/* The next step for someone who arrived on a shared card: their own
             scan, straight under the card they came for. */}
-        <div className="offer-card" style={{ marginTop: "20px", padding: "32px 20px 20px", borderRadius: "20px", position: "relative", zIndex: 1 }}>
-          <h2 className="balance" style={{
-            fontFamily: "var(--font-display), sans-serif", fontSize: "32px", fontWeight: "900", lineHeight: "1",
-            marginBottom: "12px", color: "var(--text)",
-          }}>
-            Check the one you were about to buy
-          </h2>
-          <p style={{ color: "var(--text-2)", fontSize: "15px", lineHeight: "1.5", marginBottom: "22px" }}>
-            Drop a link or a screenshot. Two free scans a day, no account.
-          </p>
-          <Link href="/" className="btn-primary" style={{
-            display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: "54px",
-            padding: "15px 30px", borderRadius: "16px", fontSize: "16px", textDecoration: "none",
-          }}>
-            Check yours
-          </Link>
-        </div>
+        <CheckYours />
 
         {record.retailOriginal && (
           <p style={{ fontSize: "13px", color: "var(--text-3)", textAlign: "center", marginTop: "14px", lineHeight: 1.5 }}>

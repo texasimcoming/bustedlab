@@ -727,6 +727,10 @@ html:has(.menu[open]){overflow:hidden}
 
 /* The same offer where there is no room for the picture: under a result, on a
    shared scan, at the foot of The Index. */
+.yours{margin-top:36px;padding-top:34px;border-top:1px solid var(--border-mid)}
+.yours h2{font:900 clamp(34px,9.6vw,46px)/0.98 var(--font-display),sans-serif;letter-spacing:-0.008em;text-wrap:balance;margin-bottom:20px}
+.yours-go{width:100%;min-height:60px;border-radius:16px;font-size:16.5px}
+.yours p{margin-top:12px;font-size:13px;color:var(--text-3)}
 .offer-card{text-wrap:balance}
 .offer-card{position:relative;overflow:hidden;border-radius:28px;padding:56px 22px 40px;text-align:center;background:var(--bg-card);}
 
@@ -1177,6 +1181,7 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
 .res-rest>:is(.offers,.twins,.record-link,.ev){margin-bottom:0}
 .res-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border-radius:14px;font:700 16px/1 var(--font-sans),sans-serif;text-decoration:none}
 .res-rest>.after-scan{margin-top:44px}
+.res-rest>.yours{margin:40px 0}
 @media (max-width:479px){ .nav-result .sound-word{display:none} .nav-result{gap:14px} }
 @media (max-width:359px){ .site-nav:has(.nav-result) .brand-wordmark{display:none} .res-actions .btn-ghost{padding-left:12px!important;padding-right:12px!important} }
 @media (min-width:1000px){

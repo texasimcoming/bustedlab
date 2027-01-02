@@ -334,7 +334,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
 
       <div className="ls-read">
         <div role="status" aria-live="polite" className="ls-now">
-          <h2 key={view.title}>{view.title}</h2>
+          <h2 key={view.title}>{view === START && !preview ? "Reading the page" : view.title}</h2>
           <p key={view.detail}>{view.detail}</p>
         </div>
 

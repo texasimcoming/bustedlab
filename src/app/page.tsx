@@ -28,6 +28,7 @@ import Market from "@/components/Market";
 import HeroScan from "@/components/HeroScan";
 import Ending from "@/components/Ending";
 import HowItWorks from "@/components/HowItWorks";
+import { takeHandoff } from "@/lib/handoff";
 import IntroFilm from "@/components/IntroFilm";
 import PriceTower from "@/components/PriceTower";
 import SiteNav from "@/components/SiteNav";
@@ -519,7 +520,7 @@ export default function Home() {
     void runScan("image", shot);
   };
 
-  const runScan = async (type: "image" | "url", shot?: Shot) => {
+  const runScan = async (type: "image" | "url", shot?: Shot, link = urlInput) => {
     const photo = shot?.file ?? uploadedFile;
     if (!userStatus.isPaid && userStatus.remaining <= 0) { openPaywall("wall"); return; }
     if (type === "image" && !photo) return;
@@ -552,7 +553,7 @@ export default function Home() {
         res = await fetchLive("/api/scan", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: urlInput, intent: userIntent }),
+          body: JSON.stringify({ url: link, intent: userIntent }),
           signal: controller.signal,
         }, onLive);
       } else {
@@ -712,6 +713,17 @@ export default function Home() {
       setAuthMessage("Could not send a link. Try again.");
     }
   };
+
+  // Something they started on a shared verdict's page (src/lib/handoff.ts).
+  const arrive = useRef<() => void>(() => {});
+  useEffect(() => {
+    arrive.current = () => {
+      const thing = takeHandoff();
+      if (thing?.file) handleFile(thing.file);
+      if (thing?.url) { setUrlInput(thing.url); track("url_entered"); void runScan("url", undefined, thing.url); }
+    };
+  });
+  useEffect(() => { const id = requestAnimationFrame(() => arrive.current()); return () => cancelAnimationFrame(id); }, []);
 
   const handleReset = () => { setState("landing"); setPreview(null); setResult(null); setUploadedFile(null); setUrlInput(""); setAsked(""); setScanNotice(null); };
 
