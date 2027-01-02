@@ -22,12 +22,22 @@ def page(t):
     if t<TA: return pg[0][1]
     if t<WA: return pg[a[min(len(a)-1,int((t-TA)/(WA-.10-TA)*len(a)))]][1]
     if t<SA: return wait(ix('await')[0],(t-WA)/(SA-WA))
-    if t<SA+.16: k=ss(SA,SA+.16,t); return pg[ix('await')[0]][1]*(1-k)+pg[ix('asaid')[0]][1]*k
+    if t<SA+MV: return move(pg[ix('await')[0]][1],pg[ix('asaid')[0]][1],t-SA)
     if t<TB: return pg[ix('asaid')[0]][1]
     if t<WB: return pg[b[min(len(b)-1,int((t-TB)/(WB-.08-TB)*len(b)))]][1]
     if t<SB: return wait(ix('bwait')[0],(t-WB)/(SB-WB))
-    if t<SB+.16: k=ss(SB,SB+.16,t); return pg[ix('bwait')[0]][1]*(1-k)+pg[ix('bsaid')[0]][1]*k
+    if t<SB+MV: return move(pg[ix('bwait')[0]][1],pg[ix('bsaid')[0]][1],t-SB)
     return pg[ix('bsaid')[0]][1]
+MV=.42
+def parts(im):         # where the question and the box you type in stand on this page
+    dk=np.where((im[200:2940,70:1490].min((1,2))<.5))[0]+200; return dk[0]-8,dk[-1]+12
+def move(a,b,t):       # the answer arrives the way the page does it: what stays slides to its new place, what was there leaves first, nothing is ever double
+    (ha,ia),(hb,ib)=parts(a),parts(b); HH,IH=330,262; e=1-(1-clamp(t/.34))**3; o=b.copy(); o[190:2960]=1.; out=1-ss(0,.10,t); inn=ss(.14,.36,t); dy=int(round(34*(1-(1-(1-clamp((t-.14)/.28))**3))))
+    mix=lambda y0,y1,src,sy,k: o.__setitem__(slice(y0,y1),o[y0:y1]*(1-k)+src[sy:sy+y1-y0]*k)
+    sh=int(round((hb-ha)*e))
+    if out>0: y0,y1=ha+HH,ia-IH; mix(y0+sh,y1+sh,a,y0,out)
+    if inn>0: y0,y1=hb+HH,ib-IH; q=o[y0+dy:y1]; o[y0+dy:y1]=q*(1-inn)+b[y0:y1-dy]*inn
+    y=ha+sh; o[y:y+HH]=b[hb:hb+HH]; y=int(round(ia-IH+(ib-ia)*e)); k=ss(.10,.26,t); o[y:y+IH]=a[ia-IH:ia]*(1-k)+b[ib-IH:ib]*k; return o
 def bar(im,u,i):       # the thinking line runs across while it works
     k='bar%d'%i
     if k not in _d:
@@ -38,7 +48,7 @@ def plane(t):
     e=ss(-1.2,7.2,t); q=1-(1-clamp((t+.6)/3.2))**3; yaw=math.radians(13*(1-q)-5*e+.9*math.sin(t*.55)); pit=math.radians(-2.5*(1-q)+.5*math.sin(t*.8+1)); s=1.56+.17*e; rol=math.radians(2.0*(1-q)+1.6+.3*math.sin(t*.7)); F=2600
     Rx=lambda a:np.array([[1,0,0],[0,math.cos(a),-math.sin(a)],[0,math.sin(a),math.cos(a)]]); Ry=lambda a:np.array([[math.cos(a),0,math.sin(a)],[0,1,0],[-math.sin(a),0,math.cos(a)]]); Rz=lambda a:np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]]); R=Rz(rol)@Ry(yaw)@Rx(pit)
     c=np.float32([[0,0],[1560,0],[1560,1560],[0,1560]]); o=[]
-    for x,y in c: v=R@np.array([(x-500),(y-(470+38*ss(.9,1.8,t)+34*ss(SB-.3,SB+.5,t))),0.]); k=F/(F+v[2]); o.append([905+4*math.sin(t*.9)+v[0]*k*s,H*.50+4*math.sin(t*1.2+.6)+v[1]*k*s])
+    for x,y in c: v=R@np.array([(x-500),(y-(470+38*ss(.9,1.8,t)+64*ss(1.75,2.65,t)-70*ss(WB-.02,SB+.5,t))),0.]); k=F/(F+v[2]); o.append([905+4*math.sin(t*.9)+v[0]*k*s,H*.50+4*math.sin(t*1.2+.6)+v[1]*k*s])
     return cv2.getPerspectiveTransform(c,np.float32(o)).astype('f8')
 G=lambda x,s:cv2.resize(cv2.GaussianBlur(cv2.resize(x.astype('f4'),(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),s/4),(W,H))
 def shot(t):

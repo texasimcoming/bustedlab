@@ -10,16 +10,16 @@
  */
 export const FILM = {
   title: "The BustedLab introduction",
-  seconds: 97,
+  seconds: 101,
   width: 1920,
   height: 804,
-  large: "/film/intro-v5-1080.mp4",
-  small: "/film/intro-v5-720.mp4",
-  captions: "/film/intro-v5.en.vtt",
-  cover: { base: "/film/intro-v5-cover", sizes: [640, 1080, 1920] },
+  large: "/film/intro-v6-1080.mp4",
+  small: "/film/intro-v6-720.mp4",
+  captions: "/film/intro-v6.en.vtt",
+  cover: { base: "/film/intro-v6-cover", sizes: [640, 1080, 1920] },
 } as const;
 
-/** 97 becomes "1:37". */
+/** 101 becomes "1:41". */
 export function clock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

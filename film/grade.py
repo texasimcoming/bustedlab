@@ -18,8 +18,8 @@ def tone(x):
     a,b,c,d,e=2.51,.03,2.43,.59,.14; f=lambda v:np.clip((v*(a*v+b))/(v*(c*v+d)+e),0,1)
     per=f(x*.72); m=x.max(-1,keepdims=True)+1e-6; hue=x/m*f(m*.72); wh=np.clip((m-1.2)/9,0,.75)     # keep hue, let only the hottest core go white
     return (.45*per+.55*hue)*(1-wh)+wh
-LETTERS=('s00','s2','s8','s11')
-LOOK=dict(s3=dict(ex=1.0,bloom=.10,streak=.05,haze=.008),s13=dict(ex=1.05,bloom=.09,streak=.035,haze=.010),s14=dict(ex=1.05,bloom=.10,streak=.05,haze=.016),s00=dict(ex=1.05,bloom=.10,streak=.03),s1=dict(ex=1.05,bloom=.10,streak=.05),s2=dict(ex=1.15,bloom=.12,streak=.10,haze=.018,ray=.0),s4=dict(ex=.80,bloom=.10,streak=.06),s5=dict(ex=.95,bloom=.13,streak=.07,ray=.16),
+LETTERS=('s00','s2')
+LOOK=dict(s3=dict(ex=1.0,bloom=.10,streak=.05,haze=.008),sH=dict(ex=1.05,bloom=.09,streak=.03,haze=.012),s13=dict(ex=1.05,bloom=.09,streak=.035,haze=.010),s14=dict(ex=1.05,bloom=.10,streak=.05,haze=.016),s00=dict(ex=1.05,bloom=.10,streak=.03),s1=dict(ex=1.05,bloom=.10,streak=.05),s2=dict(ex=1.15,bloom=.12,streak=.10,haze=.018,ray=.0),s4=dict(ex=.80,bloom=.10,streak=.06),s5=dict(ex=.95,bloom=.13,streak=.07,ray=.16),
  s6=dict(ex=.85,bloom=.12,streak=.07),s7=dict(ex=.92,bloom=.09,streak=.03,haze=-1),s8=dict(ex=1.05,bloom=.14,streak=.12,haze=.018,ray=.0),s10=dict(ex=1.35,bloom=.06,streak=.03),s0=dict(ex=1.0,bloom=.11,streak=.02,haze=.0),s12=dict(ex=1.05,bloom=.12,streak=.09,haze=.014),s11=dict(ex=1.05,bloom=.12,streak=.0,haze=.018),s9=dict(ex=.95,bloom=.20,streak=.16))
 rng=np.random.default_rng(1); GR=[cv2.GaussianBlur(rng.normal(0,1,(H+64,W+64)).astype('f'),(0,0),.75)*1.9 for _ in range(7)]
 VISOR=json.load(open(f'{S}/visor.json')) if os.path.exists(f'{S}/visor.json') else {}
@@ -73,7 +73,7 @@ def lettering(r):
     return out,lost
 TEXT_WHITE=1.7
 def look(p,shot,t,fi,sun=(W*.52,H*.42),ex=1.):
-    L=LOOK[shot]; r,m=load(p); r=np.clip(r,0,60); r,m=noslit(r,m,p) if shot=='s8' else (r,m); r,lost=lettering(r) if shot in LETTERS else (r,None)
+    L=LOOK[shot]; r,m=load(p); r=np.clip(r,0,60); r,lost=lettering(r) if shot in LETTERS else (r,None)
     if r.shape[1]!=W: r=np.exp(cv2.resize(np.log(r+1e-3),(W,H),interpolation=cv2.INTER_LANCZOS4))-1e-3; m=cv2.resize(m,(W,H)); r=np.clip(r+.35*(r-cv2.GaussianBlur(r,(0,0),1.1))*(r<3),0,60)
     if shot in LETTERS: r,lost=sign(r,lost,p)
     h=L.get('haze',0)
@@ -87,7 +87,8 @@ def look(p,shot,t,fi,sun=(W*.52,H*.42),ex=1.):
         e=np.minimum(cv2.resize(np.clip(lost,0,14),(W,H),interpolation=cv2.INTER_AREA if lost.shape[1]>W else cv2.INTER_LINEAR)*L['ex']*ex,9); b=b+e*.5; glow=glow+G(e,22,4)*.26+G(e,60,8)*.20+G(e,150,16)*.10
     r=r+glow*L['bloom']*2.6
     if L['streak']:
-        q=cv2.resize(np.clip(b-2.0,0,7),(W//4,H//4),interpolation=cv2.INTER_AREA); q=cv2.GaussianBlur(q,(0,0),sigmaX=62,sigmaY=.7); q=cv2.resize(q,(W,H)); r=r+q*L['streak']*3.2*np.array([.85,.75,1.15])
+        q=np.clip(b-2.0,0,7); q=np.clip(q-1.7*cv2.blur(q,(1,27)),0,7) if shot=='s8' else q          # the beam draws a line across the lens; the lit price would draw a slab
+        q=cv2.resize(q,(W//4,H//4),interpolation=cv2.INTER_AREA); q=cv2.GaussianBlur(q,(0,0),sigmaX=62,sigmaY=.7); q=cv2.resize(q,(W,H)); r=r+q*L['streak']*3.2*np.array([.85,.75,1.15])
     if L.get('ray'):
         q=np.repeat(np.clip(b,0,5).min(-1,keepdims=True),3,-1); r=r+rays(q,*sun)*L['ray']*(np.array([1,.2,.16]) if shot=='s5' else np.array([.8,.72,1.]))
     hal=G(np.clip(r-1.1,0,3),9,2); r=r+hal*np.array([.10,.018,.01])

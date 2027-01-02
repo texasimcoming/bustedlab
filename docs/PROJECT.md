@@ -17,6 +17,7 @@ Google Lens already identifies products for free. The differentiator is the verd
 - The business must fund itself. Payouts go back into API credit until the balance reaches $50; after that, the owner decides.
 - Anthropic is prepaid, so spend cannot exceed the loaded balance.
 - Price: $4.99 one-time via Lemon Squeezy, about $4.24 net.
+  - It is low on purpose (owner, January 2027): a fake price only works on people who cannot check it, so checking has to be within everyone's reach. Wherever the price is shown, that reason stands beside it, so it reads as the plan and never as need, a discount or a trick. The owner's line for it opens the film and is said again beside the price: "It is time to use technology right." The film says it, and so do the offer section, the payment sheet and the first question under the offer.
 - Vercel Hobby is non-commercial by Vercel's terms. Upgrade to Pro after about 5 sales.
 - Claude cost per scan, measured on the labelled set (runs 7 and 8): about $0.020 when Serper's Lens verifies the product, about $0.045 to $0.06 when the SerpApi escalation runs. Search adds about half a cent (Serper credits); SerpApi is free within its 250 a month.
   - $1 of daily budget is about 50 plain scans, or 17 to 22 escalated ones.

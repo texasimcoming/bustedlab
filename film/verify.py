@@ -10,8 +10,8 @@ def ok(p):
 need=[]
 for s,n in EDIT:                       # a scene that is cut in two reads the second half further in; the phone and the black are made in edit.py
     if s in('opn','blk','s10','sA'): continue
-    d,o=SRC.get(s,(s,0)); need+=[f'frames/{d}/{i+o:04d}.exr' for i in range(n)]
-need+=['test/offer_hd.exr']+[f'tex/argue/{i:02d}.png' for i in range(24)]
+    d,o=SRC.get(s,(s,0)); R='frames6' if s in('s0','s8','s11','sH') else 'frames'; need+=[f"{'frames6' if s=='s6' and os.path.exists(f'frames6/s6/{i+o:04d}.exr') else R}/{d}/{i+o:04d}.exr" for i in range(n)]
+need+=[f'tex/argue/{i:02d}.png' for i in range(24)]
 if len(sys.argv)>1: need=[p for p in need if p.split('/')[1] in sys.argv[1].split(',')]
 if __name__=='__main__':
     with ProcessPoolExecutor(3) as x: bad=[b for b in x.map(ok,need) if b]

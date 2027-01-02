@@ -1044,18 +1044,20 @@ export default function Home() {
       {allReal && <FakeOffer />}
 
       {/* ═══ THE OFFER ═══
-          The film's own picture of the price: a white block lit from
-          inside. It carries the $4.99, so the words beside it do not
-          say it again. No badge, no countdown: the calm is the point at the
-          moment someone pays. */}
+          The film's own picture of the price: the machine, with $4.99 on its
+          face, so the words beside it do not say it again. They say why it is
+          that low. A low price with no reason reads as a trick or as need;
+          this one has a reason, and it is the whole idea. No badge, no
+          countdown: the calm is the point at the moment someone pays. */}
       <section className="offer" id="price">
         <picture className="offer-scene">
-          <source media="(min-width: 900px)" srcSet="/film/offer-v3-wide.webp" width={1590} height={1206} />
-          <img src="/film/offer-v3-tall.webp" width={820} height={1108} alt="A white block marked $4.99, lit from inside, in a dark hall" loading="lazy" decoding="async" />
+          <source media="(min-width: 900px)" srcSet="/film/offer-v4-wide.webp" width={1590} height={1206} />
+          <img src="/film/offer-v4-tall.webp" width={820} height={1108} alt="The machine, with $4.99 lit on its face, standing on black water" loading="lazy" decoding="async" />
         </picture>
         <div className="offer-words reveal">
-          <h2 className="offer-line">One payment. Unlimited scans.</h2>
-          <p className="offer-terms">No subscription, ever.</p>
+          <h2 className="offer-line">Priced so everyone can have it.</h2>
+          <p className="offer-terms">It is time to use technology right.</p>
+          <p className="offer-terms">One payment. Unlimited scans. No subscription, ever.</p>
           <button onClick={handleCheckout} onPointerEnter={warmCheckout} onPointerDown={warmCheckout} onFocus={warmCheckout} disabled={!checkoutAvailable} className="btn-primary offer-buy">
             {checkoutAvailable ? "Get unlimited access" : "Checkout offline"}
           </button>

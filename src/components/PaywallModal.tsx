@@ -87,7 +87,7 @@ export default function PaywallModal({
         <div className="pay">
           <p className="pay-why">{why}</p>
           <h2 id="paywall-title" className="pay-price tnum">$4.99<span>Once.</span></h2>
-          <p className="pay-terms">Scan everything you buy, on every device you own. Nothing renews and nothing expires.</p>
+          <p className="pay-terms">Priced so everyone can have it. Scan everything you buy, on every device you own. Nothing renews and nothing expires.</p>
 
           <button onClick={onCheckout} className="btn-primary" disabled={!checkoutAvailable} style={{ width: "100%", minHeight: "58px", borderRadius: "14px", fontSize: "17px" }}>
             {checkoutAvailable ? "Get unlimited access" : "Checkout offline"}

@@ -8,6 +8,6 @@ I="-f concat -safe 0 -i out/list21.txt -i audio/master_tp.wav -map 0:v -map 1:a"
 ffmpeg -y -loglevel error $I -vf "$V,format=yuv420p" -c:v libx264 -preset slow -crf 17 -profile:v high -level 4.1 $C -c:a aac -b:a 320k -shortest -movflags +faststart out/BustedLab-intro.mp4 2>> final21.log && echo FILMDONE $N >> final21.log
 ffmpeg -y -loglevel error -i out/BustedLab-intro.mp4 -vf "hqdn3d=1:1:2:2" -c:v libx264 -preset slow -tune film -crf 20 -profile:v high -pix_fmt yuv420p $C -c:a copy -movflags +faststart out/BustedLab-intro-share.mp4 2>> final21.log; echo SHAREDONE >> final21.log
 X="-c:a aac -movflags +faststart -shortest -pix_fmt yuv420p -profile:v high -preset slow"
-ffmpeg -y -loglevel error $I $X -vf "crop=1920:804:0:138,hqdn3d=1.2:1:3:3,$V" -c:v libx264 -crf 23 -b:a 160k $C ../pub/intro-v5-1080.mp4 2>> final21.log
-ffmpeg -y -loglevel error $I $X -vf "crop=1920:804:0:138,hqdn3d=1.2:1:3:3,scale=1280:536:flags=lanczos:out_color_matrix=bt709:out_range=tv" -c:v libx264 -crf 24 -b:a 128k $C ../pub/intro-v5-720.mp4 2>> final21.log
+ffmpeg -y -loglevel error $I $X -vf "crop=1920:804:0:138,hqdn3d=1.2:1:3:3,$V" -c:v libx264 -crf 23 -b:a 160k $C ../pub/intro-v6-1080.mp4 2>> final21.log
+ffmpeg -y -loglevel error $I $X -vf "crop=1920:804:0:138,hqdn3d=1.2:1:3:3,scale=1280:536:flags=lanczos:out_color_matrix=bt709:out_range=tv" -c:v libx264 -crf 24 -b:a 128k $C ../pub/intro-v6-720.mp4 2>> final21.log
 echo WEBDONE >> final21.log

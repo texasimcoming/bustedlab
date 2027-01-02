@@ -129,7 +129,7 @@ def clip(obs,lo,hi,zl):
             line=Mt('LESS_THAN',dz,.013); gz=Mt('LESS_THAN',Mt('FRACT',Mt('MULTIPLY',Mt('ADD',z,10),19)),.09); glow=Mt('MULTIPLY',gz,Mt('MULTIPLY',2.4,Mt('EXPONENT',Mt('MULTIPLY',dz,-4.2))))
             cm=N.new('ShaderNodeMix'); cm.data_type='RGBA'; L.new(line,cm.inputs[0]); cm.inputs[6].default_value=(*LUM,1); cm.inputs[7].default_value=(*RED,1); L.new(cm.outputs[2],em.inputs[0]); L.new(Mt('ADD',glow,Mt('MULTIPLY',line,30)),em.inputs[1])
             ad=N.new('ShaderNodeAddShader'); L.new(src,ad.inputs[0]); L.new(em.outputs[0],ad.inputs[1]); tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); L.new(vis,mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(ad.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],out.inputs[0]); m.cycles.emission_sampling='NONE'
-SCAN=[('headphones',1.20,.30),('Camera_01',1.12,-.30),('tumbler',1.26,-.15),('mid_century_lounge_chair',1.30,-.45),('smartwatch',1.24,-.40)]; SW=[(.42,1.10),(1.12,1.76),(1.78,2.40),(2.42,3.06)]     # when each sweep starts and ends
+SCAN=[('headphones',1.20,.30),('Camera_01',1.12,-.30),('boombox',1.04,-.28),('mid_century_lounge_chair',1.30,-.45),('smartwatch',1.24,-.40)]; SW=[(.42,1.10),(1.12,1.76),(1.78,2.40),(2.42,3.06)]     # when each sweep starts and ends
 def sz(t):
     z=1.5
     for i,(a,b) in enumerate(SW):
@@ -178,7 +178,7 @@ def cardtex():
     cv2.imwrite(f'{S}/tex/cards.png',(np.clip(big,0,1)[...,::-1]**(1/2.2)*255).astype('u1'))
 
 # ---------- the proof: the same thing twice, down to every part ----------
-OFF=dict(crest=(0,.35,.80),helmet=(0,.45,.52),visor=(0,-.55,.40),lensring=(0,-1.02,.36),lens=(0,-1.38,.36),studring=(0,-.45,.70),stud=(0,-.85,.70),board=(0,.10,.45),gobo=(0,-.22,.42),suit=(0,.25,-.18),stripes=(0,.25,-.18),star=(0,-.80,-.30),face=(0,-1.10,-.30),spark=(0,-1.10,-.30),hose=(.0,1.15,.05),boom=(-.35,-.65,.62),knobs=(0,1.35,-.18))
+OFF=dict(crest=(0,.35,.60),helmet=(0,.45,.52),visor=(0,-.55,.40),lensring=(0,-1.02,.36),lens=(0,-1.38,.36),studring=(0,-.45,.70),stud=(0,-.85,.70),board=(0,.10,.45),gobo=(0,-.22,.42),suit=(0,.25,-.18),stripes=(0,.25,-.18),star=(0,-.80,-.30),face=(0,-1.10,-.30),spark=(0,-1.10,-.30),hose=(.0,1.15,.05),boom=(-.35,-.65,.62),knobs=(0,1.35,-.18))
 def twin(name,n,x,yaw,X):
     R,D=seated(name,**TINTS); R.location=(x,0,0); key(R,'rotation_euler',lambda t:(0,0,yaw+.035*(t-3)),n)
     bd,_,_=mat('pcb',color=(.012,.05,.035),rough=.35,coat=.6); gd,_,_=mat('pads',color=(.95,.62,.28),metal=1,rough=.2); st,_,_=mat('steel2',color=(.6,.6,.64),metal=1,rough=.18); wh,_=emis('leds'+name,(.8,.75,1),6); dk,_,_=mat('dk2',color=(.02,.02,.025),rough=.4)
