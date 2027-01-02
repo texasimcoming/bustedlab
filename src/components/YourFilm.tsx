@@ -70,7 +70,8 @@ export default function YourFilm({ facts, onClose }: { facts: FilmFacts; onClose
   }, []);
 
   useEffect(() => {
-    track("own_film_opened");
+    // Ours, for a post, is not a visitor's.
+    if (!given.current.opening) track("own_film_opened");
     let gone = false;
     const before = document.activeElement as HTMLElement | null, overflow = document.body.style.overflow, box = holder.current;
     document.body.style.overflow = "hidden";
@@ -118,7 +119,7 @@ export default function YourFilm({ facts, onClose }: { facts: FilmFacts; onClose
 
   const give = async () => {
     if (!file) return;
-    track("own_film_saved");
+    if (!facts.opening) track("own_film_saved");
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); setSent(true); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
     }

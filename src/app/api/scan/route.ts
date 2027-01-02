@@ -27,6 +27,7 @@ import { countCompletedScan } from "@/lib/scan-counters";
 import { awaitFlight, endFlight, settleFreeSlot, startFlight, takeFreeSlot, type FreeSlot } from "@/lib/free-fund";
 import { withAffiliateLink } from "@/lib/affiliate";
 import { remarkFor } from "@/lib/remark-memory";
+import { ledgerEntry, lineFacts, provenBy } from "@/lib/ledger-entry";
 import { isEvaluationRequest, logEvaluationUse } from "@/lib/eval-log";
 import { isTrafficSource } from "@/lib/source";
 import { summarizeTrace, type ScanTrace, type TraceStep } from "@/lib/scan-trace";
@@ -537,48 +538,16 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
     // someone is sent says what the person who sent it saw.
     // What the scan proved, kept with the record so the argument can go on
     // from the server's own facts and never from what a browser sends back.
-    const proof = { tie: result.evidence?.tie || undefined, samePhoto: result.evidence?.samePhoto, offers: result.offers };
     const from = req.headers.get("x-from");
-    const spoken = result.mode === "VERDICT" ? result.analysis.verdict : "UNVERIFIED" as const;
+    const facts = lineFacts(result);
     const remark = evaluation || result.mode === "UNRESOLVED" ? undefined : await remarkFor({
-      verdict: spoken,
-      retailPrice: result.analysis.retailEstimate, wholesalePrice: result.sourceProduct.price,
-      savings: result.analysis.savings, markup: result.analysis.markup,
-      productTitle: result.sourceProduct.title, platform: result.sourceProduct.platform,
-      matchConfidence: result.matchConfidence, priceTyped: result.analysis.priceTyped,
-      retailOriginal: result.analysis.retailOriginal, samePhoto: result.evidence?.samePhoto,
-    }, String(started), {
-      ...proof, verdict: spoken, title: result.sourceProduct.title, matchConfidence: result.matchConfidence,
-      retailPrice: result.analysis.retailEstimate, wholesalePrice: result.sourceProduct.price,
-      priceTyped: result.analysis.priceTyped, retailOriginal: result.analysis.retailOriginal,
-    }, isTrafficSource(from) ? from : undefined);
+      ...facts, savings: result.analysis.savings, markup: result.analysis.markup, productTitle: result.sourceProduct.title,
+      platform: result.sourceProduct.platform, samePhoto: result.evidence?.samePhoto,
+    }, String(started), { ...provenBy(result), ...facts, title: result.sourceProduct.title }, isTrafficSource(from) ? from : undefined);
     // Never for an evaluation scan: see THE OPERATOR EVALUATION PATH.
     if (!evaluation && result.mode === "VERDICT" && result.analysis.verdict !== "UNVERIFIED") {
       scanId = newScanId();
-      const stored = await recordScan({
-        id: scanId,
-        ts: Date.now(),
-        title: result.sourceProduct.title,
-        category: result.category || "other",
-        retailPrice: result.analysis.retailEstimate,
-        wholesalePrice: result.sourceProduct.price,
-        markup: result.analysis.markup,
-        savings: result.analysis.savings,
-        verdict: result.analysis.verdict as "HIGH_MARKUP" | "OVERPRICED" | "FAIR",
-        confidence: result.analysis.confidence,
-        matchConfidence: result.matchConfidence,
-        platform: result.sourceProduct.platform,
-        // The source listing, never the retail URL the person scanned.
-        // See the note on the ledger in src/lib/redis.ts.
-        sourceUrl: result.sourceProduct.productUrl,
-        imageUrl: result.sourceProduct.imageUrl,
-        productKey: cacheKey || "",
-        cached: servedFromCache,
-        ...(remark ? { remark } : {}),
-        proof,
-        ...(result.analysis.priceTyped ? { priceTyped: true } : {}),
-        ...(result.analysis.retailOriginal ? { retailOriginal: result.analysis.retailOriginal } : {}),
-      });
+      const stored = await recordScan(ledgerEntry(result, { id: scanId, productKey: cacheKey || "", cached: servedFromCache, remark }));
       // If the write failed, no permanent page exists, so no link is offered.
       // A share button pointing at a 404 is worse than no share button.
       if (!stored) scanId = null;
@@ -596,7 +565,7 @@ async function runScanRequest(req: NextRequest, onStep?: (step: TraceStep) => vo
     // ── Counters. Deferred until after the response is sent: none of them
     //    affect what this person sees. See countCompletedScan. ──
     after(() => countCompletedScan({
-      result, evaluation, isPaid, email, ip, browserId, servedFromCache, cacheKey, trace,
+      result, evaluation, isPaid, email, ip, browserId, servedFromCache, cacheKey, trace, scanId, sharedScan: req.headers.get("x-shared-scan"),
     }));
     // What "Wrong product? Tell us" reports against: the ledger id when the
     // verdict has one, otherwise a reference that remembers only which listing

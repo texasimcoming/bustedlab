@@ -573,6 +573,8 @@ export interface ScanRecord {
   remark?: string;
   /** What the scan proved beyond the two prices, for the argument that follows it (brain.ts). Never sent to a page. */
   proof?: ProvenFacts;
+  /** Found by the machine's own hunt (hunt.ts), not by a visitor: a real measurement, and nobody's demand for the product. */
+  hunted?: boolean;
   /** The asking price was typed in. It has its own page and link, and never enters a public board. */
   priceTyped?: boolean;
   /**
@@ -657,7 +659,7 @@ export async function recordScan(record: ScanRecord): Promise<boolean> {
     // "Most scanned this week" counts every scan, including cache hits: a
     // repeat scan is a real person looking the product up, which is exactly
     // what this board is measuring. The week key expires itself.
-    if (record.productKey) {
+    if (record.productKey && !record.hunted) {
       pipeline.zincrby(keys.trendingWeek(isoWeek()), 1, record.productKey);
     }
 

@@ -14,7 +14,7 @@
  * Zero imports, so the browser bundle, the beacon route and the offline
  * checks all run this same function.
  */
-export const SOURCES = ["tiktok", "instagram", "x", "facebook", "whatsapp", "shared", "search", "direct", "other"] as const;
+export const SOURCES = ["tiktok", "instagram", "youtube", "x", "facebook", "whatsapp", "shared", "search", "direct", "other"] as const;
 export type TrafficSource = (typeof SOURCES)[number];
 
 export function isTrafficSource(value: unknown): value is TrafficSource {
@@ -24,6 +24,7 @@ export function isTrafficSource(value: unknown): value is TrafficSource {
 const BY_NAME: [RegExp, TrafficSource][] = [
   [/tiktok|musical_?ly|bytedance/i, "tiktok"],
   [/instagram|^ig$/i, "instagram"],
+  [/youtube|^yt$/i, "youtube"],
   [/^x$|twitter|^t\.co$/i, "x"],
   [/facebook|^fb$|messenger/i, "facebook"],
   [/whatsapp|^wa$/i, "whatsapp"],
@@ -47,6 +48,7 @@ const IN_APP: [RegExp, TrafficSource][] = [
 const REFERRERS: [RegExp, TrafficSource][] = [
   [/(^|\.)tiktok\.com$/i, "tiktok"],
   [/(^|\.)instagram\.com$/i, "instagram"],
+  [/(^|\.)(youtube\.com|youtu\.be)$/i, "youtube"],
   [/(^|\.)(x\.com|twitter\.com|t\.co)$/i, "x"],
   [/(^|\.)(facebook\.com|fb\.me|messenger\.com)$/i, "facebook"],
   [/(^|\.)(whatsapp\.com|wa\.me)$/i, "whatsapp"],

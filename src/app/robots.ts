@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         // Nothing under /api is a page. /auth, /success and /unsubscribe are
         // transactional states that mean nothing to a crawler and should
         // never be a search result someone lands on.
-        disallow: ["/api/", "/auth/", "/success", "/login", "/unsubscribe"],
+        disallow: ["/api/", "/auth/", "/success", "/login", "/studio", "/unsubscribe"],
       },
     ],
     sitemap: `${base}/sitemap.xml`,

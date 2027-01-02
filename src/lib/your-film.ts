@@ -26,6 +26,8 @@ export interface FilmFacts {
   exact: boolean;
   /** The asking price was typed in by the person scanning. */
   typed?: boolean;
+  /** A first line for a post (campaign.ts). It is there from the first frame, because that is the one people stop at. */
+  opening?: string;
   /** Writes a figure between the two the way the card writes prices. */
   write: (value: number) => string;
 }
@@ -54,6 +56,15 @@ export function fallAt(after: number): { roll: number; x: number; y: number } {
   if (after <= 0) return { roll: 0, x: 0, y: 0 };
   const t = after < 0.25 ? after : after < 0.75 ? 0.25 + (after - 0.25) * 0.5 : 0.5 + (after - 0.75) * 1.35, free = Math.max(0, t - 0.5);
   return { roll: -(0.07 * ease(0, 0.12, t) + 1.55 * t * t), x: 2.2 * free, y: -7.5 * free * free };
+}
+
+/** One line while it is short, otherwise two of about the same length. */
+export function openingLines(s: string): string[] {
+  if (s.length <= 16) return [s];
+  const words = s.split(" ");
+  let best = 1;
+  for (let i = 1; i < words.length; i++) if (Math.abs(words.slice(0, i).join(" ").length - s.length / 2) < Math.abs(words.slice(0, best).join(" ").length - s.length / 2)) best = i;
+  return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
 }
 
 export interface YourFilm {
@@ -166,7 +177,8 @@ export async function buildFilm(f: FilmFacts, fonts: { display: string; text: st
       const on = ease(0.25, 0.6, t), value = mix(f.asking, f.found, clamp((PH - z) / (PH - cut)));
       const s = value >= f.asking - 1e-6 ? f.askingText : value <= f.found + 1e-6 ? f.foundText : f.write(value);
       write(s, cx, y(z) - 34 * u, 168 * u, { a: on, fit: 900 * u });
-      write(f.typed ? "The price you were told" : "What they ask", cx, y(PH) - 222 * u, 42 * u, { a: on * (1 - ease(1.0, 1.35, t)), face: fonts.text, weight: 600, col: "#d5cfe6" });
+      if (f.opening) openingLines(f.opening).forEach((line, i, all) => write(line, cx, H * 0.17 + (i - all.length + 1) * 112 * u, 118 * u, { a: 1 - ease(2.5, 2.85, t), fit: 960 * u }));
+      else write(f.typed ? "The price you were told" : "What they ask", cx, y(PH) - 222 * u, 42 * u, { a: on * (1 - ease(1.0, 1.35, t)), face: fonts.text, weight: 600, col: "#d5cfe6" });
       return;
     }
     const hit = t - CUT, m = ease(1.05, 1.35, hit) * end;
@@ -180,7 +192,7 @@ export async function buildFilm(f: FilmFacts, fonts: { display: string; text: st
     write("What are you", cx, H * 0.40, 190 * u, { a: e, fit: 940 * u }); write("about to buy?", cx, H * 0.40 + 178 * u, 190 * u, { a: e, fit: 940 * u });
     write("bustedlab.com", cx, H * 0.40 + 318 * u, 92 * u, { a: e2, col: "#c9b8ff" });
   };
-  const render = (t: number) => { scene(t); ctx.drawImage(stage, 0, 0, W, H); titles(t); if (t < 0.12) { ctx.save(); ctx.globalAlpha = 1 - t / 0.12; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.restore(); } };
+  const render = (t: number) => { scene(t); ctx.drawImage(stage, 0, 0, W, H); titles(t); if (t < 0.12 && !f.opening) { ctx.save(); ctx.globalAlpha = 1 - t / 0.12; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.restore(); } };
   return {
     canvas, render, resize,
     measure: () => { const t0 = performance.now(); for (let i = 0; i < 4; i++) { render(CUT + 0.4 + i * 0.03); world.wait(); } return (performance.now() - t0) / 4; },

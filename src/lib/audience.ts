@@ -13,6 +13,7 @@ import type { TrafficSource } from "./source.ts";
 const ROOMS: Record<TrafficSource, string> = {
   tiktok: "TikTok: mostly people in their teens and twenties, mid scroll, two seconds of patience. Dry and deadpan, one odd specific detail. They value honesty over jokes and think less of anyone borrowing their slang, so none of it.",
   instagram: "Instagram: people in their twenties and thirties who will put it in a story or send it to one friend. Clean, dry, quotable on its own.",
+  youtube: "YouTube Shorts: a mix of ages, sound on, often watching on purpose. Plain words that say what is being shown, then the surprise.",
   x: "X: people who argue for sport and check claims. The shortest true sentence wins. Give them the number, not an adjective.",
   facebook: "Facebook: mostly people over thirty five, families, local groups. Plain and warm, no irony that could be misread, useful first and funny second.",
   whatsapp: "A WhatsApp chat: friends and family who know each other. Sounds like a message, not like a post.",

@@ -412,6 +412,7 @@ export default function ResultsPage({
                 <span><b>{an.verdict === "HIGH_MARKUP" ? "Watch it get busted" : "Watch the price get cut"}</b>Ten seconds, starring this one. Yours to post.</span>
               </button>
             )}
+            {!isPaid && result.scanId && <p className="res-friend">When a friend opens what you share and scans something, you get a free scan back.</p>}
           </>
         )}
         </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isClientReportable, recordEvent } from "@/lib/analytics";
+import { countForPost } from "@/lib/campaign-store";
 import { countInWindow } from "@/lib/redis";
 
 /**
@@ -75,6 +76,8 @@ export async function POST(req: NextRequest) {
     // The visit's channel label (src/lib/source.ts), if it is one of the
     // listed words; anything else is ignored and the event still counts.
     await recordEvent(body.event, new Date(), body.source);
+    // Which of our own posts brought this visit, when one did (campaign-store.ts).
+    if (body.post) await countForPost(body.post, body.event);
   } catch {
     /* malformed body, no counter, no error */
   }

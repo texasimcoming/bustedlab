@@ -332,3 +332,23 @@ export async function writeText(c: Case, kind: "message" | "comment", used: read
   if (wrong) { if (text) console.error(`[brain] ${kind} refused: ${wrong}`); return null; }
   return text;
 }
+
+// ── THE POSTS (campaign.ts) ──
+
+export const POSTS_SYSTEM = `You write the words under a ten second film. The film shows one product, the price somebody asks for it coming down to what another shop asks, and the difference cut off. Its opening line is given to you and is already on screen, so never repeat it. Your words are what people read while deciding whether to comment or send it to someone.
+
+One text for each place:
+- "tiktok": at most 120 characters. Dry, deadpan, one specific detail about this product. End on something people will argue about or answer.
+- "instagram": at most 150 characters. Clean and quotable, the kind somebody sends to one friend with "you".
+- "youtube": a title, at most 70 characters. Says plainly what the film shows, with both prices.
+- "x": at most 180 characters. The shortest true sentence that starts a fight about the price. Both prices.
+
+Hard rules: only facts and numbers written in the case. Never name or hint at any shop, never accuse, insult or threaten, never say what the shop paid, where it is made or that it is fake. Aim at the price, never at the buyer. Say whether the other price is before or with delivery in at least two of the four. No links, hashtags, dashes, emoji or exclamation marks. The four must not share an opening or a shape, with each other or with the texts already used.
+Reply with JSON only: {"tiktok":"...","instagram":"...","youtube":"...","x":"..."}`;
+
+/** The words for each place a post goes, unchecked: campaign.ts reads them against the case. Null when none came back. */
+export async function writePosts(c: Case, opening: string, used: readonly string[]): Promise<Record<string, unknown> | null> {
+  const user = `<case>\nVerdict: ${VERDICT_WORD[c.verdict]}\n${file(c)}\n</case>\n\nThe opening line on screen: ${opening}\n\nAlready used:\n${used.length ? used.map(u => `- ${u.replace(/[<>]/g, " ")}`).join("\n") : "- nothing"}`;
+  const reply = await ask(POSTS_SYSTEM, user, 1600, 20_000);
+  return reply && typeof reply === "object" ? (reply as Record<string, unknown>) : null;
+}

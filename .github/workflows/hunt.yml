@@ -1,0 +1,35 @@
+# The daily hunt: asks production to look for overpriced products by itself
+# and turn what it proves into posts (src/lib/hunt.ts). Early in the morning
+# in the US, so the day's posts are waiting in the Studio. The site answers
+# "off" and spends nothing until HUNTS_PER_DAY is set in Vercel, and that
+# number is the day's ceiling however often this runs.
+#
+# Never runs on pull_request: a fork must not reach the token.
+name: hunt
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hunt
+  cancel-in-progress: false
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Hunt
+        env:
+          ANALYTICS_TOKEN: ${{ secrets.ANALYTICS_TOKEN }}
+          BASE_URL: https://www.bustedlab.com
+        run: node scripts/hunt.mjs

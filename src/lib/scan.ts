@@ -2010,13 +2010,13 @@ function normalizeUrlCandidate(raw: string): string | null {
   }
 }
 
-async function searchOrganicViaSerper(query: string): Promise<string[]> {
+async function searchOrganicViaSerper(query: string, wide: { num?: number; page?: number } = {}): Promise<string[]> {
   if (!process.env.SERPER_API_KEY) return [];
   try {
     const res = await searchFetch("shopping", "serper", "search", "https://google.serper.dev/search", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-API-KEY": process.env.SERPER_API_KEY },
-      body: JSON.stringify({ q: query, gl: "us", hl: "en", num: 5 }),
+      body: JSON.stringify({ q: query, gl: "us", hl: "en", num: 5, ...wide }),
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) { await searchFailed("shopping", "serper", res, null, "identity"); return []; }
@@ -3411,6 +3411,37 @@ async function extractPageProductData(html: string, priceSeverity: Severity = "i
   const wasUsd = was ? (await toUsd(was, currency))?.usd : undefined;
   if (wasUsd) terms.facts.listPrice = wasUsd;
   return { title, ...(brand ? { brand } : {}), price, currency, imageUrl, description, searchQuery, facts: terms.facts };
+}
+
+// ════════════════════════════════════════════════════════════════
+// THE HUNT'S EYES (src/lib/hunt.ts). Two looks that cost no model call, so
+// that a scan is only ever spent where a gap is likely: shop pages that sell
+// a kind of product, each with the price its own data states, and what that
+// kind of product goes for across the market.
+// ════════════════════════════════════════════════════════════════
+export interface ShopPage { url: string; title: string; price: number; currency: string; imageUrl: string }
+
+/** Product pages of ordinary web shops for these words, as their own data states them. Pages that state no price or picture are left out. */
+export async function shopPagesFor(words: string, page = 1): Promise<ShopPage[]> {
+  const links = (await searchOrganicViaSerper(`${words} "add to cart" "free shipping"`, { num: 10, page }))
+    .filter(link => !isExcludedSearchDomain(link) && isListingCandidate({ productUrl: link }));
+  const pages = await Promise.all(links.map(async (url): Promise<ShopPage | null> => {
+    const html = await fetchProductPageHtml(url);
+    if (!html) return null;
+    const jsonLd = extractJsonLdProduct(html), microdata = extractMicrodataPrice(html), meta = extractMetaProduct(html);
+    const price = jsonLd.price ?? microdata.price ?? meta.price ?? 0;
+    const currency = normalizeCurrency(jsonLd.currency || microdata.currency || meta.currency);
+    const title = jsonLd.title || meta.title || "", imageUrl = jsonLd.imageUrl || meta.imageUrl || "";
+    return price > 0 && currency && title && imageUrl ? { url, title, price, currency, imageUrl } : null;
+  }));
+  return pages.filter((page): page is ShopPage => page !== null);
+}
+
+/** What a listing like this one goes for, in dollars: the lower quarter of the priced results, or null with too few to say. */
+export async function goingRate(title: string): Promise<number | null> {
+  const found = await searchShoppingViaSerper(simplifyQuery(title, 6));
+  const prices = (found?.candidates ?? []).map(c => c.price).filter(p => p > 0).sort((a, b) => a - b);
+  return prices.length >= 4 ? prices[Math.floor(prices.length / 4)] : null;
 }
 
 // ════════════════════════════════════════════════════════════════

@@ -96,6 +96,10 @@ How that is applied:
   - Measured offline (26 Dec 2026, a Sonnet stand-in, not the live API): 26 of 26 answers and 59 of 60 card lines passed the code's reading. Not measured on real sellers. Estimated cost about half a cent each.
 - **It learns** (`src/lib/seller-lessons.ts`): "Did they match it?" counts which kind of answer worked on which kind of excuse. A pair is taught only after 20 talks. Two labels and a count are kept: no words, shop or person.
 - **Who it writes for** (`src/lib/audience.ts`, [docs/AUDIENCE.md](AUDIENCE.md)): the place the words will be read in and the browser's language. It never guesses a person's age, gender or income. For euros and pounds it knows what the law already gives a buyer.
+- **The Studio** (`/studio`, `src/lib/campaign.ts`, `src/components/Studio.tsx`): where posting is run from, on a phone. It opens with the operator token (`ANALYTICS_TOKEN`), typed once on each device. Each catch becomes one post: the ten second film with an opening line on it, and different words for TikTok, Instagram, YouTube and X. Every word passes the same reading as the card's line (`refuse`), no shop is named, and a fair price, a typed price or an unconfirmed match is never posted. It publishes nothing itself: posting by machine needs the owner's own accounts and each platform's approval. `npm run check:campaign` proves it.
+- **It learns what makes people stay** (`nextHook`): the opening line is the one thing tested. The owner types the views a post got, each is measured against that account's own usual, and the next openings are drawn from the results (Thompson sampling): what works is used more, everything still gets a turn, never three alike in a row. Not measured on real posts yet.
+- **The hunt** (`src/lib/hunt.ts`, `.github/workflows/hunt.yml`): the machine looks for overpriced products by itself, so there is something true to post before anyone visits. It reads shop pages and the going price with no model, and spends a scan only where a page asks at least 1.35 times the going price. Off until `HUNTS_PER_DAY` is set, and that number is the day's ceiling. Estimated at about 7 search credits a hunt plus about 4 cents of Claude when it scans; not measured live. What it finds is in the ledger marked as ours and counts as no visitor's scan.
+- **A scan for a friend** (`src/lib/invites.ts`): when a friend opens a shared scan and scans something, the person who shared gets one free scan back that day, at most five, inside the same daily limits.
 - **Their crossed-out price** (`listPriceOn`, `untrueListPrice` in `src/lib/offer-facts.ts`): read off the asking shop's page and shown only when no shop we matched asks it. It says that and no more: it does not call the discount fake.
 - **The written voice** (`src/lib/verdict-voice.ts`): the fallback lines. One is offered only when it is true of that scan, and the last lines said anywhere on the site are not said again until others have had their turn (`src/lib/remark-memory.ts`). The line is stored with the scan, so its page says what the person saw. `npm run check:content` reads every one.
 - Match guards (`src/lib/match-guards.ts`) hold every gate answer in code. "Exact" and "likely" are refused when:
@@ -149,7 +153,6 @@ Each phase moves on only when its gate is met and its cost is funded by revenue.
   - rank candidates with image embeddings before the Claude gate;
   - a Lens-first shortcut when exact matches agree;
   - an AliExpress/Alibaba source-price layer via Serper (the original anti-dropshipping thesis);
-  - a referral loop (free scans for the sharer and the friend, inside the caps);
   - a spend cap that rises with trailing revenue.
 - **Phase 3:**
   - a Claude connector with an MCP App that renders the verdict card;

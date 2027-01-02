@@ -98,6 +98,12 @@ function runRedisCommand(args) {
       store.set(key, { value: String(next), expiresAt: entry?.expiresAt ?? null });
       return next;
     }
+    case "DECR": {
+      const entry = live(key);
+      const next = (Number(entry?.value) || 0) - 1;
+      store.set(key, { value: String(next), expiresAt: entry?.expiresAt ?? null });
+      return next;
+    }
     case "INCRBYFLOAT": {
       const entry = live(key);
       const next = (Number(entry?.value) || 0) + Number(rest[0]);

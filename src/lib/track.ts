@@ -21,6 +21,20 @@ export function visitSource(): TrafficSource {
   return pageSource;
 }
 
+/** Which of our own posts the visit came from (?p= on its link), read once and held in memory like the channel. */
+let pagePost: string | null = null;
+function visitPost(): string | undefined {
+  pagePost ??= /^[a-z0-9]{8}$/.exec(new URLSearchParams(location.search).get("p") || "")?.[0] ?? "";
+  return pagePost || undefined;
+}
+
+/** The shared scan a friend sent them, when that is the page the visit began on (invites.ts). */
+let pageScan: string | null = null;
+export function visitShare(): string {
+  pageScan ??= typeof location === "undefined" ? "" : /^\/scan\/([a-z0-9]{8,48})$/.exec(location.pathname)?.[1] ?? "";
+  return pageScan;
+}
+
 /**
  * The client half of the counter. Three lines of real work and one important
  * choice inside them.
@@ -38,7 +52,8 @@ export function visitSource(): TrafficSource {
 export function track(event: EventName): void {
   if (typeof window === "undefined") return;
   try {
-    const body = JSON.stringify({ event, source: visitSource() });
+    const body = JSON.stringify({ event, source: visitSource(), post: visitPost() });
+    visitShare();
     if (navigator.sendBeacon) {
       navigator.sendBeacon("/api/event", new Blob([body], { type: "application/json" }));
       return;

@@ -12,6 +12,7 @@ import {
 } from "@/lib/redis";
 import { recordEvents, recordScanCost, scanCostFacts, type EventName } from "@/lib/analytics";
 import { endFlight } from "@/lib/free-fund";
+import { friendScanned, rememberSharer } from "@/lib/invites";
 import type { ScanTrace } from "@/lib/scan-trace";
 
 /**
@@ -36,10 +37,14 @@ export async function countCompletedScan(scan: {
   browserId: string | null;
   servedFromCache: boolean;
   cacheKey: string | null;
+  /** The shared scan that brought this person here (invites.ts). */
+  sharedScan?: string | null;
+  /** The ledger id this scan was given, so whoever shares it can be found again. */
+  scanId?: string | null;
   /** The engine's trace, when the scan ran the engine (not a cache hit). */
   trace?: ScanTrace | null;
 }): Promise<void> {
-  const { result, evaluation, isPaid, email, ip, browserId, servedFromCache, cacheKey, trace } = scan;
+  const { result, evaluation, isPaid, email, ip, browserId, servedFromCache, cacheKey, trace, sharedScan = null, scanId = null } = scan;
 
   if (evaluation) {
     if (!servedFromCache && !isPaid) await countGlobalScan().catch(() => {});
@@ -52,6 +57,7 @@ export async function countCompletedScan(scan: {
     await incrementScanCount(ip).catch(() => {});
     if (browserId) await incrementScanCount(`browser:${browserId}`).catch(() => {});
     if (!servedFromCache) await countGlobalScan().catch(() => {});
+    if (scanId) await rememberSharer(scanId, browserId, ip).catch(() => {});
   } else if (email) {
     // Every scan counts against fair use, including cache hits. A
     // ceiling that counts some scans and not others is one nobody can
@@ -60,6 +66,7 @@ export async function countCompletedScan(scan: {
     // distinction cannot matter to a real customer either way.
     await incrementPaidScanCount(email).catch(() => {});
   }
+  if (sharedScan) await friendScanned(sharedScan, browserId, ip).catch(() => {});
   await incrementTotalScans().catch(() => {});
   await incrementHourlyScans().catch(() => {});
 

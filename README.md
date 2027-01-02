@@ -82,6 +82,7 @@ Nothing below is required to run the app; each one enables a capability.
 | `PAID_DAILY_SCAN_CEILING` | Fair-use scans per paid account per day. Defaults to 500. |
 | `DAILY_MODEL_BUDGET_USD` / `MODEL_BREAKER_COOLDOWN` | Daily model spend ceiling and circuit-breaker cooldown. |
 | `IMAGE_PROXY_SECRET` | Signs image-proxy URLs. Falls back to `IDENTITY_SALT`. |
+| `HUNTS_PER_DAY` | How many times a day the machine looks for overpriced products by itself, for posts in `/studio`. Empty means never. |
 | `IDENTITY_CACHE_TTL` | Seconds a product identification is reused. |
 
 `.env.example` documents every variable in full.
