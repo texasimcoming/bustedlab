@@ -147,9 +147,10 @@ export async function drawFace(f: FaceFacts, picture: Picture | null, fonts: { d
     x.font = text(size); const words = s.split(/\s+/); let out: string[] = [];
     // Two rows of about the same length, never one long and one word.
     const whole = x.measureText(s).width; if (whole <= inner) return [s];
-    const aim = Math.min(inner, Math.max(whole / Math.ceil(whole / inner) * 1.1, inner * 0.55));
-    let row = ""; for (const w of words) { if (row && x.measureText(`${row} ${w}`).width > aim) { out.push(row); row = w; } else row = row ? `${row} ${w}` : w; } out.push(row);
-    if (out.length > rows) { out = []; row = ""; for (const w of words) { if (row && x.measureText(`${row} ${w}`).width > inner) { out.push(row); row = w; } else row = row ? `${row} ${w}` : w; } out.push(row); }
+    for (let aim = whole / rows * 1.02; ; aim = Math.min(inner, aim * 1.06)) {
+      out = []; let row = ""; for (const w of words) { if (row && x.measureText(`${row} ${w}`).width > aim) { out.push(row); row = w; } else row = row ? `${row} ${w}` : w; } out.push(row);
+      if (out.length <= rows || aim >= inner) break;
+    }
     return out;
   };
   let lineSize = 41, lines = fold(f.line, lineSize, 2); while (lines.length > 2 && lineSize > SMALL + 1) lines = fold(f.line, --lineSize, 2);
