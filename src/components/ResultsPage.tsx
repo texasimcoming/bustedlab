@@ -14,6 +14,7 @@ import { canFilm } from "@/lib/your-film";
 import WarnNext from "@/components/WarnNext";
 import { untrueListPrice } from "@/lib/offer-facts";
 import { matchProof, warnComment } from "@/lib/match-request";
+import { keepCard } from "@/lib/my-cards";
 import type { OfferFacts } from "@/lib/offer-facts";
 import type { ScanEvidence } from "@/lib/live-events";
 import { track } from "@/lib/track";
@@ -129,6 +130,10 @@ export default function ResultsPage({
     recordedAt: resolvedAt,
     isDemo: false,
   };
+
+  // It joins the person's own shelf on the front page, in the finish they picked.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { keepCard(verdictData, finish); }, [finish]);
 
   // The card as a file, drawn for the place it is going (see `picture` in
   // VerdictCard.tsx). Each is made once and kept, and the one for the camera

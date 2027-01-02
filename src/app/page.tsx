@@ -26,6 +26,7 @@ import { loadLemonJs, openLemonOverlay } from "@/lib/lemon-overlay";
 import StickyBar from "@/components/StickyBar";
 import Market from "@/components/Market";
 import HeroScan from "@/components/HeroScan";
+import MyCards from "@/components/MyCards";
 import Ending from "@/components/Ending";
 import HowItWorks from "@/components/HowItWorks";
 import { takeHandoff } from "@/lib/handoff";
@@ -960,6 +961,9 @@ export default function Home() {
         </div>
       </div>
       </div>
+
+      {/* ═══ YOUR CARDS, once there are any ═══ */}
+      <MyCards />
 
       {/* ═══ THE FILM ═══ */}
       <IntroFilm onScan={startScan} />
