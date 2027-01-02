@@ -1,5 +1,5 @@
 from mix import *; from cut import *; import soundfile as sf, os, sys
-M=Mix(DUR+.0); a=lambda s,t=0: START[s]+t; ad=M.add
+ORG=1.35; M=Mix(DUR+.0); a=lambda s,t=0: START[s]+t; ad=M.add
 def pad(t,d,notes,g,cut=700,at=1.2,rl=1.5,send=.5,bus='music'):
     for f in notes: x=drone(d,f,cut)*env(int(d*SR),min(at,d*.45),min(rl,d*.45))[:,None]; ad(bus,x,t,g/len(notes)**.6,send)
 # I. two prices: almost nothing, a low D and air
@@ -26,12 +26,13 @@ for t,f,g in((3.86,293.66,.13),(4.66,440.,.15)): ad('fx',clunk(),Q0+t,.42,.8); a
 WD=a('s14'); ad('sub',boom(3,70,31,5,1.6),WD,.5,.3); pad(WD,1.6,[36.71,73.42,110.],.34,520,.1,.35,.5)
 # three signs slam on over her: each one a lie, each one louder
 for k,tc in enumerate((.10,.42,.74)): ad('sub',boom(1.6,112+8*k,32,9,2.2),WD+tc,.62+.12*k,.3); ad('fx',clunk(),WD+tc,.5+.08*k,.9,(-.5,.5,0)[k]); ad('fx',laser(.34,110*(1+.12*k)),WD+tc,.20,.4,(-.5,.5,0)[k]); z=T(.2); ad('fx',rng.normal(0,1,(len(z),2))*np.exp(-z*34)[:,None],WD+tc,.22,.5)
-ad('fx',rumble(1.5),WD+.8,.18,.3)
-# the answer: one clean tone, and the signs go out one after another
-[ad('music',bell(f,6),WD+1.58+d,g,1.3,p) for f,d,g,p in((587.33,0,.15,0),(880.,.05,.08,-.4),(1174.66,.12,.05,.4))]; pad(WD+1.55,3.2,[73.42,146.83,220.,293.66],.26,1500,.4,.7,.8)
-for k,tc in enumerate((1.80,2.02,2.26)): ad('fx',servo(.22,520-90*k,90),WD+tc,.16,.5,(-.5,.5,0)[k]); ad('fx',clunk(),WD+tc+.04,.22,.7,(-.5,.5,0)[k]); ad('fx',shards(1.3,160),WD+tc,.06,.4)
-# the same sentence in four languages
-for k,tc in enumerate((2.90,3.32,3.74,4.16)): ad('fx',tick(1500+220*k,.05),WD+tc,.26,.8,(-.4,.4,-.2,0)[k]); ad('music',bell((587.33,659.25,739.99,880.)[k],3),WD+tc,.07,1.2,(-.4,.4,-.2,0)[k])
+ad('fx',rumble(.9),WD+.8,.14,.2)
+SA_=a('sA'); ad('fx',whoosh(.5,900),SA_-.22,.26,.4)
+for k in range(11): ad('fx',tick(1900+60*(k%3),.02),SA_+.32+.056*k,.11,.15,.1)            # typing
+for k in range(8): ad('fx',tick(1900+60*(k%3),.02),SA_+3.64+.050*k,.11,.15,.1)
+for q,g in((1.0,1.),(4.08,1.)): ad('fx',tick(900,.08),SA_+q,.22,.3); ad('fx',riser(.36,500,3800),SA_+q+.03,.08,.2)
+for q in(1.42,4.42): ad('sub',boom(1.5,96,40,10,1.6),SA_+q,.42,.25); ad('fx',clunk(),SA_+q,.22,.5)
+WD=a('s14b')-SRC['s14b'][1]/FPS
 # and the wall itself opens
 ad('fx',rumble(2.5),WD+4.45,.34,.3); ad('sub',boom(4,58,29,2.5,1.8),WD+4.55,.85,.4); ad('fx',servo(1.9,70,120),WD+4.55,.15,.6); ad('fx',whoosh(2.2,620),WD+4.5,.30,.6); ad('fx',riser(1.7,120,3600,73.42),WD+4.75,.18,.5)
 pad(WD+4.5,3.0,[73.42,146.83,220.,293.66,369.99,587.33],.40,3000,1.1,.7,1.0); [ad('music',bell(f,6),WD+5.3+d,g,1.4,p) for f,d,g,p in((1174.66,0,.09,0),(1479.98,.12,.05,-.5),(1760.,.26,.04,.5))]
@@ -55,15 +56,14 @@ for k in range(8): d=.72**(k+1); ad('fx',clunk(),A1+2.45+.2*k,.50*d,1.1,(-.5,.5)
 pad(A1-.4,8.0,[36.71,73.42],.42,260,1.6,.12); pad(A1+1.0,6.6,[146.83,220.],.13,900,2.4,.10,.9)
 ad('fx',bp(noise(int(7.6*SR)),300,2400)*env(int(7.6*SR),2,.1)[:,None],A1,.012,.6)
 ad('fx',whoosh(3.2,1500),A1+.1,.10,.6); [ad('music',bell(f,5),A1+t,.030,1.4,p) for f,t,p in((880,.5,-.4),(1174.7,1.7,.5),(1318.5,2.7,-.2))]
-ad('fx',riser(1.2,120,2400),a('s2')-1.2,.20,.3); ad('sub',boom(5,88,29,6),a('s2'),.85,.25); ad('music',braam(4.2,36.71),a('s2',.02),.20,.45); ad('fx',rumble(3.5),a('s2'),.18,.2)
-ad('fx',clunk(),a('s2',1.72),.55,.9); ad('fx',laser(2.2,60),a('s2',1.75),.07,.3); [ad('fx',tick(1500,.04),a('s2',q),.3,.8) for q in(1.86,2.0)]
 ad('fx',clunk(),a('blk')-.02,.6,1.6)                                    # the lights go out; only the room answers
 # II. the machine wakes
-P0=a('s4'); ad('sub',boom(3.5,80,33,7),P0,.6,.2); pad(P0,6.9,[73.42,110.],.26,420,.6,1.2); pad(P0+3,8.4,[146.83,174.61,220.],.15,900,2.,.5,.8)
+P0=a('s4'); ad('sub',boom(3.5,80,33,7),P0,.6,.2); pad(P0,10.1,[73.42,110.],.26,420,.6,1.2); pad(P0+3,11.6,[146.83,174.61,220.],.15,900,2.,.5,.8)
 for t,d,f0,f1,g in((.25,1.1,130,260,.10),(.9,.62,180,520,.20),(1.3,.72,140,390,.17),(2.1,.52,210,640,.20)): ad('fx',servo(d,f0,f1),P0+t,g,.35); ad('fx',clunk(),P0+t+d-.05,.42,.45)
 for i in range(26): ad('fx',tick(2600+500*(i%3)),P0+.92+i*.0235,.13,.2,-.6+i*.045)
 for i in range(20): ad('fx',tick(3300),P0+2.12+i*.024,.12,.2,.6-i*.05)
 ad('fx',st(np.sin(2*np.pi*np.cumsum(np.linspace(90,440,int(1.4*SR)))/SR))*env(int(1.4*SR),.9,.3)[:,None],P0+.2,.045,.6)
+S3=a('s3'); ad('fx',whoosh(1.5,420),S3-.5,.34,.5); ad('sub',boom(4.5,104,29,5,2.4),S3+.05,.95,.35); ad('fx',laser(2.9,73.42),S3+.2,.16,.4); ad('fx',servo(1.0,110,240),S3+.5,.16,.5); ad('fx',servo(1.0,150,360),S3+.85,.12,.5); ad('sub',boom(3,84,36.7,6,1.6),S3+1.26,.6,.3); [ad('music',bell(f,6),S3+1.26+d,g,1.3,p) for f,d,g,p in((587.33,0,.10,-.3),(880.,.04,.07,.3),(1174.66,.1,.04,0))]
 # pulse: sixteenths that open up as the machine works
 BPM=112; st16=60/BPM/4; seq=[73.42,73.42,146.83,73.42,110,73.42,174.61,146.83]; t=P0; i=0; e0=a('s7',4.35)
 while t<e0:
@@ -113,8 +113,8 @@ for i in range(150):
     if i%4==0: ad('music',bell(sc[min(9,int(u*10))]*(1 if i%8 else 2),3.5),t,.026+.02*u,1.3,rng.uniform(-.8,.8))
 # VI. the mark
 S9=a('s9'); ad('fx',tick(700,.25),S9+.24,.7,1.); ad('fx',laser(1.2,220),S9+.24,.22,.4); ad('sub',boom(6,110,29,5,2.4),S9+.84,1.05,.35); ad('music',braam(5,36.71),S9+.84,.26,.5)
-pad(S9+.7,8.9,[36.71,73.42,110.,146.83,185.],.44,1500,.5,2.6,.8); pad(S9+1.2,8.4,[293.66,369.99,440.,659.25],.13,3200,1.8,2.6,1.2)
-[ad('music',bell(f,6),S9+t,g,1.3,p) for f,t,g,p in((587.33,.86,.13,0),(739.99,1.9,.05,-.4),(880.,3.45,.06,.4),(1174.7,5.05,.06,-.3),(1479.98,7.05,.05,.3),(880.,7.5,.06,-.2))]; ad('sub',boom(2,70,36.7,8,1.2),S9+5.05,.35,.3)
+pad(S9+.7,7.5,[36.71,73.42,110.,146.83,185.],.44,1500,.5,2.6,.8); pad(S9+1.2,7.0,[293.66,369.99,440.,659.25],.13,3200,1.8,2.6,1.2)
+[ad('music',bell(f,6),S9+t,g,1.3,p) for f,t,g,p in((587.33,.86,.13,0),(739.99,1.9,.05,-.4),(880.,2.25,.05,.4),(1174.7,3.80,.05,-.3),(1479.98,5.45,.05,.3),(880.,5.9,.05,-.2))]; ad('sub',boom(2,70,36.7,8,1.2),S9+3.80,.35,.3)
 # ---- voice
 import json; VOD={}
 for k,t in VO.items():
@@ -122,15 +122,22 @@ for k,t in VO.items():
     if not os.path.exists(p): continue
     x,_=sf.read(p); VOD[k]=len(x)/SR; M.b['vo'][int(max(0,t)*SR):][:len(x)]+=st(x)[:max(0,M.n-int(max(0,t)*SR))]
 json.dump(VOD or {k:2. for k in VO},open('audio/vo.json','w'))
+import orch; OR=orch.render(DUR)[:M.n]; OR=np.pad(OR,((0,M.n-len(OR)),(0,0))); e_=np.sqrt(lp((OR**2).mean(1),2.5,1).clip(1e-9)); g_=(e_/.09).clip(.06,6)**-.42; OR=OR*np.roll(g_,-int(.05*SR))[:,None]*.9; M.b['music']*=.50; M.b['orch']=OR; M.b['send']+=OR*.16
 wet=conv(M.b['send'],hall())*.55
 def gate(x):   # the held breath before the cut
     g=np.ones(M.n); i0,i1=int((T0-.36)*SR),int((T0-.002)*SR); r=int(.05*SR); g[i0-r:i0]=np.linspace(1,.0,r); g[i0:i1]=0; return x*g[:,None]
-v=M.b['vo']; e=np.sqrt(lp(v.mean(1)**2,5,1).clip(0)); duck=1-.52*np.clip(e/.05,0,1); duck=np.minimum(duck,np.roll(duck,-int(.08*SR))); duck=lp(duck,6,1)
+v=M.b['vo']; e=np.sqrt(lp(v.mean(1)**2,5,1).clip(0)); duck=1-.60*np.clip(e/.05,0,1); duck=np.minimum(duck,np.roll(duck,-int(.08*SR))); duck=lp(duck,6,1)
 sb=np.abs(M.b['sub']).max(1); pump=1-.40*np.clip(lp(sb,9,1)/.5,0,1)
-bed=(M.b['music']*1.15*pump[:,None]+M.b['fx']+wet*pump[:,None])*duck[:,None]+M.b['sub']*(1-.35*(1-duck)[:,None])
+bed=(M.b['music']*1.15*pump[:,None]+OR*ORG*(1-.35*(1-pump))[:,None]+M.b['fx']+wet*pump[:,None])*duck[:,None]+M.b['sub']*.74*(1-.35*(1-duck)[:,None])
 vw=conv(v,hall(1.5,4200,.018))*.085+conv(v,hall(3.2,3000,.06))*.030
-out=gate(bed*.62)+v*1.0+vw; out=hp(out,24); out*=np.linspace(1,1,M.n)[:,None]; r=int(.5*SR); out[-r:]*=np.linspace(1,0,r)[:,None]**1.5
+for k_,g_ in(('L42',.42),('L40',.66),('L38',.80),('L36',.82)):      # the lines spoken over everyone playing: the room leans back for them
+    i_,j_=int((VO[k_]-.18)*SR),int((VO[k_]+VOD[k_]+.02)*SR); q_=np.ones(M.n); q_[i_:j_]=g_; r_=int(.12*SR); q_=1-sg.fftconvolve(1-q_,np.hanning(r_*2)/np.hanning(r_*2).sum(),'same'); bed*=q_[:,None]
+out=gate(bed*.62)+v*1.22+vw; out=hp(out,24); out*=np.linspace(1,1,M.n)[:,None]; r=int(.5*SR); out[-r:]*=np.linspace(1,0,r)[:,None]**1.5
 out=np.tanh(out*.92)/.92; out*=.89/np.abs(out).max(); sf.write('audio/raw.wav',out,SR,subtype='PCM_24')
 sf.write('audio/bed.wav',gate(bed*.62)*.8/np.abs(bed*.62).max(),SR)
 for k in M.b: print(k,round(float(np.abs(M.b[k]).max()),2),end=' ')
 print('peak',np.abs(out).max(),DUR)
+# ---- how it sits: each part, scene by scene (dB), and the voice over everything under it in the band where words live
+_r=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-6); P_=dict(orch=OR*ORG,synth=M.b['music']*1.15,fx=M.b['fx'],sub=M.b['sub'],wet=wet)
+for k_,n_ in EDIT: i_,j_=int(START[k_]*SR),int((START[k_]+n_/FPS)*SR); print(k_.rjust(5),' '.join(f'{q} {_r(x[i_:j_]):.0f}' for q,x in P_.items()))
+B_=bp(gate(bed*.62),300,4000); V_=bp(v,300,4000); print('voice over bed:',' '.join(f"{k_} {_r(V_[int(t_*SR):int((t_+VOD[k_])*SR)])-_r(B_[int(t_*SR):int((t_+VOD[k_])*SR)]):.0f}" for k_,t_ in VO.items() if k_ in VOD))

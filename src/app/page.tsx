@@ -1044,14 +1044,14 @@ export default function Home() {
       {allReal && <FakeOffer />}
 
       {/* ═══ THE OFFER ═══
-          The film's own picture of the price: a white block a person can
-          stand next to. It carries the $4.99, so the words beside it do not
+          The film's own picture of the price: a white block lit from
+          inside. It carries the $4.99, so the words beside it do not
           say it again. No badge, no countdown: the calm is the point at the
           moment someone pays. */}
       <section className="offer" id="price">
         <picture className="offer-scene">
-          <source media="(min-width: 900px)" srcSet="/film/offer-v2-wide.webp" width={1590} height={1206} />
-          <img src="/film/offer-v2-tall.webp" width={820} height={1108} alt="A person standing beside a white block marked $4.99" loading="lazy" decoding="async" />
+          <source media="(min-width: 900px)" srcSet="/film/offer-v3-wide.webp" width={1590} height={1206} />
+          <img src="/film/offer-v3-tall.webp" width={820} height={1108} alt="A white block marked $4.99, lit from inside, in a dark hall" loading="lazy" decoding="async" />
         </picture>
         <div className="offer-words reveal">
           <h2 className="offer-line">One payment. Unlimited scans.</h2>

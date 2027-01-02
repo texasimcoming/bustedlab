@@ -16,7 +16,7 @@ import { EXAMPLE_SCANS } from "@/content/examples";
  * every fourth is enough. Reduced motion gets the last still and the result.
  */
 const FRAMES = 56;
-const src = (tall: boolean, i: number) => `/film/tower-v4/${tall ? "t" : "w"}${String(i).padStart(2, "0")}.webp`;
+const src = (tall: boolean, i: number) => `/film/tower-v5/${tall ? "t" : "w"}${String(i).padStart(2, "0")}.webp`;
 const BEATS = [0.4, 0.66];
 const money = (n: number) => `$${n.toFixed(2)}`;
 

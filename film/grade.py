@@ -19,7 +19,7 @@ def tone(x):
     per=f(x*.72); m=x.max(-1,keepdims=True)+1e-6; hue=x/m*f(m*.72); wh=np.clip((m-1.2)/9,0,.75)     # keep hue, let only the hottest core go white
     return (.45*per+.55*hue)*(1-wh)+wh
 LETTERS=('s00','s2','s8','s11')
-LOOK=dict(s13=dict(ex=1.05,bloom=.09,streak=.035,haze=.010),s14=dict(ex=1.05,bloom=.10,streak=.05,haze=.016),s00=dict(ex=1.05,bloom=.10,streak=.03),s1=dict(ex=1.05,bloom=.10,streak=.05),s2=dict(ex=1.15,bloom=.12,streak=.10,haze=.018,ray=.0),s4=dict(ex=.80,bloom=.10,streak=.06),s5=dict(ex=.95,bloom=.13,streak=.07,ray=.16),
+LOOK=dict(s3=dict(ex=1.0,bloom=.10,streak=.05,haze=.008),s13=dict(ex=1.05,bloom=.09,streak=.035,haze=.010),s14=dict(ex=1.05,bloom=.10,streak=.05,haze=.016),s00=dict(ex=1.05,bloom=.10,streak=.03),s1=dict(ex=1.05,bloom=.10,streak=.05),s2=dict(ex=1.15,bloom=.12,streak=.10,haze=.018,ray=.0),s4=dict(ex=.80,bloom=.10,streak=.06),s5=dict(ex=.95,bloom=.13,streak=.07,ray=.16),
  s6=dict(ex=.85,bloom=.12,streak=.07),s7=dict(ex=.92,bloom=.09,streak=.03,haze=-1),s8=dict(ex=1.05,bloom=.14,streak=.12,haze=.018,ray=.0),s10=dict(ex=1.35,bloom=.06,streak=.03),s0=dict(ex=1.0,bloom=.11,streak=.02,haze=.0),s12=dict(ex=1.05,bloom=.12,streak=.09,haze=.014),s11=dict(ex=1.05,bloom=.12,streak=.0,haze=.018),s9=dict(ex=.95,bloom=.20,streak=.16))
 rng=np.random.default_rng(1); GR=[cv2.GaussianBlur(rng.normal(0,1,(H+64,W+64)).astype('f'),(0,0),.75)*1.9 for _ in range(7)]
 VISOR=json.load(open(f'{S}/visor.json')) if os.path.exists(f'{S}/visor.json') else {}
