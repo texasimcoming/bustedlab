@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LiveEvent, LiveItem, LiveVerdict } from "@/lib/live-events";
 import { formatAsking } from "@/lib/live-words";
+import { openHall, type Hall, type HallPane } from "@/lib/hall";
 
 // ════════════════════════════════════════════════════════════════
 // THE SCAN, AS IT HAPPENS.
@@ -19,6 +20,11 @@ import { formatAsking } from "@/lib/live-words";
 // effect depends on the work being visible (Buell and Norton, "The labor
 // illusion", Management Science 2011). The old screen named the right steps
 // but lit them by the clock.
+//
+// It is drawn in the hall of the introduction film (src/lib/hall.ts): the
+// photo and the listings are panes of glass over black water. This file
+// decides where each one stands and what it says; the hall only draws it. A
+// browser that cannot draw the hall gets the same screen with plain pictures.
 // ════════════════════════════════════════════════════════════════
 
 type Status = "found" | "comparing" | LiveVerdict;
@@ -138,8 +144,25 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
   const stage = useRef<HTMLDivElement>(null);
   const beams = useRef<HTMLCanvasElement>(null);
   const nodes = useRef(new Map<string, HTMLDivElement>());
-  const live = useRef({ cards: view.cards, finished, locked: view.locked });
-  useEffect(() => { live.current = { cards: view.cards, finished, locked: view.locked }; }, [view.cards, view.locked, finished]);
+  const world = useRef<HTMLCanvasElement>(null);
+  const core = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const hall = useRef<Hall | null>(null);
+  const [opened, setOpened] = useState(false);
+  const live = useRef({ cards: view.cards, finished, stage: view.stage });
+  useEffect(() => { live.current = { cards: view.cards, finished, stage: view.stage }; }, [view.cards, view.stage, finished]);
+
+  useEffect(() => {
+    const canvas = world.current;
+    if (!canvas) return;
+    let gone = false;
+    openHall(canvas, window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      .then(h => { if (gone) h.stop(); else { hall.current = h; setOpened(true); } })
+      .catch(() => { /* the plain screen is already there */ });
+    return () => { gone = true; hall.current?.stop(); hall.current = null; };
+  }, []);
+  useEffect(() => { if (opened && shown) void hall.current?.picture("hero", shown); }, [opened, shown]);
+  useEffect(() => { if (opened) for (const c of view.cards) void hall.current?.picture(c.id, c.img); }, [opened, view.cards]);
 
   useEffect(() => {
     const start = Date.now();
@@ -170,7 +193,10 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
       const sheet = Math.min(W, 600), cellW = sheet / 4, cellH = H / 4;
       // Everything on the sheet shrinks together on a small phone.
       const size = Math.min(1, W / 400, H / 430);
-      const { cards, finished: over } = live.current;
+      const { cards, finished: over, stage: step } = live.current;
+      const drawn = hall.current, place_ = box.getBoundingClientRect(), panes: HallPane[] = [];
+      const heroDrawn = !!drawn?.has("hero");
+      if (root.current) root.current.dataset.hall = drawn ? (heroDrawn ? "photo" : "open") : "";
       const winner = over ? [...cards].reverse().find(c => c.status === "same") : undefined;
       const order = new Map<Status, number>();
 
@@ -195,7 +221,9 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
         if (card.status === "comparing") { scale = 1; opacity = 1; }
         if (card.status === "same") { scale = 1.08; opacity = 1; }
         if (judged && !away) { scale = 0.94; opacity = 1; }
-        if (away) { scale = 0.62; opacity = 0.3; }
+        const inHall = !!drawn?.has(card.id);
+        // In the hall a listing that was ruled out goes under the water; on the plain screen it shrinks away.
+        if (away) { scale = inHall ? 0.94 : 0.62; opacity = inHall ? 1 : 0.3; }
         if (card.retired) { reach = 1.7; scale = 0.3; opacity = 0; }
         let tx = cx + (homeX - cx) * reach, ty = cy + (homeY - cy) * reach;
         if (winner) {
@@ -208,6 +236,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
         p.x += (tx - p.x) * k; p.y += (ty - p.y) * k; p.s += (scale * (winner ? 1 : size) - p.s) * k; p.o += (opacity - p.o) * k;
         node.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) translate(-50%,-50%) scale(${p.s.toFixed(3)})`;
         node.style.opacity = p.o.toFixed(3);
+        if (inHall) { node.dataset.glass = "1"; panes.push({ id: card.id, x: place_.left + p.x, y: place_.top + p.y, w: 62 * p.s, h: 62 * p.s, opacity: p.o, status: age > 0 ? card.status : "comparing", age, away, slot: card.slot }); }
 
         const lit = card.status === "comparing" || (card.status === "same") || (judged && age < 700);
         if (!lit || winner) continue;
@@ -233,6 +262,14 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
             ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 1.8, 0, 7); ctx.fill();
           }
         }
+      }
+      if (drawn) {
+        const c = core.current?.getBoundingClientRect();
+        drawn.frame(now, {
+          hero: c ? { x: c.left + c.width / 2, y: c.top + c.height / 2, w: c.width, h: c.height } : { x: W / 2, y: H / 2, w: 200, h: 200 },
+          panes, horizon: place_.top + H * 0.85, stage: step, winner: winner && drawn.has(winner.id) ? winner.id : "", lost: over && !winner,
+        });
+        if (heroDrawn) { ctx.clearRect(0, 0, W, H); return; }
       }
       // The photo and its match, joined.
       const met = winner && at.get(winner.id);
@@ -263,7 +300,8 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
   const log = view.log.slice(0, 3);
 
   return (
-    <div className={`ls${view.locked ? " ls-locked" : ""}${paired ? " ls-paired" : ""}`}>
+    <div ref={root} className={`ls${view.locked ? " ls-locked" : ""}${paired ? " ls-paired" : ""}`}>
+      <canvas ref={world} className="ls-world" aria-hidden="true" />
       <div className="ls-top" aria-hidden="true">
         <span>Live from the search</span>
         <span className="tnum">{elapsed}s</span>
@@ -271,7 +309,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
 
       <div className="ls-stage" ref={stage} aria-hidden="true">
         <canvas ref={beams} className="ls-beams" />
-        <div className="ls-core">
+        <div className="ls-core" ref={core}>
           {shown ? (
             // A local data: URL, or a signed path on this site.
             // eslint-disable-next-line @next/next/no-img-element
@@ -331,7 +369,7 @@ export default function ScanningScreen({ preview, events, finished }: { preview:
           </div>
         )}
         {/* The measured range from the production evaluation runs. */}
-        <p className="scan-expect">Usually 10 to 40 seconds. Keep this screen open.</p>
+        {log.length === 0 && <p className="scan-expect">Usually 10 to 40 seconds. Keep this screen open.</p>}
       </div>
     </div>
   );

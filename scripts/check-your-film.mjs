@@ -41,20 +41,18 @@ for (let t = 0; t <= 3.2; t += 0.02) {
 }
 check("and only ever moves down", down);
 
-section("THE PIECES");
-const a = f.shatter(cut);
-const b = f.shatter(cut);
-check("the same cut always breaks the same way", a.data.length === b.data.length && a.data.every((x, i) => x === b.data[i]));
-check("no broken numbers in them", a.data.every(Number.isFinite), `${a.pieces} pieces`);
-let area = 0;
-for (let i = 0; i < a.data.length; i += a.stride * 3) {
-  const v = [0, 1, 2].map((k) => a.data.subarray(i + k * a.stride, i + (k + 1) * a.stride));
-  if (v[0][7] !== -1 || v[0][19] !== 0) continue;
-  const [p, q, r] = v.map((x) => [x[0] + x[3], x[2] + x[5]]);
-  area += Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1])) / 2;
+section("THE PART THAT COMES OFF");
+check("what stays and what falls meet exactly at the honest price", src.includes("part: [-99, cut - mid]") && src.includes("part: [cut - mid, 99]"));
+check("it has not moved before the cut", JSON.stringify(f.fallAt(0)) === JSON.stringify({ roll: 0, x: 0, y: 0 }));
+let falls = true;
+let before = f.fallAt(0);
+for (let t = 0.02; t <= 4; t += 0.02) {
+  const at = f.fallAt(t);
+  if (![at.roll, at.x, at.y].every(Number.isFinite) || at.y > before.y + 1e-9 || at.roll > before.roll + 1e-9) falls = false;
+  before = at;
 }
-const off = 6.4 * (whole - cut);
-check("together they are exactly the part that came off", Math.abs(area - off) < 0.05, `${area.toFixed(2)} of ${off.toFixed(2)}`);
+check("it only ever falls, and never comes back", falls);
+check("it is under the water before the honest price is read out", f.fallAt(2).y < -whole, `${f.fallAt(2).y.toFixed(1)} m`);
 
 section("WHAT IT MAY SAY");
 const facts = src.slice(src.indexOf("export interface FilmFacts"), src.indexOf("export const FILM_SECONDS"));
@@ -65,8 +63,8 @@ check("nothing in it calls the lower price wholesale", !/wholesale/i.test(src));
 check("nothing leaves the device", !/fetch\(|sendBeacon|XMLHttpRequest/.test(src));
 
 section("WHAT IT COSTS A PHONE");
-const kb = ["yours-room.webp", "yours-bands.webp", "yours-laser.webp", "yours.mp3"]
+const kb = ["market.webp", "yours.mp3"]
   .map((n) => statSync(new URL(`../public/film/${n}`, import.meta.url)).size / 1024)
   .reduce((s, x) => s + x);
-check("the hall, its light and the sound are under half a megabyte", kb < 512, `${Math.round(kb)} KB`);
+check("the market and the sound are under 300 KB", kb < 300, `${Math.round(kb)} KB`);
 finish("your film");

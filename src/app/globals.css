@@ -235,6 +235,18 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden;padding-bottom:var(
    it, a beam to each one while it is compared. Transforms and opacity are
    written once a frame by the component; nothing here animates layout. */
 .ls{min-height:100vh;min-block-size:100dvh;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:calc(env(safe-area-inset-top, 0px) + 14px) 0 28px;background:var(--bg);transition:background 0.6s ease}
+.ls>*{position:relative}
+.ls>.ls-world{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0.5s ease}
+.ls[data-hall]:not([data-hall=""]) .ls-world{opacity:1}
+.ls[data-hall="photo"] .ls-photo,.ls[data-hall="photo"] .scan-beam{opacity:0}
+.ls[data-hall]:not([data-hall=""]) .ls-read::before{content:'';position:absolute;z-index:-1;inset:-26px -60px -60px;background:radial-gradient(closest-side,rgba(7,6,11,0.82) 30%,rgba(7,6,11,0.5) 68%,rgba(7,6,11,0))}
+.ls[data-hall]:not([data-hall=""]) .ls-read{z-index:1}
+.ls[data-hall]:not([data-hall=""]) .ls-stages li{color:#b9b4c6}
+.ls[data-hall]:not([data-hall=""]) .ls-stages [data-state="now"]{color:#fff}
+.ls-card[data-glass] img,.ls-card[data-glass] b{visibility:hidden}
+.ls[data-hall]:not([data-hall=""]) .ls-card span{color:#fff;text-shadow:0 1px 3px #000,0 0 10px #000}
+.ls[data-hall]:not([data-hall=""]) .ls-card[data-show="same"] span{color:#3df0b4}
+.ls[data-hall]:not([data-hall=""]) .ls-card[data-show="no"] span,.ls[data-hall]:not([data-hall=""]) .ls-card[data-show="close"] span{color:#ffb3ba}
 .ls-top{width:100%;max-width:680px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:14px;font-weight:600;color:var(--text-2)}
 .ls-stage{position:relative;width:100%;max-width:680px;height:min(54dvh,520px);min-height:360px;flex-shrink:0}
 .ls-beams{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -254,12 +266,15 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden;padding-bottom:var(
 .ls-card[data-show="no"] b::after,.ls-card[data-show="close"] b::after{content:'';position:absolute;left:-10%;top:50%;width:120%;height:5px;background:#ff2f45;transform:rotate(-45deg);animation:lsStrike 0.22s var(--ease-lock) both}
 .ls-card[data-show="no"] span,.ls-card[data-show="close"] span{color:#ff8d97;max-width:none;white-space:normal;width:78px;text-align:center}
 .ls-card[data-away] span{visibility:hidden}
+@media (max-height:860px){.ls-log li:nth-child(n+3){display:none}}
+@media (max-height:790px){.ls-log li:nth-child(n+2){display:none}}
+@media (max-height:720px){.ls-log{display:none}}
 @keyframes lsStrike{from{transform:rotate(-45deg) scaleX(0)}to{transform:rotate(-45deg) scaleX(1)}}
 .ls-locked{background:var(--bg)}
 .ls-paired .ls-core{width:127px;transform:translate(calc(-50% - min(92px,24vw)),-50%)}
-.ls-paired .ls-photo{opacity:1}
+.ls-paired .ls-card{will-change:auto}
 .ls-paired .ls-card[data-show="same"] span{font-size:7px;top:68px}
-.ls-ask{font-family:var(--font-display),sans-serif;font-weight:900;letter-spacing:-0.008em;position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);font-size:26px;color:#ff7a86;animation:stageFadeIn 0.3s ease both}
+.ls-ask{font-family:var(--font-display),sans-serif;font-weight:900;letter-spacing:-0.008em;position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);font-size:26px;color:#ff7a86;animation:stageFadeIn 0.3s ease both}
 @keyframes stageFadeIn{from{opacity:0}to{opacity:1}}
 .ls-read{width:100%;max-width:440px;padding:0 20px}
 .ls-now{text-align:center;min-height:56px;margin-top:4px}
@@ -292,7 +307,7 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden;padding-bottom:var(
 .ls-log b{font-weight:600;color:#ff8d97}
 .ls-log [data-verdict="same"] b{color:#12d596}
 @media (min-width:760px){
-  .ls-core{width:236px}
+  .ls-core{width:min(236px,25dvh)}
   .ls-card span{font-size:11.5px}
 }
 
