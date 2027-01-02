@@ -12,6 +12,7 @@ import SharedVerdict from "@/components/SharedVerdict";
 import WorthIt from "@/components/WorthIt";
 import ViewBeacon from "@/components/ViewBeacon";
 import DealLink from "@/components/DealLink";
+import { usd } from "@/lib/card-facts";
 import { outboundLink } from "@/lib/affiliate";
 import { conversionNote } from "@/lib/verdict-copy";
 
@@ -115,8 +116,6 @@ export default async function ScanPage({ params }: Props) {
   ]);
 
   const related = recent.filter(r => r.id !== record.id).slice(0, 4);
-  const scannedAt = new Date(record.ts).toISOString();
-  const timestamp = `${scannedAt.slice(0, 10)} ${scannedAt.slice(11, 19)} UTC`;
 
   // Only surfaced once a product has genuinely been scanned more than once.
   // "Scanned 1 time" is noise, and an average built from one sample is not an
@@ -138,6 +137,9 @@ export default async function ScanPage({ params }: Props) {
         </div>
 
         <SharedVerdict data={recordToVerdictData(record)} />
+        {record.sourceUrl && (
+          <DealLink {...outboundLink(record.sourceUrl)} price={`${record.verdict === "FAIR" ? "See" : "Get"} it at ${usd(record.wholesalePrice)}`} />
+        )}
         {record.priceTyped && (
           <p style={{ fontSize: "13px", color: "var(--text-2)", textAlign: "center", margin: "12px 0 0", lineHeight: "1.5" }}>
             The asking price was typed in by the person who scanned it.
@@ -168,7 +170,6 @@ export default async function ScanPage({ params }: Props) {
           {[
             ["Category", record.category ? record.category[0].toUpperCase() + record.category.slice(1) : "Other"],
             ["Found on", record.platform || "Another shop"],
-            ["Scanned", timestamp],
             ...(repeatScans
               ? ([[
                   "Times scanned",
@@ -184,10 +185,6 @@ export default async function ScanPage({ params }: Props) {
             </div>
           ))}
         </div>
-
-        {record.sourceUrl && (
-          <DealLink {...outboundLink(record.sourceUrl)} />
-        )}
 
         {related.length > 0 && (
           <div style={{ marginTop: "48px" }}>

@@ -13,7 +13,7 @@ import { closest, currencyHere, nextCurrency, readFrame, symbolOf, typedPrice, t
 // The picture is a price from the start. A ruler runs up its edge, and the
 // moment a price is typed the ruler is marked to scale: the whole height of the
 // photo is what the shop asks. The verdict card then cuts that same picture at
-// what the thing sells for (CutPhoto.tsx). Nobody has to be told how the card
+// what the thing sells for (card-face.ts). Nobody has to be told how the card
 // works, because they built the first half of it.
 //
 // The words over the live picture are measurements of it (viewfinder.ts), not

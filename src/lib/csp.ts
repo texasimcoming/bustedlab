@@ -89,7 +89,7 @@ export function buildContentSecurityPolicy(options: CspOptions): string {
     `script-src 'nonce-${nonce}' 'strict-dynamic' 'self' ${LEMON_SCRIPT_ORIGINS.join(" ")}${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     // Product photos arrive through /api/proxy-image (same origin). data: and
-    // blob: are the upload preview and the share card html2canvas paints.
+    // blob: are the upload preview and the pictures of a card.
     "img-src 'self' data: blob:",
     // Fonts are self-hosted at build time by next/font.
     "font-src 'self'",

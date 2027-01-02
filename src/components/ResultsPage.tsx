@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import VerdictCard, { VerdictData, VerdictType, CardMode, MatchConfidence } from "@/components/VerdictCard";
+import VerdictCard, { type CardHandle, type PictureKind, VerdictData, VerdictType, CardMode, MatchConfidence } from "@/components/VerdictCard";
 import CardFinish, { savedFinish, type Finish } from "@/components/CardFinish";
 import SoundToggle from "@/components/SoundToggle";
 import { Brand } from "@/components/SiteNav";
@@ -69,22 +69,7 @@ export default function ResultsPage({
   // fetched before the click lands.
   onUpgradeIntent?: () => void;
 }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  // Read before the first paint: this page only ever renders in the browser
-  // (page.tsx loads it with ssr: false), so there is no server render to
-  // agree with, and starting from a guess drew the phone card on a desktop
-  // for one frame before swapping it.
-  const [isMobile, setIsMobile] = useState(() => typeof window === "undefined" || window.innerWidth < 600);
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 600);
-    // The previous version registered the listener but never ran the check,
-    // so a desktop visitor got the compact phone card until they happened to
-    // resize the window. Every scan on every desktop rendered the wrong
-    // layout: smaller verdict type, tighter padding, a shorter photo.
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+  const cardRef = useRef<CardHandle>(null);
   // The result screen actually rendered: the step between the server
   // finishing a scan and anyone seeing it.
   useEffect(() => { track("result_shown"); }, []);
@@ -106,20 +91,10 @@ export default function ResultsPage({
       keepalive: true,
     }).catch(() => {});
   };
-  // The card they keep: the colour one or the black one. It turns over once
-  // when they switch, so the change is seen as a second card.
+  // The card they keep: the colour one or the black one. It turns over when
+  // they switch (VerdictCard.tsx), so the change is seen as a second card.
   const [finish, setFinish] = useState<Finish>(savedFinish);
-  const pickFinish = (next: Finish) => {
-    if (next === finish) return;
-    setFinish(next);
-    setSaved(false);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      cardRef.current?.animate(
-        [{ transform: "perspective(1100px) rotateY(-86deg)" }, { transform: "perspective(1100px) rotateY(0deg)" }],
-        { duration: 420, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" },
-      );
-    }
-  };
+  const pickFinish = (next: Finish) => { setFinish(next); setSaved(false); };
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const { sourceProduct: sp, analysis: an, mode, matchConfidence } = result;
@@ -155,67 +130,45 @@ export default function ResultsPage({
     isDemo: false,
   };
 
-  // The card as a canvas, at 3x. html2canvas is loaded on first use.
-  const captureCard = async (): Promise<HTMLCanvasElement | null> => {
-    const { default: html2canvas } = await import("html2canvas");
-    if (!cardRef.current) return null;
-    // Wait for web fonts to finish loading before capture. Without this,
-    // a capture that races the font load falls back to a system font for
-    // that frame, producing a shared image with different typography
-    // than what the visitor is actually looking at on screen.
-    if (typeof document !== "undefined" && document.fonts?.ready) {
-      await document.fonts.ready;
-    }
-    // The text offset html2canvas used to add to every saved card is fixed
-    // in globals.css (search "html2canvas"): it measures fonts in the live
-    // page, so an option here cannot reach it.
-    return html2canvas(cardRef.current, {
-      backgroundColor: "#050409", scale: 3, useCORS: true, allowTaint: true, logging: false,
-    });
+  // The card as a file, drawn for the place it is going (see `picture` in
+  // VerdictCard.tsx). Each is made once and kept, and the one for the camera
+  // roll is made ahead of the tap: a phone only opens its share sheet straight
+  // after a tap, and not after a second of drawing.
+  const made = useRef(new Map<string, Promise<File | null>>());
+  const pictureFile = (kind: PictureKind): Promise<File | null> => {
+    const name = `bustedlab-verdict${kind === "post" ? "" : `-${kind}`}.png`, key = `${kind} ${finish}`, kept = made.current.get(key);
+    if (kept) return kept;
+    const next = (async () => {
+      const canvas = await cardRef.current?.picture(kind);
+      const blob = canvas && await new Promise<Blob | null>(done => canvas.toBlob(done, "image/png"));
+      if (!blob) { made.current.delete(key); return null; }
+      return new File([blob], name, { type: "image/png" });
+    })();
+    made.current.set(key, next);
+    return next;
   };
+  useEffect(() => {
+    if (mode === "UNRESOLVED") return;
+    const ahead = setTimeout(() => { void pictureFile("post"); }, 2600);
+    return () => clearTimeout(ahead);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finish]);
 
-  const toPng = (canvas: HTMLCanvasElement, name: string) => new Promise<File | null>(resolve => {
-    canvas.toBlob(blob => resolve(blob ? new File([blob], name, { type: "image/png" }) : null), "image/png");
-  });
-
-  const generateCardImage = async (): Promise<File | null> => {
-    try {
-      const card = await captureCard();
-      return card ? toPng(card, "bustedlab-verdict.png") : null;
-    } catch {
-      return null;
+  // Paper gets its own drawing: the card flat on white, four inches by five.
+  const [printing, setPrinting] = useState(false);
+  const handlePrint = async () => {
+    setPrinting(true);
+    const file = await pictureFile("print");
+    if (file) {
+      const url = URL.createObjectURL(file), sheet = document.createElement("div"), img = new Image();
+      sheet.className = "print-sheet"; img.alt = ""; img.src = url; sheet.append(img);
+      await img.decode().catch(() => {});
+      document.body.append(sheet); document.documentElement.classList.add("prints");
+      const clear = () => { sheet.remove(); document.documentElement.classList.remove("prints"); URL.revokeObjectURL(url); };
+      window.addEventListener("afterprint", clear, { once: true });
+      window.print();
     }
-  };
-
-  // The Stories export: 1080 x 1920, the size Instagram and TikTok stories
-  // use, so the card is not letterboxed into a square or cropped. The card
-  // sits on the page colour and nothing else: it already carries the address.
-  // It stays inside the middle 1,400 pixels, clear of what both apps lay over
-  // the top and the bottom of a story.
-  const generateStoryImage = async (): Promise<File | null> => {
-    try {
-      const card = await captureCard();
-      if (!card) return null;
-      const W = 1080, H = 1920;
-      const story = document.createElement("canvas");
-      story.width = W; story.height = H;
-      const ctx = story.getContext("2d");
-      if (!ctx) return null;
-      ctx.fillStyle = "#050409";
-      ctx.fillRect(0, 0, W, H);
-      const cardW = 920;
-      const cardH = Math.round(card.height * (cardW / card.width));
-      const maxCardH = 1400;
-      const scale = cardH > maxCardH ? maxCardH / cardH : 1;
-      const drawW = Math.round(cardW * scale), drawH = Math.round(cardH * scale);
-      const x = Math.round((W - drawW) / 2);
-      const y = Math.round((H - drawH) / 2) - 40;
-      ctx.drawImage(card, x, y, drawW, drawH);
-
-      return toPng(story, "bustedlab-verdict-story.png");
-    } catch {
-      return null;
-    }
+    setPrinting(false);
   };
 
   // Saves an image the way each platform allows: the share sheet on phones
@@ -242,7 +195,7 @@ export default function ResultsPage({
     track("card_saved");
     setSaving(true);
     try {
-      const file = await generateCardImage();
+      const file = await pictureFile("post");
       if (file) {
         await saveImage(file);
         setSaved(true);
@@ -259,7 +212,7 @@ export default function ResultsPage({
     track("story_saved");
     setStorySaving(true);
     try {
-      const file = await generateStoryImage();
+      const file = await pictureFile("story");
       if (file) await saveImage(file);
     } catch (e) {
       console.error(e);
@@ -296,7 +249,7 @@ export default function ResultsPage({
     setSharing(true);
     try {
       // Try sharing the actual image file first
-      const file = await generateCardImage();
+      const file = await pictureFile("post");
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
@@ -366,34 +319,30 @@ export default function ResultsPage({
       <div className="res" data-wide={!isUnresolved || undefined}>
         <div className="res-card">
         <div style={{ marginBottom: "12px" }}>
-          <VerdictCard data={verdictData} animate={true} compact={isMobile} finish={finish} cardRef={cardRef} sound />
+          <VerdictCard data={verdictData} animate={true} finish={finish} cardRef={cardRef} sound />
         </div>
-        {!isUnresolved && <CardFinish data={verdictData} finish={finish} onPick={pickFinish} />}
-
-        {/* No product was shown on a no-match card, so there is nothing to
-            call the wrong product. */}
-        {!isUnresolved && (
-        <p style={{ textAlign: "center", margin: "2px 0 8px", fontSize: "12px", lineHeight: "1.5", position: "relative", zIndex: 1 }}>
-          {reported ? (
-            <span style={{ color: "var(--text-2)" }} role="status">Thanks, noted.</span>
-          ) : (
-            <button
-              type="button"
-              onClick={reportWrongProduct}
-              style={{ background: "none", border: "none", padding: "10px 6px", cursor: "pointer", fontSize: "12px", color: "var(--text-2)", textDecoration: "underline", fontFamily: "var(--font-sans), sans-serif" }}
-            >
-              Wrong product? Tell us
-            </button>
-          )}
-        </p>
+        {/* The point of it all: the same thing, at the lower price, one tap away. */}
+        {!isUnresolved && sourceHref && (
+          <div className="res-buy">
+            <a href={sourceHref} target="_blank" rel={sp.linkPays ? "noopener sponsored" : "noopener noreferrer"} onClick={() => track("deal_opened")} className="btn-primary res-go">
+              {searchLink ? "Search for it" : mode === "VERDICT" && an.verdict !== "FAIR" ? "Get it" : "See it"} at {money(sp.price)}
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+            {result.offers?.found?.inStock && <p>In stock when we checked.</p>}
+            {sp.linkPays && <p className="pays">If you buy there, we may earn a commission. It never changes a verdict.</p>}
+          </div>
         )}
+
+        {!isUnresolved && <CardFinish data={verdictData} finish={finish} onPick={pickFinish} />}
 
         {!isUnresolved && (
           <>
             {/* Its own layer: the card above is positioned, so its drop shadow
                 otherwise paints on top of this row and greys the buttons out. */}
             <div className="res-actions">
-              <button onClick={handleSave} disabled={saving} className={mode === "VERDICT" ? "btn-primary" : "btn-ghost"} style={{ flex: 1, padding: "15px 8px", whiteSpace: "nowrap", borderRadius: "14px", fontSize: "15px", opacity: saving ? 0.6 : 1 }}>
+              <button onClick={handleSave} disabled={saving} className="btn-ghost" style={{ flex: 1, padding: "15px 8px", whiteSpace: "nowrap", borderRadius: "14px", fontSize: "15px", opacity: saving ? 0.6 : 1 }}>
                 {saving ? "Saving..." : saved ? "Saved" : "Save to photos"}
               </button>
               {/* 9:16, for Stories. */}
@@ -414,6 +363,24 @@ export default function ResultsPage({
             )}
             {!isPaid && result.scanId && <p className="res-friend">When a friend opens what you share and scans something, you get a free scan back.</p>}
           </>
+        )}
+
+        {/* No product was shown on a no-match card, so there is nothing to
+            call the wrong product. */}
+        {!isUnresolved && (
+        <p className="res-small">
+          <button type="button" onClick={handlePrint} disabled={printing}>{printing ? "Preparing" : "Print it"}</button>
+          {reported ? (
+            <span role="status">Thanks, noted.</span>
+          ) : (
+            <button
+              type="button"
+              onClick={reportWrongProduct}
+            >
+              Wrong product? Tell us
+            </button>
+          )}
+        </p>
         )}
         </div>
 
@@ -440,25 +407,6 @@ export default function ResultsPage({
               <SamePhoto shops={result.evidence.samePhoto} asking={an.retailSource === "screenshot" ? an.retailEstimate : undefined} image={sp.imageUrl} />
             )}
 
-            {sourceHref && (
-                <a
-                  href={sourceHref}
-                  target="_blank"
-                  rel={sp.linkPays ? "noopener sponsored" : "noopener noreferrer"}
-                  onClick={() => track("deal_opened")}
-                  className={mode === "VERDICT" ? "btn-ghost res-go" : "btn-primary res-go"}
-                >
-                  {mode === "VERDICT" ? `${searchLink ? "Search for it" : "See it"} at $${sp.price.toFixed(2)}` : (
-                    <>
-                      {searchLink ? "Search this listing" : "Go to this price"}
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </>
-                  )}
-                </a>
-            )}
-                {sp.linkPays && <p className="pays">If you buy there, we may earn a commission. It never changes a verdict.</p>}
                 {mode === "VERDICT" && an.retailOriginal && (
                   <p style={{ fontSize: "13px", color: "var(--text-2)", textAlign: "center", lineHeight: "1.5", textWrap: "balance" }}>
                     {conversionNote(an.retailOriginal)}
@@ -480,10 +428,12 @@ export default function ResultsPage({
                   </p>
                 )}
 
+            {/* One list, one line each: what a person can do with this, and nothing to read until they pick. */}
+            {(proof || result.scanId) && <div className="res-do">
             {proof && (
               <button type="button" className="record-link match-open" onClick={() => setMatching(true)}>
                 <b>Make them match it.</b>
-                <span>Hold up the proof, or send it. The worst they can say is no.</span>
+                <span>Hold up the proof, or send it.</span>
               </button>
             )}
 
@@ -501,6 +451,7 @@ export default function ResultsPage({
                   : "Vote on its page. The count shows once you have."}</span>
               </a>
             )}
+            </div>}
 
             {result.evidence && <EvidencePanel evidence={result.evidence} matched={result.matchConfidence !== "unverified"} />}
 

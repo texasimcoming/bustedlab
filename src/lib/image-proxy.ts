@@ -82,3 +82,8 @@ export function resignProxyPath(stored: string): string {
   if (!raw) return stored;
   return `${PROXY_PREFIX}?url=${encodeURIComponent(raw)}&s=${signImageUrl(raw)}`;
 }
+
+/** The address a stored proxy path stands for, for code that fetches it here on the server. */
+export function sourceOfProxyPath(stored: string): string {
+  return stored.startsWith(PROXY_PREFIX) ? new URLSearchParams(stored.slice(stored.indexOf("?") + 1)).get("url") || "" : stored;
+}

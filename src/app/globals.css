@@ -147,11 +147,6 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden;padding-bottom:var(
    The card does not arrive. It is already there, one frame late: 90ms,
    linear, from fractionally oversized and overexposed to rest. One flash of
    light, never repeated, so it stays far under the three-flashes rule. */
-@keyframes verdictSlam{
-  0%{transform:scale(1.045);filter:brightness(2.4) contrast(1.1)}
-  55%{transform:scale(0.998);filter:brightness(1.05)}
-  100%{transform:scale(1);filter:brightness(1)}
-}
 @keyframes verdictFlash{
   0%{opacity:0}
   18%{opacity:1}
@@ -169,11 +164,8 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden;padding-bottom:var(
 .animate-fade{animation:fadeIn 0.35s ease forwards}
 .animate-spin{animation:spin 0.85s linear infinite}
 .animate-pulse{animation:pulse 2.2s ease-in-out infinite}
-.verdict-slam{animation:verdictSlam 90ms linear forwards}
 .verdict-flash{animation:verdictFlash 90ms linear forwards}
 /* The line that reads the photo before the verdict lands (VerdictCard.tsx). */
-@keyframes cardReading{from{top:0}to{top:100%}}
-.card-reading{animation:cardReading 0.62s cubic-bezier(0.5,0,0.5,1) forwards}
 
 /* Sections resolve out of the dark as they arrive: opacity and a short rise.
    The hidden state is applied by .reveal-armed, which JavaScript adds on
@@ -396,12 +388,24 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden;padding-bottom:var(
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:4px}
 
-/* The saved verdict card. html2canvas finds each font's baseline by setting a
-   1x1 GIF beside sample text in THIS document, and Tailwind's base styles make
-   every img a block, which breaks the measurement: every line of text in the
-   saved card came out several pixels low. This matches only that sample
-   image. */
-img[src^="data:image/gif"][width="1"][height="1"] { display: inline; }
+/* The verdict card (VerdictCard.tsx). The picture is wider than its place by
+   20px on each side: the room the loose piece and its light need. */
+.verdict-box{position:relative;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
+.verdict-box canvas{display:block;width:calc(100% + 40px);aspect-ratio:4/5;margin:-14px -20px -12px;max-width:none}
+.verdict-card figcaption{display:grid;gap:4px;padding:0 4px;text-align:center;text-wrap:balance}
+.verdict-card figcaption b{font-size:14px;line-height:1.4;font-weight:600;color:var(--text)}
+.verdict-card figcaption span{font-size:12px;line-height:1.5;color:var(--text-2)}
+.res-small{display:flex;justify-content:center;gap:10px;margin:-10px 0 20px;font-size:13px;line-height:1.5;color:var(--text-2);position:relative;z-index:1}
+.res-small button{padding:10px 8px;background:none;border:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.res-small span{padding:10px 8px}
+.print-sheet{display:none}
+@media print{
+  @page{margin:12mm}
+  .prints,.prints body{background:#fff!important}
+  .prints body>*{display:none!important}
+  .prints body>.print-sheet{display:block!important}
+  .print-sheet img{display:block;width:4.24in;height:auto;margin:0 auto}
+}
 
 /* Balanced wrapping for short centred lines that otherwise leave one word
    alone on the last line. */
@@ -417,14 +421,6 @@ img[src^="data:image/gif"][width="1"][height="1"] { display: inline; }
 .hero-scan-count { display: none; }
 @media (max-width: 640px) {
   .hero-scan-count { display: inline-flex; }
-}
-
-/* The landing page's example card: the compact one on phones, the full one
-   from 600px. Chosen here rather than in JavaScript, so it never swaps. */
-.demo-full { display: none; }
-@media (min-width: 600px) {
-  .demo-compact { display: none; }
-  .demo-full { display: block; }
 }
 
 /* ═══ THE LANDING PAGE ═══
@@ -666,9 +662,7 @@ html:has(.menu[open]){overflow:hidden}
 .worth-count span:first-child{color:#2ee6b0}
 .worth-count span:last-child{color:#ff7a86}
 .worth-send{width:100%;min-height:50px;margin-top:16px;border-radius:14px;font-size:14.5px;font-weight:600}
-.deal-link{display:block;width:100%;padding:16px;margin-top:10px;border-radius:14px;border:1px solid var(--border-mid);background:rgba(255,255,255,0.02);font-size:14.5px;font-weight:500;text-align:center;text-decoration:none;color:var(--text-2)}
 .pays{font-size:13px;line-height:1.5;text-align:center;text-wrap:balance;color:var(--text-3)}
-.deal-link+.pays{margin-top:10px}
 .worth-failed{margin-top:12px;font-size:13px;color:#fbbf24}
 
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border-mid);border-bottom:1px solid var(--border-mid)}
@@ -1181,10 +1175,25 @@ body:has(.film[data-state="playing"]) .toast{visibility:hidden}
 .res-actions{display:flex;gap:8px;margin-bottom:16px;position:relative;z-index:1}
 .res-rest>*+*{margin-top:16px}
 .res-rest>:is(.offers,.twins,.record-link,.ev){margin-bottom:0}
+.res-buy{margin:4px 0 14px;position:relative;z-index:1}
+.verdict-card+.res-buy{margin-top:18px}
+.res-buy p{margin-top:9px;color:var(--text-2);font-size:13px;line-height:1.5;text-align:center;text-wrap:balance}
 .res-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border-radius:14px;font:700 16px/1 var(--font-sans),sans-serif;text-decoration:none}
 .res-rest>.after-scan{margin-top:44px}
 .res-rest>.yours{margin:40px 0}
 @media (max-width:479px){ .nav-result .sound-word{display:none} .nav-result{gap:14px} }
+/* What a person can do with a result: one panel, one row each, an arrow on the
+   right. Opening one shows more of it and moves nothing else out of reach. */
+.res-do{overflow:hidden;border-radius:20px;background:#17151f}
+.res-do>*+*{border-top:1px solid rgba(255,255,255,0.09)}
+.res-do .record-link{position:relative;margin:0;padding:18px 52px 18px 20px;border-radius:0;background:none;list-style:none;cursor:pointer}
+.res-do .record-link::after{content:'';position:absolute;right:24px;top:50%;width:9px;height:9px;margin-top:-5px;border:solid var(--text-2);border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .2s ease}
+.res-do .record-link:hover{background:rgba(255,255,255,0.04)}
+.res-do summary::-webkit-details-marker{display:none}
+.res-do .warn[open] .record-link::after{transform:rotate(135deg)}
+.res-do .warn>q{display:block;margin:2px 20px 0}
+.res-do .warn-do{margin:14px 20px 20px}
+.res-do .warn>[role=status]{display:block;margin:-8px 20px 18px;color:var(--text-2);font-size:14px}
 .res-friend{margin:0 auto 20px;max-width:44ch;color:var(--text-2);font-size:13.5px;line-height:1.5;text-align:center;text-wrap:balance}
 @media (max-width:359px){ .site-nav:has(.nav-result) .brand-wordmark{display:none} .res-actions .btn-ghost{padding-left:12px!important;padding-right:12px!important} }
 @media (min-width:1000px){

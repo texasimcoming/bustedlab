@@ -4,23 +4,30 @@
  * VerdictCard: the thing people share. Used on the results page and on every
  * shared scan page.
  *
- * From the top: the product photo, cut at the price the same thing sells for
- * (CutPhoto.tsx), then the verdict across the full width, the markup and the
- * saving, one sentence computed from this scan's own numbers, and the evidence.
+ * A slab of glass with the product in it. A line of light reads it from the
+ * top, turning what it passes into an engraving, and stops at the price the
+ * same thing sells for. There the slab is cut, the verdict lands, and the part
+ * somebody added comes loose. What is printed on it is in card-face.ts, the
+ * glass and the light in card-slab.ts.
  *
  * Three real states, not one fixed shape:
  *  - VERDICT   -> visually verified match. Markup, saving, the cut.
  *  - FINDER    -> a plausible match found, not confirmed identical. The photo
  *                 stays whole and no markup is claimed.
  *  - UNRESOLVED-> nothing verifiable found. No fabricated number, ever.
+ *
+ * Every place the card goes gets its own drawing, never a screenshot of this
+ * one: see `picture`.
  */
 
-import { useEffect, useState } from "react";
-import { playVerdictTone } from "@/lib/sound";
-import { cardLine, evidenceNote, plateLabel } from "@/lib/verdict-copy";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { Finish } from "@/components/CardFinish";
-import CutPhoto from "@/components/CutPhoto";
-import { INK, UNRESOLVED_CONFIG, VERDICT_CONFIG } from "@/lib/verdict-card";
+import { drawFace, paintFlat, type Face } from "@/lib/card-face";
+import { cardFacts, cardInWords } from "@/lib/card-facts";
+import { makeSlab, REST, type Pose, type Slab } from "@/lib/card-slab";
+import { clamp, ease, loadPicture, mix } from "@/lib/gl";
+import { playVerdictTone } from "@/lib/sound";
+import { evidenceNote } from "@/lib/verdict-copy";
 
 export type VerdictType = "HIGH_MARKUP" | "OVERPRICED" | "FAIR" | "UNVERIFIED";
 export type CardMode = "VERDICT" | "FINDER" | "UNRESOLVED";
@@ -41,7 +48,7 @@ export interface VerdictData {
   retailSource?: "screenshot" | "estimated" | "shopping";
   /**
    * The asking price as the seller showed it, when that was not in US
-   * dollars. Every number on the card is in USD; this is printed under the
+   * dollars. Every number on the card is in USD; this is printed beside the
    * converted asking price so the card never shows a figure in a currency
    * nobody charged.
    */
@@ -54,204 +61,182 @@ export interface VerdictData {
   scanId?: string;
   isDemo?: boolean;
   /**
-   * When this scan happened, as epoch milliseconds.
-   *
-   * Supplied by archived records. Without it the card stamps itself with the
-   * current time, which is correct for a scan that just ran and plainly wrong
-   * on a permanent page: a verdict shared three months ago would render with
-   * today's date on it, and the one artifact whose entire authority rests on
-   * being a dated measurement would be quietly lying about when it was taken.
+   * When this scan happened, as epoch milliseconds. Supplied by archived
+   * records too: a verdict shared three months ago must carry its own date,
+   * never today's.
    */
   recordedAt?: number;
 }
 
+/**
+ * Where the card can go, and the drawing each place gets:
+ *  - post:  4 to 5 at 2160 by 2700. The tallest picture a feed or a chat shows
+ *           whole, and the square a camera roll cuts from its middle still has
+ *           the word, both prices and the address.
+ *  - story: 1080 by 1920, the card clear of what the apps lay over the top and
+ *           the bottom.
+ *  - print: the card flat on white paper at 600 dots an inch, with no light
+ *           effects, because paper has none.
+ */
+export type PictureKind = "post" | "story" | "print";
+export interface CardHandle { picture: (kind: PictureKind) => Promise<HTMLCanvasElement | null> }
+
 interface Props {
   data: VerdictData;
   animate?: boolean;
-  compact?: boolean;
   /** The colour card or the black one (CardFinish.tsx). Same facts on both. */
   finish?: Finish;
-  cardRef?: React.RefObject<HTMLDivElement | null>;
+  cardRef?: React.Ref<CardHandle>;
   /**
-   * Fire the confirmation tone when the verdict stamps.
+   * Fire the confirmation tone when the verdict lands.
    *
    * Defaults to false, and that default is load-bearing. This same component
    * renders shared scan pages, which animate on load with no user gesture
-   * behind them. A card that made noise on page load would be hostile, would
-   * be blocked by every browser's autoplay policy anyway, and would spend the
-   * one sound this product owns on someone who did not ask for it. Only a card
-   * that came back from a scan the person actually started passes true.
+   * behind them. Only a card that came back from a scan the person actually
+   * started passes true.
    */
   sound?: boolean;
+  /** Say under the card what it rests on. The results page says it lower down. */
+  note?: boolean;
 }
 
-// html2canvas does not implement text-overflow: ellipsis. The card is
-// captured through it to produce the shareable PNG, so a title relying on CSS
-// truncation renders in the export as the full string running off the edge of
-// the card and clipped mid-glyph. Truncating in JS makes the browser and the
-// exported image agree.
-function clampTitle(title: string, compact: boolean): string {
-  const max = compact ? 58 : 72;
-  const clean = (title || "").trim();
-  if (clean.length <= max) return clean;
-  return clean.slice(0, max - 1).replace(/[\s,;:|-]+$/, "") + "\u2026";
+const PAGE = "#050409";
+/** How many card widths wide the picture on the screen is, and how far above the card's middle it looks. */
+const ZOOM = 1.15, RISE = 0.022;
+/** The reading ends here, and the verdict lands. Milliseconds. */
+const LANDS = 820;
+
+function fontsOf(el: HTMLElement) {
+  const s = getComputedStyle(el);
+  return { display: s.getPropertyValue("--font-display").trim() || "sans-serif", text: s.getPropertyValue("--font-sans").trim() || "sans-serif" };
 }
 
-/** The two facts share one line, so their size follows how long they are. */
-const pairSize = (compact: boolean, ...facts: string[]) =>
-  `min(${compact ? 29 : 39}px, calc((100cqw - ${compact ? 36 : 48}px) / ${(facts.join("").length * 0.42 + 0.7).toFixed(2)}))`;
-
-const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-export default function VerdictCard({ data, animate = true, compact = false, finish = "color", cardRef, sound = false }: Props) {
-  // Three beats: the photo is read, the verdict lands, the price is cut.
-  const [scanned, setScanned] = useState(!animate);
-  const [cut, setCut] = useState(!animate);
+export default function VerdictCard({ data, animate = true, finish = "color", cardRef, sound = false, note = false }: Props) {
+  const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const slab = useRef<Slab | null>(null), flat = useRef(false), face = useRef<Face | null>(null);
+  const arrived = useRef(false), wake = useRef<() => void>(() => {}), flip = useRef<{ at: number; swap: () => void; done: boolean } | null>(null);
   const [flash, setFlash] = useState(false);
-  const [imageFailed, setImageFailed] = useState(false);
+  const facts = useMemo(() => cardFacts(data, finish), [data, finish]);
+  const key = JSON.stringify(facts) + (data.productImageUrl ?? "");
+  const turns = data.mode === "VERDICT" && data.verdict === "HIGH_MARKUP";
+  const ruler = data.mode === "VERDICT" ? data.retailPrice : 0;
 
-  const isUnresolved = data.mode === "UNRESOLVED";
-  const isVerdict = data.mode === "VERDICT";
-  const cfg = isUnresolved ? UNRESOLVED_CONFIG : VERDICT_CONFIG[isVerdict ? data.verdict : "UNVERIFIED"];
+  const draw = useCallback(async (scale: number) => {
+    const [photo, mark] = await Promise.all([data.productImageUrl ? loadPicture(data.productImageUrl).catch(() => null) : null, loadPicture("/logo-120.webp").catch(() => null)]);
+    return drawFace(facts, photo, fontsOf(box.current!), mark, ruler, scale);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
-  // The date comes from the ISO string, so it is UTC as labelled and not the
-  // browser's local time. The moment is passed in, never read from the clock
-  // during render: Date.now() in a render body returns something different on
-  // every re-render, so the stamp on screen could drift away from the stamp in
-  // the picture a person saved from it seconds later. The results page pins
-  // the moment the scan resolved; an archived page passes the moment it was
-  // recorded.
-  const iso = data.recordedAt === undefined ? null : new Date(data.recordedAt).toISOString();
-  const timestamp = iso ? `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC` : "";
+  useImperativeHandle(cardRef, () => ({
+    picture: async (kind) => {
+      if (!box.current) return null;
+      try {
+        if (kind === "print") return paintFlat(await draw(2.4), 2400, { turn: turns, black: facts.black, paper: "#ffffff" });
+        const f = await draw(2), [w, h] = kind === "post" ? [2160, 2700] : [1080, 1920];
+        const out = document.createElement("canvas"); out.width = w; out.height = h; const x = out.getContext("2d")!; x.fillStyle = PAGE; x.fillRect(0, 0, w, h);
+        const made = document.createElement("canvas"), s = makeSlab(made);
+        if (s) { s.face(f, facts.field, facts.black, turns); s.draw(REST, w, h, kind === "post" ? 1.17 : 1.15, 4, RISE); x.drawImage(made, 0, 0); s.free(); }
+        else { const c = paintFlat(f, w * 0.86, { turn: turns, black: facts.black }); x.drawImage(c, (w - c.width) / 2, (h - c.height) / 2); }
+        return out;
+      } catch { return null; }
+    },
+  }), [draw, facts, turns]);
 
+  // ── The live card: one loop, which stops as soon as nothing moves. ──
   useEffect(() => {
-    if (!animate) return;
-    const timers = [
-      setTimeout(() => {
-        // The card lands here. Colour, slam, flash and tone are one event: a
-        // tone that trails the stamp by even 100ms reads as a reaction to the
-        // card rather than as part of it.
-        setScanned(true);
-        setFlash(true);
-        if (sound) {
-          playVerdictTone(data.mode === "UNRESOLVED" ? "UNVERIFIED" : data.verdict);
-          // Felt as well as heard, where the phone allows it: the card
-          // landing, then the cut.
-          if (data.mode === "VERDICT") navigator.vibrate?.([14, 330, 32]);
+    const el = canvas.current, room = box.current; if (!el || !room) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, s = slab.current = makeSlab(el); flat.current = !s;
+    let frame = 0, start = 0, landed = !animate || calm, last = 0, slow = 0, seen = true, alive = true;
+    let yaw = REST.yaw, pitch = REST.pitch, toYaw = yaw, toPitch = pitch, held = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const paint = (pose: Pose, still: boolean) => {
+      const css = room.clientWidth + 40, dpr = Math.min(window.devicePixelRatio || 1, 3) * (still ? 1 : slow > 6 ? 0.5 : 0.8), w = Math.round(css * dpr);
+      s!.draw(pose, w, Math.round(w * 1.25), ZOOM, still ? 4 : slow > 6 ? 1 : 2, RISE);
+    };
+    const land = () => {
+      landed = true; setFlash(true); timers.push(setTimeout(() => setFlash(false), 110));
+      if (sound) {
+        playVerdictTone(data.mode === "UNRESOLVED" ? "UNVERIFIED" : data.verdict);
+        // Felt as well as heard, where the phone allows it: the card landing, then the cut.
+        if (data.mode === "VERDICT") navigator.vibrate?.([14, 120, 32]);
+      }
+    };
+    const tick = (now: number) => {
+      frame = 0; const f = face.current; if (!alive || !f || !s) return;
+      if (last && now - last > 30 && now - last < 400) slow++; last = now;
+      const pose: Pose = { ...REST }; let busy = false;
+      if (!arrived.current) {
+        if (!start) start = now;
+        const t = now - start, stop = f.cut || f.photo;
+        if (!animate || calm || t > 2100) arrived.current = true;
+        else {
+          busy = true; const read = ease(60, LANDS - 60, t), u = (t - LANDS) / 1000;
+          pose.sweep = Math.max(1, read * stop); pose.lit = ease(LANDS, LANDS + 110, t); pose.heat = t < LANDS ? 1.1 * ease(0, 200, t) * (f.cut ? 0.5 : 0) : mix(2.2, REST.heat, ease(LANDS, LANDS + 1100, t));
+          pose.off = u < 0.06 ? 0 : 1 - Math.exp(-9 * (u - 0.06)) * Math.cos(15 * (u - 0.06));
+          yaw = mix(0.34, toYaw, ease(0, 1500, t)) ; pitch = mix(0.05, toPitch, ease(0, 1500, t));
+          if (t >= LANDS && !landed) land();
         }
-      }, 620),
-      // The flash runs 90ms in and out, and is unmounted right after so it can
-      // never linger as a coloured wash over the page.
-      setTimeout(() => setFlash(false), 730),
-      setTimeout(() => setCut(true), 960),
-    ];
-    return () => timers.forEach(clearTimeout);
-  }, [animate, sound, data.mode, data.verdict]);
+      }
+      const turn = flip.current;
+      if (turn) {
+        const t = clamp((now - turn.at) / 620); busy = true;
+        if (t > 0.5 && !turn.done) { turn.done = true; turn.swap(); }
+        pose.yaw = t < 0.5 ? mix(yaw, 1.5, ease(0, 0.5, t)) : mix(-1.5, yaw, ease(0.5, 1, t)); pose.pitch = pitch;
+        if (t >= 1) flip.current = null;
+      } else { const k = held ? 0.22 : 0.09; if (arrived.current) { yaw += (toYaw - yaw) * k; pitch += (toPitch - pitch) * k; } pose.yaw = yaw; pose.pitch = pitch; }
+      if (Math.abs(toYaw - yaw) + Math.abs(toPitch - pitch) > 0.0015 && arrived.current) busy = true;
+      paint(pose, !busy);
+      if (busy && seen) frame = requestAnimationFrame(tick); else last = 0;
+    };
+    const go = wake.current = () => { if (!frame && alive && seen) frame = requestAnimationFrame(tick); };
+    // The light moves with a mouse, a finger, and the page itself as it scrolls.
+    const lean = (x: number, y: number) => { const r = room.getBoundingClientRect(); toYaw = clamp((x - r.left) / r.width - 0.5, -0.6, 0.6) * 0.62; toPitch = clamp(0.5 - (y - r.top) / r.height, -0.6, 0.6) * 0.34 + 0.1; go(); };
+    const rest = () => { held = false; const r = room.getBoundingClientRect(), away = clamp((r.top + r.height / 2) / window.innerHeight - 0.5, -0.9, 0.9); toYaw = REST.yaw - away * 0.16; toPitch = REST.pitch + away * 0.3; go(); };
+    const move = (e: PointerEvent) => { if (calm || (e.pointerType !== "mouse" && !held)) return; lean(e.clientX, e.clientY); };
+    const down = (e: PointerEvent) => { if (!calm) { held = true; lean(e.clientX, e.clientY); } };
+    const scroll = () => { if (!calm && !held) rest(); };
+    const size = new ResizeObserver(() => { if (arrived.current) go(); }), sight = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); });
+    size.observe(room); sight.observe(room);
+    if (s) { room.addEventListener("pointermove", move); room.addEventListener("pointerdown", down); room.addEventListener("pointerup", rest); room.addEventListener("pointercancel", rest); room.addEventListener("pointerleave", rest); window.addEventListener("scroll", scroll, { passive: true }); }
+    return () => {
+      alive = false; cancelAnimationFrame(frame); timers.forEach(clearTimeout); size.disconnect(); sight.disconnect(); window.removeEventListener("scroll", scroll);
+      room.removeEventListener("pointermove", move); room.removeEventListener("pointerdown", down); room.removeEventListener("pointerup", rest); room.removeEventListener("pointercancel", rest); room.removeEventListener("pointerleave", rest);
+      s?.free(); slab.current = null;
+    };
+    // One loop for the life of the card: what it shows is set below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // A background image cannot report that it failed, so the same address is
-  // loaded once on the side.
+  // ── What the card says: drawn when it arrives, and again when the other card is picked. ──
   useEffect(() => {
-    if (!data.productImageUrl) return;
-    const probe = new Image();
-    probe.onerror = () => setImageFailed(true);
-    probe.src = data.productImageUrl;
-    return () => { probe.onerror = null; };
-  }, [data.productImageUrl]);
-
-  const photo = data.productImageUrl && !imageFailed ? data.productImageUrl : undefined;
-  const radius = compact ? 20 : 26;
-  const gap = compact ? 18 : 24;
-  const black = finish === "black" && !isUnresolved;
-  const ink = black ? "#ffffff" : cfg.ink;
-  const hair = ink === INK ? "rgba(11,10,16,0.24)" : "rgba(255,255,255,0.34)";
-  const markup = `${data.markup > 9999 ? "9999+" : data.markup.toLocaleString("en-US")}% markup`;
-  const apart = data.verdict === "FAIR" ? `${usd(data.savings)} apart` : `Save ${usd(data.savings)}`;
-  const show = (delay: number): React.CSSProperties => ({ opacity: cut ? 1 : 0, transition: `opacity 0.25s ease ${delay}s` });
+    let gone = false;
+    draw(window.innerWidth < 600 ? 1.5 : 1.8).then((f) => {
+      if (gone) return;
+      const s = slab.current;
+      if (!s) {
+        const el = canvas.current; if (!el) return;
+        const c = paintFlat(f, 1000, { turn: turns, black: facts.black }); el.width = 1150; el.height = Math.round(1150 * 1.25); el.getContext("2d")?.drawImage(c, (el.width - c.width) / 2, (el.height - c.height) / 2);
+        return;
+      }
+      const swap = () => { face.current = f; s.face(f, facts.field, facts.black, turns); };
+      if (face.current && arrived.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) flip.current = { at: performance.now(), swap, done: false }; else swap();
+      wake.current();
+    }).catch(() => {});
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draw]);
 
   return (
-    <>
+    <figure className="verdict-card" style={{ margin: 0 }}>
       {/* One frame of the verdict's colour across the screen. */}
-      {flash && (
-        <div className="verdict-flash" style={{ position: "fixed", top: 0, right: 0, bottom: 0, left: 0, zIndex: 9998, background: cfg.field, pointerEvents: "none", opacity: 0 }} />
+      {flash && <div className="verdict-flash" style={{ position: "fixed", top: 0, right: 0, bottom: 0, left: 0, zIndex: 9998, background: facts.field, pointerEvents: "none", opacity: 0 }} />}
+      <div ref={box} className="verdict-box" role="img" aria-label={cardInWords(data)}><canvas ref={canvas} aria-hidden="true" /></div>
+      {data.mode !== "UNRESOLVED" && (
+        <figcaption>
+          <b>{data.productTitle}</b>
+          {note && <span>{evidenceNote(data.mode, data.matchConfidence)}</span>}
+        </figcaption>
       )}
-      {/* What is saved as a picture. The room around the card is for the piece
-          that comes off it, which would otherwise be cropped; the negative
-          margin gives the same room back to the page. */}
-      <div ref={cardRef} style={{ padding: "24px 16px 8px", margin: "-8px -16px 0" }}>
-        <div
-          className={scanned ? "verdict-slam" : ""}
-          style={{ position: "relative", fontFamily: "var(--font-sans), sans-serif", containerType: "inline-size", color: ink }}
-        >
-          {!isUnresolved && (
-            <div style={{ position: "relative" }}>
-              <CutPhoto data={data} palette={cfg} photo={photo} height={compact ? 262 : 372} radius={radius} cut={cut} />
-              {!scanned && (
-                <div className="card-reading" style={{ position: "absolute", left: "-10px", right: "-10px", top: 0, height: "3px", background: "#ffffff", boxShadow: "0 0 16px 3px rgba(187,166,255,0.9)", pointerEvents: "none" }} />
-              )}
-            </div>
-          )}
-
-          {/* The black card's edge is this gradient showing round a slightly
-              smaller panel, because a gradient border is not something
-              html2canvas can draw. */}
-          <div style={{ padding: black ? "0 2px 2px" : 0, borderRadius: `0 0 ${radius}px ${radius}px`, background: black ? "linear-gradient(100deg, #8a6ff0 0%, #43d9ff 28%, #ffffff 46%, #ff5db1 68%, #ffc414 100%)" : "transparent" }}>
-          <div style={{
-            background: !scanned ? "#17151f" : black ? INK : cfg.field,
-            borderRadius: isUnresolved ? `${radius}px` : `0 0 ${radius - (black ? 2 : 0)}px ${radius - (black ? 2 : 0)}px`,
-            padding: `${compact ? 12 : 16}px ${gap}px ${compact ? 16 : 20}px`,
-          }}>
-            <div style={{
-              fontSize: cfg.size, fontFamily: "var(--font-display), sans-serif", fontWeight: 900, letterSpacing: "-0.012em", lineHeight: "0.96", whiteSpace: "nowrap", marginLeft: "-0.02em",
-              color: black ? (cfg.field === "#e5132b" ? "#ff2f45" : cfg.field) : cfg.ink, opacity: scanned ? 1 : 0,
-            }}>{cfg.label}</div>
-
-            {isUnresolved ? (
-              <div style={{ fontSize: compact ? "15px" : "17px", lineHeight: "1.5", marginTop: "10px", paddingBottom: "18px", textWrap: "balance" }}>
-                We could not prove what this is, so we show no price.
-              </div>
-            ) : (
-              <>
-                {isVerdict && (
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: compact ? "8px" : "12px", fontSize: pairSize(compact, markup, apart), whiteSpace: "nowrap", fontFamily: "var(--font-display), sans-serif", fontWeight: 900, letterSpacing: "-0.005em", lineHeight: "1.1", ...show(0.45) }}>
-                    <div>{markup}</div>
-                    <div>{apart}</div>
-                  </div>
-                )}
-                <div style={{ fontSize: compact ? "15px" : "17px", fontWeight: 500, lineHeight: "1.42", textWrap: "balance", marginTop: compact ? "8px" : "10px", ...show(0.5) }}>
-                  {cardLine(data)}
-                </div>
-
-                <div style={{ borderTop: `1px solid ${hair}`, marginTop: compact ? "14px" : "18px", paddingTop: compact ? "11px" : "14px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", ...show(0.55) }}>
-                  <div style={{ fontSize: compact ? "12.5px" : "14px", fontWeight: 600, lineHeight: "1.4", minWidth: 0, wordBreak: "break-word" }}>{clampTitle(data.productTitle, compact)}</div>
-                  <div style={{ flexShrink: 0, border: `1.5px solid ${ink}`, borderRadius: "6px", padding: "3px 7px", fontSize: "11px", fontWeight: 700, lineHeight: "14px", letterSpacing: "0.03em", whiteSpace: "nowrap" }}>
-                    {plateLabel(data.mode, data.matchConfidence)}
-                  </div>
-                </div>
-                <div style={{ fontSize: "11px", fontWeight: 500, lineHeight: "1.45", textWrap: "pretty", marginTop: "7px", ...show(0.55) }}>
-                  {evidenceNote(data.mode, data.matchConfidence)}
-                </div>
-              </>
-            )}
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", marginTop: compact ? "13px" : "17px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                {/* The brand mark itself, same-origin so the saved image carries it. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo-120.webp" alt="" width={26} height={26} style={{ display: "block", width: "26px", height: "26px", borderRadius: "7px" }} />
-                <div style={{ fontSize: compact ? "min(20px, 5.6cqw)" : "23px", fontFamily: "var(--font-display), sans-serif", fontWeight: 900, letterSpacing: "0", lineHeight: "26px" }}>bustedlab.com</div>
-              </div>
-              {/* The results page pins its moment in a state initialiser, which
-                  runs once on the server and once on the client and can
-                  straddle a minute between the two. */}
-              <div style={{ fontVariantNumeric: "tabular-nums", fontSize: "11px", fontWeight: 500, lineHeight: "14px", textAlign: "right", whiteSpace: "nowrap" }} suppressHydrationWarning>
-                {data.isDemo ? "EXAMPLE" : timestamp}
-                {data.scanId && <div>{data.scanId}</div>}
-              </div>
-            </div>
-          </div>
-          </div>
-        </div>
-      </div>
-    </>
+    </figure>
   );
 }
