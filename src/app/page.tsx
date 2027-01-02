@@ -24,6 +24,7 @@ import WhatWeCatch from "@/components/WhatWeCatch";
 import { REACTIONS } from "@/content/reactions";
 import { loadLemonJs, openLemonOverlay } from "@/lib/lemon-overlay";
 import StickyBar from "@/components/StickyBar";
+import Market from "@/components/Market";
 import HeroScan from "@/components/HeroScan";
 import IntroFilm from "@/components/IntroFilm";
 import PriceTower from "@/components/PriceTower";
@@ -837,6 +838,8 @@ export default function Home() {
           photo being measured, and the button. On a wide screen the claim
           and the action share the left column and the instrument fills the
           right (globals.css, .hero-grid). */}
+      <div className="hero">
+      <Market />
       <div className={preview ? "hero-grid has-preview" : "hero-grid"}>
         <div className="hero-head">
           {/* Mobile-only live anchor. Hidden on desktop where the same count
@@ -941,6 +944,7 @@ export default function Home() {
         {/* The question comes up once there is something to ask it about. */}
         {!preview && !!urlInput.trim() && intentPanel}
         </div>
+      </div>
       </div>
 
       {/* ═══ THE FILM ═══ */}

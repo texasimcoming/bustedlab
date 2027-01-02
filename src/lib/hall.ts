@@ -49,7 +49,7 @@ export interface HallView {
 const DEPTH = 150, NEAR = 5, CAM = 1.3, HERO = 9;
 const V3 = { white: [0.92, 0.9, 1], red: [1, 0.07, 0.12], green: [0.03, 0.86, 0.5], violet: [0.42, 0.28, 1] };
 
-const PROJECT = `uniform vec4 lens; uniform float mir; vec4 eye(vec3 p){ float y=(mir>.5?-p.y:p.y)-${CAM.toFixed(2)}; return vec4(p.x*lens.x, y*lens.y+p.z*lens.z, p.z*1.0027-.2003, p.z); }`;
+const PROJECT = `uniform vec4 lens; uniform float mir; vec4 eye(vec3 p){ float y=(mir>.5?-p.y:p.y)-${CAM.toFixed(2)}; return vec4(p.x*lens.x+p.z*lens.w, y*lens.y+p.z*lens.z, p.z*1.0027-.2003, p.z); }`;
 
 /** Everything else there is: one dark plate of glass each, lit as the light passes it. */
 const CROWD_V = `precision highp float; attribute vec2 q; attribute vec4 a; attribute vec4 b; uniform float fly,wave,pulse,kill,quiet,wide; varying vec2 u; varying vec4 lit; ${PROJECT}
@@ -157,6 +157,8 @@ export interface Scene {
   shake: [number, number];
   glass: Glass[];
   beams: Beam[];
+  /** Looks this far to the side, in halves of the page. */
+  pan?: number;
   /** Light that runs in front of the glass. */
   front?: Beam[];
   /** Draw the sparks given to `strike`. */
@@ -225,7 +227,7 @@ export async function openWorld(canvas: HTMLCanvasElement, small: boolean, width
       if (stopped || gl.isContextLost()) return;
       const w = Math.max(2, Math.round(v.W * v.ratio)), h = Math.max(2, Math.round(v.H * v.ratio));
       if (!full || full.w !== w || full.h !== h) { canvas.width = w; canvas.height = h; resize(w, h); }
-      const lens = [2 * v.F / v.W, 2 * v.F / v.H, 1 - 2 * v.hz / v.H, 0];
+      const lens = [2 * v.F / v.W, 2 * v.F / v.H, 1 - 2 * v.hz / v.H, v.pan ?? 0];
       const crowdOn = (mir: number) => {
         gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
         k.bindProgram(crowdP, { lens, mir, fly: v.fly, wave: v.wave, pulse: v.pulse, kill: v.kill, quiet: v.quiet, wide: Math.min(1.7, v.W / v.H), s: { tex: atlas, unit: 0 } });
